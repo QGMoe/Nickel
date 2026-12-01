@@ -36,6 +36,7 @@ import org.apache.logging.log4j.Logger;
 import org.junit.jupiter.api.extension.BeforeAllCallback;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.extension.ExtensionContext;
+import org.yaml.snakeyaml.Yaml;
 
 import javax.annotation.Nonnull;
 
