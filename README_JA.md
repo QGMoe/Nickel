@@ -4,6 +4,9 @@
 
 <img src="https://raw.githubusercontent.com/QGMoe/Nickel/refs/heads/master/icon/Nickel-4-1.png" alt=""/>
 
+[![](https://raw.githubusercontent.com/intergrav/devins-badges/refs/heads/v3/assets/cozy/available/modrinth_64h.png)](https://modrinth.com/project/W1nLqj8j)
+[![](https://raw.githubusercontent.com/intergrav/devins-badges/refs/heads/v3/assets/cozy/available/github_64h.png)](https://github.com/QGMoe/Nickel)
+
 Nickel（ニッケル）は、Minecraft Java 1.12.2 の Forge/Cleanroom/Outlands ローダー環境向けに開発されたモダンなゲーム内コマンドライブラリです。Nickel は Brigadier のクローンや移植ではなく、Mod「OrbTellusCraft（天圆地方）」の開発過程で直面した実際の要件や課題に基づき、ゼロから設計・開発されたプロジェクトです。なお、Nickel はまだ初期開発段階にあり、API の安定性や各機能の動作は保証されません。
 
 Nickel は設計面で Brigadier と多くの相違点がありますが、コードスタイルにおいては同様にフルーエントビルダーとネストされたインデント構造を採用しています。見た目のスタイルが似ている一方で内部設計は異なるため、類似した設計における Nickel と Brigadier の重要な違いに注意し、Brigadier の経験をそのまま当てはめて思わぬ問題を引き起こさないよう気をつけてください。AI Agent を用いた開発を行う場合も、AI は Nickel 全体の設計を把握しておらず Brigadier 流の書き方でコマンドを組んでしまいがちなため、あらかじめ AI に Nickel の仕様を把握させてから開発を進めることを推奨します。

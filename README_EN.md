@@ -4,6 +4,9 @@
 
 <img src="https://raw.githubusercontent.com/QGMoe/Nickel/refs/heads/master/icon/Nickel-4-1.png" alt=""/>
 
+[![](https://raw.githubusercontent.com/intergrav/devins-badges/refs/heads/v3/assets/cozy/available/modrinth_64h.png)](https://modrinth.com/project/W1nLqj8j)
+[![](https://raw.githubusercontent.com/intergrav/devins-badges/refs/heads/v3/assets/cozy/available/github_64h.png)](https://github.com/QGMoe/Nickel)
+
 Nickel (镍) is a modern in-game command library developed for the Forge/Cleanroom/Outlands loader platforms on Minecraft Java 1.12.2. Nickel is neither a clone nor a port of Brigadier; rather, it was designed and built from scratch based on real-world needs and pain points encountered during the development of OrbTellusCraft (天圆地方). Nickel is still in early development, with no guarantees regarding API stability or feature availability.
 
 Nickel differs from Brigadier in many aspects of its design, though both adopt fluent builders and nested indentation in code style. Because the style looks similar while the underlying design differs, please pay close attention to the key divergences between Nickel and Brigadier where their designs overlap, so you don't run into bizarre issues from blindly carrying over Brigadier habits. If you use AI Agents to drive development, since AI is unfamiliar with Nickel's overall design, writing commands the Brigadier way is prone to issues—it is recommended to let the AI familiarise itself with Nickel first before starting development.

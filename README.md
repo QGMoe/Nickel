@@ -4,6 +4,9 @@
 
 <img src="https://raw.githubusercontent.com/QGMoe/Nickel/refs/heads/master/icon/Nickel-4-1.png" alt=""/>
 
+[![](https://raw.githubusercontent.com/intergrav/devins-badges/refs/heads/v3/assets/cozy/available/modrinth_64h.png)](https://modrinth.com/project/W1nLqj8j)
+[![](https://raw.githubusercontent.com/intergrav/devins-badges/refs/heads/v3/assets/cozy/available/github_64h.png)](https://github.com/QGMoe/Nickel)
+
 镍（Nickel）是针对 Minecraft Java 1.12.2 的 Forge/Cleanroom/Outlands 加载器平台开发的现代化游戏命令库。镍并非是 Brigadier 的翻版或移植，而是在模组天圆地方（OrbTellusCraft）开发过程中，基于实际需求和痛点，从零设计并开发的项目。镍仍然处于早期开发阶段，不保证 API 稳定性和功能的可用性。
 
 镍与 Brigadier 在设计上有诸多不同之处，但在代码样式上均采用流式构建器和嵌套缩进模式。由于风格类似但设计不同，因此请注意镍和 Brigadier 在类似设计上的关键分歧，避免乱套经验导致的奇妙问题。若使用 AI Agent 驱动开发，由于 AI 并不熟悉镍整体的设计，按 Brigadier 方式编写命令容易出现问题，因此建议让 AI 先熟悉镍，再进行开发。
