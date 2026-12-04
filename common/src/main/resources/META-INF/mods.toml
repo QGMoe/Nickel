@@ -1,0 +1,15 @@
+# Bro why 这里有一个 1.13+ 的玩意
+# 没错！这是一个让 HMCL 能正确显示 icon 的小玩意！
+modLoader = "javafml"
+loaderVersion = "[14,25)" # 1.13是25
+license = "Apache-2.0"
+issueTrackerURL = "https://github.com/QGMoe/Nickel/issues"
+
+[[mods]]
+modId = "${mod_id}"
+version = "${mod_version}"
+displayName = "${mod_name}"
+displayURL = "${mod_url}"
+authors = "${mod_authors}"
+description = "${mod_description}"
+logoFile = "icon_square.png"

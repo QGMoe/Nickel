@@ -4,7 +4,7 @@
     {
       "modid": "${mod_id}",
       "name": "${mod_name}",
-      "description": "A Experimental Command API inside OrbTellusCraft.",
+      "description": "${mod_description}",
       "version": "${mod_version}",
       "mcversion": "1.12.2",
       "url": "${mod_url}",

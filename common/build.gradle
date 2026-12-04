@@ -233,7 +233,7 @@ processResources {
     inputs.property 'mixin_package', propertyString('mixin_package')
     inputs.property 'mixin_configs', propertyStringList('mixin_configs').join(' ')
 
-    def filterList = ['mcmod.info', 'pack.mcmeta']
+    def filterList = ['mcmod.info', 'pack.mcmeta', 'META-INF/mods.toml']
     filterList.addAll(propertyStringList('mixin_configs').collect(config -> "mixins.${config}.json" as String))
 
     filesMatching(filterList) { fcd ->
