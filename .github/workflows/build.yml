@@ -3,11 +3,10 @@ on:
   push:
     branches:
       - master
-      - 0.3.0
   pull_request:
     branches:
       - master
-      - 0.3.0
+  workflow_call:
 
 jobs:
   gradle:
