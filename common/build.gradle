@@ -64,9 +64,9 @@
 /**
  * It is advised that you do not edit anything in the build.gradle; unless you are sure of what you are doing
  */
+
 import com.gtnewhorizons.retrofuturagradle.mcp.InjectTagsTask
 import org.jetbrains.changelog.Changelog
-import org.jetbrains.gradle.ext.Gradle
 
 plugins {
     id 'java'
@@ -295,16 +295,16 @@ jar {
 def CRL的MCP到SRG表 = project(':cleanroom').layout.buildDirectory.file('tmp/mixins/mixins.srg')
 def CRL的refmap = project(':cleanroom').layout.buildDirectory.file("tmp/mixins/mixins.crl.${mod_id}.refmap.json")
 
-tasks.register('jarCRL', Jar).configure {
-    archiveClassifier = 'CRL-dev'
-    manifest { attributes('ModType': 'CRL') } //Cleanroom!!!!
-    from(sourceSets.main.output) //自己注册的jar需要手动注册产出
-    from(project(':cleanroom').sourceSets.main.output)
-    from(files(CRL的refmap).filter { it.exists() }) //将CRL的refmap也打包进去
+tasks.register('jarCRL', Jar).configure { Jar task ->
+    task.archiveClassifier = 'CRL-dev'
+    task.manifest { attributes('ModType': 'CRL') } //Cleanroom!!!!
+    task.from(sourceSets.main.output) //自己注册的jar需要手动注册产出
+    task.from(project(':cleanroom').sourceSets.main.output)
+    task.from(files(CRL的refmap).filter { it.exists() }) //将CRL的refmap也打包进去
 }
 
-tasks.named('sourcesJar').configure {
-    from(project(':cleanroom').sourceSets.main.allSource)
+tasks.named('sourcesJar').configure { Jar task ->
+    task.from(project(':cleanroom').sourceSets.main.allSource)
 }
 
 tasks.named('reobfJar') { archiveClassifier = 'Forge' }
