@@ -24,8 +24,14 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
-      - name: Execute Gradle build
-        run: ./gradlew build
+      - name: Execute Gradle build # 重复3次避免网络波动导致偶发失败
+        run: |
+          for i in 1 2 3; do 
+          ./gradlew build && exit 0
+          echo "::warning::The $i th failed. 第 $i 次尝试构建模组失败" 
+          sleep 30
+          done
+          exit 1
 
       - name: Upload built mod JAR
         uses: actions/upload-artifact@v4.3.0
