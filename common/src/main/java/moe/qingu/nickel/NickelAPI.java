@@ -35,20 +35,29 @@ import moe.qingu.nickel.network.PacketSuggestionReminder;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.event.FMLPostInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
+import net.minecraftforge.fml.common.network.NetworkCheckHandler;
 import net.minecraftforge.fml.common.network.NetworkRegistry;
 import net.minecraftforge.fml.common.network.simpleimpl.SimpleNetworkWrapper;
+import net.minecraftforge.fml.common.versioning.DefaultArtifactVersion;
+import net.minecraftforge.fml.common.versioning.InvalidVersionSpecificationException;
+import net.minecraftforge.fml.common.versioning.VersionParser;
+import net.minecraftforge.fml.common.versioning.VersionRange;
 import net.minecraftforge.fml.relauncher.Side;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-@Mod(modid = NickelAPI.MODID,name = NickelAPI.NAME,version = NickelAPI.VERSION_NAME,acceptableRemoteVersions = "*")
+import javax.annotation.Nonnull;
+import java.util.Map;
+
+@Mod(modid = NickelAPI.MODID,name = NickelAPI.NAME,version = NickelAPI.VERSION_NAME)
 public final class NickelAPI{
-    public final static long VERSION_ID = -1020;
-    public final static String VERSION_NAME = "0.0.5";
+    public final static long VERSION_ID = 1;
+    public final static String VERSION_NAME = "0.1.0";
     public final static String MODID = "nickelapi";
     public final static String NAME = "NickelAPI";
     public final static Logger LOGGER = LogManager.getLogger(NAME);
     public final static SimpleNetworkWrapper CHANNEL = NetworkRegistry.INSTANCE.newSimpleChannel(MODID+":network");
+    public final static VersionRange ACCEPT_REMOTE_VERSION = VersionParser.parseRange("[0.0.5,"+VERSION_NAME+"]");
 
     private static boolean isICUAvailable;
 
@@ -73,5 +82,12 @@ public final class NickelAPI{
             isICUAvailable = false;
             NickelAPI.LOGGER.error("Unicode Name Database not found. \\N{ UNICODE NAME } isn't available in Nickel API.");
         }
+    }
+
+    @NetworkCheckHandler
+    @SuppressWarnings("unused")
+    public boolean checkConnection(final @Nonnull Map<String, String> remoteMods, final @Nonnull Side remoteSide) {
+        final String ver = remoteMods.get(MODID);
+        return ver == null || ACCEPT_REMOTE_VERSION.containsVersion(new DefaultArtifactVersion(ver));
     }
 }
