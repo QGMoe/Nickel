@@ -1,3 +1,28 @@
+#  Copyright 2026 QGMoe
+#  Licensed under the Apache License, Version 2.0 (the "License");
+#  you may not use this file except in compliance with the License.
+#  You may obtain a copy of the License at
+#
+#  http://www.apache.org/licenses/LICENSE-2.0
+#
+#  Unless required by applicable law or agreed to in writing, software
+#  distributed under the License is distributed on an "AS IS" BASIS,
+#  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+#  See the License for the specific language governing permissions and
+#  limitations under the License.
+#
+#  版权所有 2026 QGMoe
+#  根据Apache许可证第2.0版（“本许可证”）许可；
+#  除非符合本许可证的规定，否则你不得使用此文件。
+#  你可以在此获取本许可证的副本：
+#
+#  http://www.apache.org/licenses/LICENSE-2.0
+#
+#  除非所适用法律要求或经书面同意，在本许可证下分发的软件是“按原样”分发的，
+#  没有任何形式的担保或条件，不论明示或默示。
+#  请查阅本许可证了解有关本许可证下许可和限制的具体要求。
+#  中文译文来自开放原子开源基金会，非官方译文，如有疑议请以英文原文为准
+
 """一、后处理构建产物，弄出 javadoc 之类的"""
 import argparse
 import os
@@ -10,7 +35,7 @@ from .config import ARTIFACT, GROUP, JAR_DIR, JAR_PRE, MAVEN_MAPPING, JAVADOC_CO
 """检测版本"""
 def detect_version(jars: Path) -> str:
     prefix = f"{JAR_PRE}-"
-    suffix = f"-{MAVEN_MAPPING[("", "")]}.jar"
+    suffix = f"-{MAVEN_MAPPING[(None, None)]}.jar"
     versions = {
         file.name[len(prefix):-len(suffix)]
         for file in jars.iterdir()
@@ -57,7 +82,7 @@ def main():
             (version_dir / f"{name_pre}.pom").write_text(pom, encoding="utf-8")
 
         file_path = version_dir / (f"{name_pre}-{cls}.jar" if cls is not None else f"{name_pre}.jar")
-        if source_suf is "javadoc": create_fake_javadoc(file_path)
+        if source_suf == "javadoc": create_fake_javadoc(file_path)
         else: shutil.copyfile(args.input / f"{JAR_PRE}-{version}-{source_suf}.jar", file_path)
 
     print(f"成功后处理版本 {version} 的内容，输出目录 {OUTPUT_DIR}")
