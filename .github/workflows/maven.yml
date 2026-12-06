@@ -1,0 +1,52 @@
+name: Publish to Maven Central
+on:
+  workflow_call:
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: MavenCentral
+    env:
+      PYTHONPATH: py
+    steps:
+      - name: Prepare Repo
+        uses: actions/checkout@v7
+      - name: Setup Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+      - name: Build POM Template
+        run: |
+          chmod +x gradlew
+          for i in 1 2 3; do 
+          ./gradlew :py:pomTemplate --no-daemon && exit 0
+          echo "::warning::The $i th failed. 第 $i 次尝试构建POM模板失败" 
+          sleep 30
+          done
+          exit 1
+      - name: Prepare Jars
+        uses: actions/download-artifact@v8
+        with:
+          name: built-jar
+          path: dist
+      - name: Setup Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - name: Prepare Dependencies
+        run: pip install -r py/requirements.txt
+      - name: Firstly, Process jars
+        run: python -m maven.process --input dist
+      - name: Import GPG Key
+        run: echo "$MAVEN_SIGNING_KEY" | gpg --batch --import
+        env:
+          MAVEN_SIGNING_KEY: ${{secrets.MAVEN_SIGNING_KEY}}
+      - name: Secondly, Sign
+        run: python -m maven.sign
+      - name: Thirdly, Bundle
+        run: python -m maven.bundle
+      - name: Fourthly, Upload to Central
+        run: python -m maven.upload
+        env:
+          CENTRAL_USERNAME: ${{secrets.CENTRAL_USERNAME}}
+          CENTRAL_PASSWORD: ${{secrets.CENTRAL_PASSWORD}}

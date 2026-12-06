@@ -12,7 +12,7 @@ jobs:
       contents: write
     steps:
       - name: Download Built Jars
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: built-jar
           path: dist
@@ -21,3 +21,6 @@ jobs:
         env:
           GH_TOKEN: ${{github.token}}
           TAG: ${{github.event.release.tag_name}}
+  maven:
+    needs: build
+    uses: ./.github/workflows/maven.yml

@@ -1,0 +1,25 @@
+name: Publish existing ver to Maven Central
+on:
+  workflow_dispatch:
+    inputs:
+      标签:
+        description: 已经发布的版本号 TAG
+        required: true
+        type: string
+jobs:
+  fake-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download Release Jars
+        run: gh release download "$TAG" --pattern '*.jar' --dir dist --repo "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{github.token}}
+          TAG: ${{inputs.tag}}
+      - name: Upload built mod Jar as fake artifact
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: built-jar
+          path: dist/*.jar
+  maven:
+    needs: fake-build
+    uses: ./.github/workflows/maven.yml
