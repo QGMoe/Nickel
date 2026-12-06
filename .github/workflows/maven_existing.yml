@@ -1,4 +1,6 @@
 name: Publish existing ver to Maven Central
+# noinspection YAMLSchemaValidation
+# 中文可行
 on:
   workflow_dispatch:
     inputs:
@@ -14,7 +16,7 @@ jobs:
         run: gh release download "$TAG" --pattern '*.jar' --dir dist --repo "$GITHUB_REPOSITORY"
         env:
           GH_TOKEN: ${{github.token}}
-          TAG: ${{inputs.tag}}
+          TAG: ${{inputs.标签}}
       - name: Upload built mod Jar as fake artifact
         uses: actions/upload-artifact@v7.0.2
         with:
@@ -23,3 +25,4 @@ jobs:
   maven:
     needs: fake-build
     uses: ./.github/workflows/maven.yml
+    secrets: inherit

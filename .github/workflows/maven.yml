@@ -2,9 +2,8 @@ name: Publish to Maven Central
 on:
   workflow_call:
 jobs:
-  publish:
+  prepare:
     runs-on: ubuntu-latest
-    environment: MavenCentral
     env:
       PYTHONPATH: py
     steps:
@@ -33,10 +32,35 @@ jobs:
         uses: actions/setup-python@v7
         with:
           python-version: "3.14"
-      - name: Prepare Dependencies
-        run: pip install -r py/requirements.txt
       - name: Firstly, Process jars
         run: python -m maven.process --input dist
+      - name: Write Status For Review
+        run: python -m maven.summary
+      - name: Upload dist for next step
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: maven
+          path: py/build/maven
+  publish:
+    needs: prepare
+    runs-on: ubuntu-latest
+    environment: MavenCentral
+    env:
+      PYTHONPATH: py
+    steps:
+      - name: Prepare Repo
+        uses: actions/checkout@v7
+      - name: Prepare Dist
+        uses: actions/download-artifact@v8
+        with:
+          name: maven
+          path: py/build/maven
+      - name: Setup Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - name: Prepare Dependencies
+        run: pip install -r py/requirements.txt
       - name: Import GPG Key
         run: echo "$MAVEN_SIGNING_KEY" | gpg --batch --import
         env:

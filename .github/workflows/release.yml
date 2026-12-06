@@ -24,3 +24,4 @@ jobs:
   maven:
     needs: build
     uses: ./.github/workflows/maven.yml
+    secrets: inherit
