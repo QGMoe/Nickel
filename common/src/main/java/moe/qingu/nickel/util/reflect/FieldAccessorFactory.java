@@ -1,5 +1,5 @@
 /*
- * Copyright 2025 QiguaiAAAA
+ * Copyright 2026 QGMoe
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -12,7 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  *
- * 版权所有 2025 QiguaiAAAA
+ * 版权所有 2026 QGMoe
  * 根据Apache许可证第2.0版（“本许可证”）许可；
  * 除非符合本许可证的规定，否则你不得使用此文件。
  * 你可以在此获取本许可证的副本：
@@ -25,25 +25,31 @@
  * 中文译文来自开放原子开源基金会，非官方译文，如有疑议请以英文原文为准
  */
 
-package 清汩萌.镍;
+package moe.qingu.nickel.util.reflect;
 
-import moe.qingu.nickel.util.reflect.HandlerFieldAccessor;
-import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.Test;
+import org.apache.commons.lang3.SystemUtils;
 
-import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Constructor;
+import java.lang.reflect.Field;
 
-/**
- * @author QGMoe, Claude
- */
-public final class TestFieldAccessor25 extends TestFieldAccessor {
-    /**
-     * Claude Generated
-     * 验证 FieldAccessor.of 在 Java 9+ 环境下返回 HandlerFieldAccessor 实例
-     */
-    @Test
-    public void testHandlerType() throws NoSuchFieldException, InvocationTargetException, IllegalAccessException, InstantiationException {
-        Assertions.assertEquals(HandlerFieldAccessor.class, accessor("staticString").getClass());
-        Assertions.assertEquals(HandlerFieldAccessor.class, accessor("instanceString").getClass());
+final class FieldAccessorFactory {
+    static final Constructor<? extends FieldAccessor> CONSTRUCTOR;
+
+    static {
+        if(SystemUtils.IS_JAVA_1_8){
+            try {
+                CONSTRUCTOR = ReflectFieldAccessor.class.getConstructor(Field.class);
+            } catch (final NoSuchMethodException e) {
+                throw new RuntimeException(e);
+            }
+        }else {
+            try {
+                CONSTRUCTOR = Class.forName("moe.qingu.nickel.util.reflect.HandlerFieldAccessor")
+                        .asSubclass(FieldAccessor.class)
+                        .getConstructor(Field.class);
+            } catch (final NoSuchMethodException | ClassNotFoundException e) {
+                throw new RuntimeException(e);
+            }
+        }
     }
 }

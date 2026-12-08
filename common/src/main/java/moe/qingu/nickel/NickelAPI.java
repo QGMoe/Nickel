@@ -50,8 +50,8 @@ import java.util.Map;
 
 @Mod(modid = NickelAPI.MODID,name = NickelAPI.NAME,version = NickelAPI.VERSION_NAME)
 public final class NickelAPI{
-    public final static long VERSION_ID = 1;
-    public final static String VERSION_NAME = "0.1.0";
+    public final static long VERSION_ID = 2;
+    public final static String VERSION_NAME = "0.1.1";
     public final static String MODID = "nickelapi";
     public final static String NAME = "NickelAPI";
     public final static Logger LOGGER = LogManager.getLogger(NAME);
