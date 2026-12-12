@@ -27,7 +27,7 @@
 
 package moe.qingu.nickel.command.builder.execute;
 
-import net.minecraft.command.CommandException;
+import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.context.ExecuteContext;
 
 import javax.annotation.Nonnull;
@@ -38,7 +38,7 @@ import java.util.function.Consumer;
  */
 @FunctionalInterface
 public interface CommandExecutor {
-    void run(@Nonnull final ExecuteContext ctx) throws CommandException;
+    void run(@Nonnull final ExecuteContext ctx) throws NickelException;
 
     @Nonnull
     default CommandExecutor then(@Nonnull final CommandExecutor runFunc){

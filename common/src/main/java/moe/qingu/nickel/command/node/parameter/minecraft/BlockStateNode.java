@@ -27,6 +27,7 @@
 
 package moe.qingu.nickel.command.node.parameter.minecraft;
 
+import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.node.parameter.TokenizeParameterNode;
 import moe.qingu.nickel.command.suggestor.TokenizeSuggestor;
 import moe.qingu.nickel.command.suggestor.Suggestor;
@@ -34,9 +35,6 @@ import net.minecraft.block.Block;
 import net.minecraft.block.properties.IProperty;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.command.CommandBase;
-import net.minecraft.command.CommandException;
-import net.minecraft.command.NumberInvalidException;
-import net.minecraft.command.SyntaxErrorException;
 import net.minecraft.init.Blocks;
 import net.minecraft.util.ResourceLocation;
 import moe.qingu.nickel.command.context.CommandContext;
@@ -96,7 +94,7 @@ public class BlockStateNode extends TokenizeParameterNode.Single<IBlockState> {
     }
 
     @Override
-    public IBlockState parse(@Nonnull final String arg, @Nonnull final CommandContext context) throws CommandException {
+    public IBlockState parse(@Nonnull final String arg, @Nonnull final CommandContext context) throws NickelException {
         if(arg.endsWith("[")) throw new NickelSyntaxException(currentBranch,this).withAppendix(translation("nickel.command.parameter.block_state.invalid_end", arg));
         final String[] split = arg.split("\\[",2);
         if(split.length == 0) throw new NickelSyntaxException(currentBranch,this);
@@ -107,7 +105,7 @@ public class BlockStateNode extends TokenizeParameterNode.Single<IBlockState> {
     }
 
     @Override
-    public boolean accepts(@Nonnull final String arg, @Nonnull final CommandContext context) throws SyntaxErrorException, NumberInvalidException {
+    public boolean accepts(@Nonnull final String arg, @Nonnull final CommandContext context){
         return true;
     }
 

@@ -27,6 +27,8 @@
 
 package moe.qingu.nickel.command.exception;
 
+import moe.qingu.nickel.command.feedback.AppendixSupplier;
+import moe.qingu.nickel.command.feedback.FeedbackReceiver;
 import moe.qingu.nickel.text.TextBuilder;
 import net.minecraft.command.CommandException;
 import net.minecraft.command.ICommandSender;
@@ -44,14 +46,19 @@ import static moe.qingu.nickel.text.Texts.translation;
 /**
  * @author QiguaiAAAA
  */
-public class NickelCommandException extends CommandException implements INickelException{
-    protected final CommandBranch fromBranch;
-    protected IDocumentaryNode fromNode;
-    protected TextBuilder<?,?> appendix;
+public class NickelCommandException extends NickelException{
+    protected final @Nonnull CommandBranch fromBranch;
+    protected @Nullable IDocumentaryNode fromNode;
+    protected @Nullable AppendixSupplier appendix;
 
     public NickelCommandException(@Nonnull final CommandBranch fromBranch) {
-        super("nickel.command.exception.base.message");
         this.fromBranch = fromBranch;
+    }
+
+    @Nonnull
+    public NickelCommandException withCause(@Nonnull final Throwable e) {
+        this.initCause(e);
+        return this;
     }
 
     @Nonnull
@@ -61,7 +68,7 @@ public class NickelCommandException extends CommandException implements INickelE
     }
 
     @Nonnull
-    public NickelCommandException withAppendix(final @Nonnull TextBuilder<?,?> appendix){
+    public NickelCommandException withAppendix(final @Nonnull AppendixSupplier appendix){
         this.appendix = appendix;
         return this;
     }
@@ -82,21 +89,21 @@ public class NickelCommandException extends CommandException implements INickelE
     }
 
     @Nullable
-    public TextBuilder<?,?> getDetails() {
+    public AppendixSupplier getDetails() {
         return appendix;
     }
 
     @Override
-    public void feedbackTo(@Nonnull final ICommandSender sender){
+    public void feedbackTo(@Nonnull final FeedbackReceiver receiver) {
         (this.getNodeDocument() == null?translation("nickel.command.exception.base.message"): translation("nickel.command.exception.base.node")
                 .arg(this.getNodeDocument())
-        ).color(TextFormatting.RED).sendTo(sender);
-        if(this.getDetails()!=null) translation("nickel.command.exception.base.details",this.getDetails())
+        ).color(TextFormatting.RED).sendTo(receiver);
+        if(this.getDetails()!=null) translation("nickel.command.exception.base.details",this.getDetails().getRichText())
                 .color(TextFormatting.RED)
-                .sendTo(sender);
+                .sendTo(receiver);
         translation("nickel.command.exception.base.branch",this.getSourceBranch().getDocument())
                 .color(TextFormatting.AQUA)
-                .sendTo(sender);
+                .sendTo(receiver);
     }
 
     @Nonnull
@@ -106,7 +113,7 @@ public class NickelCommandException extends CommandException implements INickelE
                 .arg(this.getNodeDocument()))
                 .color(TextFormatting.RED);
         if(this.getDetails() != null) msg.then(": ")
-                .then(this.getDetails());
+                .then(this.getDetails().getRichText());
         return msg.hoverTo(HoverEvent.Action.SHOW_TEXT)
                 .content(translation("nickel.command.exception.syntax.usage",this.getSourceBranch().getDocument())
                                 .color(TextFormatting.AQUA));

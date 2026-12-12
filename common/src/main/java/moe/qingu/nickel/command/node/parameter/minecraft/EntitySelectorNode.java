@@ -28,19 +28,16 @@
 package moe.qingu.nickel.command.node.parameter.minecraft;
 
 import com.google.common.reflect.TypeToken;
+import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.node.parameter.TokenizeParameterNode;
 import moe.qingu.nickel.command.suggestor.DirectSuggestor;
-import net.minecraft.command.CommandException;
 import net.minecraft.command.EntitySelector;
-import net.minecraft.command.NumberInvalidException;
-import net.minecraft.command.SyntaxErrorException;
 import net.minecraft.entity.Entity;
 import moe.qingu.nickel.command.context.CommandContext;
 
 import javax.annotation.Nonnull;
 import java.lang.reflect.Type;
 import java.util.*;
-import java.util.stream.Stream;
 
 /**
  * @author QiguaiAAAA
@@ -116,13 +113,13 @@ public class EntitySelectorNode extends TokenizeParameterNode.Single<List<Entity
     }
 
     @Override
-    public List<Entity> parse(@Nonnull final String arg, @Nonnull final CommandContext context) throws CommandException {
+    public List<Entity> parse(@Nonnull final String arg, @Nonnull final CommandContext context) throws NickelException {
         if(isRequireSingleEntity()) return Collections.singletonList(EntitySelector.matchOneEntity(context.getSender(), arg, matchTarget));
         return EntitySelector.matchEntities(context.getSender(),arg,matchTarget);
     }
 
     @Override
-    public boolean accepts(@Nonnull final String arg, @Nonnull CommandContext context) throws SyntaxErrorException, NumberInvalidException {
+    public boolean accepts(@Nonnull final String arg, @Nonnull CommandContext context) throws NickelException{
         if(isPlayerNameAllowed()) return true;
 
         if(arg.startsWith("@")) return true;

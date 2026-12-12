@@ -28,6 +28,7 @@
 package moe.qingu.nickel.command.node.functional;
 
 import moe.qingu.nickel.command.context.CommandContext;
+import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.reader.InputReader;
 import moe.qingu.nickel.command.suggestor.Suggestion;
 import moe.qingu.nickel.text.TextBuilder;
@@ -87,7 +88,7 @@ public class SmartSplitNode extends NoSplitNode implements IDocumentaryNode {
     }
 
     @Override
-    public void execute(@Nonnull final InputReader input, @Nonnull final ExecuteContext context) throws CommandException {
+    public void execute(@Nonnull final InputReader input, @Nonnull final ExecuteContext context) throws NickelException {
         final ICommandNode node = findNextNode(input);
         if(node == null) throw new NickelSyntaxException(curBranch,this);
         final CommandBranch branch = branchMap.get(node);
@@ -100,7 +101,7 @@ public class SmartSplitNode extends NoSplitNode implements IDocumentaryNode {
 
     @Nullable
     @Override
-    public Suggestion suggest(@Nonnull final InputReader input, @Nonnull final SuggestContext context) throws CommandException {
+    public Suggestion suggest(@Nonnull final InputReader input, @Nonnull final SuggestContext context) throws NickelException {
         if(!input.isRemainingEmpty()){ //Smart 的位置不需要建议
             final ICommandNode node = findNextNode(input);
             if (node == null) return null;
@@ -115,7 +116,7 @@ public class SmartSplitNode extends NoSplitNode implements IDocumentaryNode {
                 .map(node ->{
                     try{
                         return context.enter(node);
-                    } catch (CommandException e) {
+                    } catch (final NickelException e) {
                         return null;
                     }
                 })

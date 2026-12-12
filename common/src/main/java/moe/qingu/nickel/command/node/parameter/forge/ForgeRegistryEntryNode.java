@@ -27,9 +27,9 @@
 
 package moe.qingu.nickel.command.node.parameter.forge;
 
+import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.node.parameter.TokenizeParameterNode;
 import moe.qingu.nickel.command.suggestor.DirectSuggestor;
-import net.minecraft.command.CommandException;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.registry.IRegistry;
 import net.minecraftforge.registries.IForgeRegistry;
@@ -50,7 +50,7 @@ public abstract class ForgeRegistryEntryNode<E extends IForgeRegistryEntry<E>> e
     }
 
     @Override
-    public boolean accepts(@Nonnull final String token, @Nonnull final CommandContext context) throws CommandException {
+    public boolean accepts(@Nonnull final String token, @Nonnull final CommandContext context) throws NickelException {
         return Acceptor.matchResourceLocation(token,context);
     }
 

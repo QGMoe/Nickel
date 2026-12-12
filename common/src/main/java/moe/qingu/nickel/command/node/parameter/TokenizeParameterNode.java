@@ -28,10 +28,10 @@
 package moe.qingu.nickel.command.node.parameter;
 
 import moe.qingu.nickel.command.context.CommandContext;
+import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.exception.NickelScanEOFSignal;
 import moe.qingu.nickel.reader.InputReader;
 import moe.qingu.nickel.command.utils.Acceptor;
-import net.minecraft.command.CommandException;
 
 import javax.annotation.Nonnull;
 
@@ -51,7 +51,7 @@ public abstract class TokenizeParameterNode<P> extends ParameterNode<P>{
         }
 
         @Override
-        public final boolean accepts(@Nonnull final InputReader input) throws CommandException {
+        public final boolean accepts(@Nonnull final InputReader input) throws NickelException {
             final int begin = input.getCursor();
             try {
                 if(!Acceptor.matchMultiTokens(this,input,getTokenCount())) return false;
@@ -61,24 +61,24 @@ public abstract class TokenizeParameterNode<P> extends ParameterNode<P>{
             return accepts(readMultiTokens(input,getTokenCount()),input.getContext());
         }
 
-        public boolean accepts(@Nonnull final String[] tokens, @Nonnull final CommandContext context) throws CommandException {
+        public boolean accepts(@Nonnull final String[] tokens, @Nonnull final CommandContext context) throws NickelException {
             parse(tokens,context);
             return true;
         }
 
         @Override
-        public final P parse(@Nonnull final InputReader input) throws CommandException {
+        public final P parse(@Nonnull final InputReader input) throws NickelException {
             return parse(readMultiTokens(input,getTokenCount()),input.getContext());
         }
 
         @Override
-        public final void scan(@Nonnull final InputReader input) throws CommandException, NickelScanEOFSignal {
+        public final void scan(@Nonnull final InputReader input) throws NickelException, NickelScanEOFSignal {
             scan(readMultiTokens(input,getTokenCount()),input.getContext());
         }
 
-        public abstract P parse(@Nonnull final String[] tokens, @Nonnull final CommandContext context) throws CommandException;
+        public abstract P parse(@Nonnull final String[] tokens, @Nonnull final CommandContext context) throws NickelException;
 
-        public void scan(@Nonnull final String[] tokens, @Nonnull final CommandContext context) throws CommandException{}
+        public void scan(@Nonnull final String[] tokens, @Nonnull final CommandContext context) throws NickelException{}
 
         @Nonnull
         public static String[] readMultiTokens(@Nonnull final InputReader input,final int num){
@@ -95,29 +95,29 @@ public abstract class TokenizeParameterNode<P> extends ParameterNode<P>{
         }
 
         @Override
-        public final boolean accepts(@Nonnull final InputReader input) throws CommandException {
+        public final boolean accepts(@Nonnull final InputReader input) throws NickelException {
             if(Acceptor.REQUIRE_ONE_TOKEN.check(this,input)) return accepts(input.readToken(),input.getContext());
             else return false;
         }
 
-        public boolean accepts(@Nonnull final String token, @Nonnull final CommandContext context) throws CommandException {
+        public boolean accepts(@Nonnull final String token, @Nonnull final CommandContext context) throws NickelException {
             parse(token,context);
             return true;
         }
 
         @Override
-        public final P parse(@Nonnull final InputReader input) throws CommandException {
+        public final P parse(@Nonnull final InputReader input) throws NickelException {
             return parse(input.readToken(),input.getContext());
         }
 
         @Override
-        public final void scan(@Nonnull final InputReader input) throws CommandException {
+        public final void scan(@Nonnull final InputReader input) throws NickelException {
             scan(input.readToken(),input.getContext());
         }
 
-        public abstract P parse(@Nonnull final String token, @Nonnull final CommandContext context) throws CommandException;
+        public abstract P parse(@Nonnull final String token, @Nonnull final CommandContext context) throws NickelException;
 
-        public void scan(@Nonnull final String token,@Nonnull final CommandContext context) throws CommandException{}
+        public void scan(@Nonnull final String token,@Nonnull final CommandContext context) throws NickelException{}
 
         @Override
         public final int getTokenCount() {

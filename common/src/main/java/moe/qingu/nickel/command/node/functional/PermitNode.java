@@ -27,6 +27,7 @@
 
 package moe.qingu.nickel.command.node.functional;
 
+import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.reader.InputReader;
 import moe.qingu.nickel.command.suggestor.Suggestion;
 import net.minecraft.command.CommandException;
@@ -60,14 +61,14 @@ public class PermitNode extends NoSplitNode {
     }
 
     @Override
-    public void execute(@Nonnull final InputReader input, @Nonnull final ExecuteContext context) throws CommandException {
+    public void execute(@Nonnull final InputReader input, @Nonnull final ExecuteContext context) throws NickelException {
         if(!checkPermission(context)) throw new CommandException("nickel.command.functional.permit.denied");
         if(childNode != null) context.enter(childNode);
     }
 
     @Nullable
     @Override
-    public Suggestion suggest(@Nonnull final InputReader input, @Nonnull final SuggestContext context) throws CommandException {
+    public Suggestion suggest(@Nonnull final InputReader input, @Nonnull final SuggestContext context) throws NickelException {
         if(!checkPermission(context)) throw new CommandException("nickel.command.functional.permit.denied");
         return childNode==null?null:context.enter(childNode);
     }

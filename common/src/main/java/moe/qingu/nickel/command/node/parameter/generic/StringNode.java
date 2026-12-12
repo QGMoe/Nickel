@@ -28,10 +28,10 @@
 package moe.qingu.nickel.command.node.parameter.generic;
 
 import moe.qingu.nickel.I18nKeys;
+import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.exception.NickelScanEOFSignal;
 import moe.qingu.nickel.reader.InputReader;
 import moe.qingu.nickel.command.node.parameter.ParameterNode;
-import net.minecraft.command.CommandException;
 import moe.qingu.nickel.command.context.CommandContext;
 import moe.qingu.nickel.command.utils.Acceptor;
 
@@ -70,21 +70,21 @@ public class StringNode extends ParameterNode<String> {
         super(name);
     }
 
-    public static void checkList(final @Nonnull String str, final @Nullable Set<String> list, final boolean isBlackList, final @Nonnull CommandContext context) throws CommandException{
+    public static void checkList(final @Nonnull String str, final @Nullable Set<String> list, final boolean isBlackList, final @Nonnull CommandContext context) throws NickelException {
         if(list == null) return;
         if(list.contains(str) ^ isBlackList) return;
         context.input.panic(translation(isBlackList?"nickel.command.parameter.string.invalid.black":"nickel.command.parameter.string.invalid.white")
                 .arg(str,String.join(" ", list)));
     }
 
-    public static void checkPattern(final @Nonnull String str, final @Nullable Pattern pattern, final @Nonnull CommandContext context) throws CommandException{
+    public static void checkPattern(final @Nonnull String str, final @Nullable Pattern pattern, final @Nonnull CommandContext context) throws NickelException{
         if(pattern == null) return;
         if(pattern.matcher(str).matches()) return;
         context.input.panic(translation("nickel.command.parameter.string.nonMatch",str,pattern.toString()));
     }
 
     @Nonnull
-    public String readContent(final @Nonnull InputReader input) throws CommandException {
+    public String readContent(final @Nonnull InputReader input) throws NickelException {
         switch (mode){
             case GREED:return input.readRemaining();
             case TOKEN:return input.readToken();
@@ -136,12 +136,12 @@ public class StringNode extends ParameterNode<String> {
     }
 
     @Override
-    public boolean accepts(@Nonnull final InputReader input) throws CommandException {
+    public boolean accepts(@Nonnull final InputReader input) throws NickelException {
         return checker.check(this,input);
     }
 
     @Override
-    public String parse(@Nonnull final InputReader input) throws CommandException {
+    public String parse(@Nonnull final InputReader input) throws NickelException {
         switch (mode){
             case TOKEN: return input.readToken();
             case GREED: return input.readRemaining();
@@ -154,7 +154,7 @@ public class StringNode extends ParameterNode<String> {
     }
 
     @Override
-    public void scan(@Nonnull final InputReader input) throws CommandException, NickelScanEOFSignal {
+    public void scan(@Nonnull final InputReader input) throws NickelException, NickelScanEOFSignal {
         mode.scan(input);
     }
 
@@ -188,14 +188,14 @@ public class StringNode extends ParameterNode<String> {
     public enum Mode{
         STRING{
             @Override
-            public void scan(@Nonnull final InputReader input) throws CommandException, NickelScanEOFSignal {
+            public void scan(@Nonnull final InputReader input) throws NickelException, NickelScanEOFSignal {
                 input.scanString();
                 if(input.canRead() && !Character.isWhitespace(input.peek())) input.panic(input.getCursor(),I18nKeys.Syntax.NO_SPLIT);
             }
         },
         TOKEN{
             @Override
-            public void scan(@Nonnull final InputReader input) throws CommandException, NickelScanEOFSignal {
+            public void scan(@Nonnull final InputReader input) throws NickelException, NickelScanEOFSignal {
                 input.skipContents();
             }
         },
@@ -206,6 +206,6 @@ public class StringNode extends ParameterNode<String> {
             }
         };
 
-        public void scan(final @Nonnull InputReader input) throws CommandException,NickelScanEOFSignal{}
+        public void scan(final @Nonnull InputReader input) throws NickelException,NickelScanEOFSignal{}
     }
 }

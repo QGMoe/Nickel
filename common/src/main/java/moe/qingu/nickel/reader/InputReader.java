@@ -31,15 +31,11 @@ import com.ibm.icu.lang.UCharacter;
 import moe.qingu.nickel.I18nKeys;
 import moe.qingu.nickel.NickelAPI;
 import moe.qingu.nickel.command.context.CommandContext;
-import moe.qingu.nickel.command.exception.NickelCommandException;
-import moe.qingu.nickel.command.exception.NickelRuntimeException;
-import moe.qingu.nickel.command.exception.NickelScanEOFSignal;
-import moe.qingu.nickel.command.exception.NickelSyntaxException;
+import moe.qingu.nickel.command.exception.*;
 import moe.qingu.nickel.command.node.ICommandNode;
 import moe.qingu.nickel.command.node.IDocumentaryNode;
 import moe.qingu.nickel.command.utils.CommandBranch;
 import moe.qingu.nickel.text.TextBuilder;
-import net.minecraft.command.CommandException;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -108,13 +104,13 @@ public final class InputReader {
         }else return false;
     }
 
-    public void expect(final int cp) throws CommandException {
+    public void expect(final int cp) throws NickelException {
         if(this.skipIf(cp)) return;
         if(!this.canRead()) this.panic(cursor, I18nKeys.Syntax.EOF);
         else this.panic(cursor, I18nKeys.Syntax.unexpected(cp,this.peek()));
     }
 
-    public void expectOrEnd(final int cp) throws CommandException, NickelScanEOFSignal{
+    public void expectOrEnd(final int cp) throws NickelException, NickelScanEOFSignal{
         if(this.canRead()){
             if(this.peek() != cp) this.panic(cursor, I18nKeys.Syntax.unexpected(cp,this.peek()));
             else skip();
@@ -142,7 +138,7 @@ public final class InputReader {
     }
 
     @Nonnull
-    public String readString() throws CommandException {
+    public String readString() throws NickelException {
         skipWhitespaces();
         if (this.canRead() && (this.peek() == '"' || this.peek() == '\'')){
             final int quote = this.read();
@@ -158,7 +154,7 @@ public final class InputReader {
         }else return this.readToken();
     }
 
-    public void scanString() throws NickelScanEOFSignal, CommandException {
+    public void scanString() throws NickelScanEOFSignal, NickelException {
         skipWhitespaces();
         if (this.canRead() && (this.peek() == '"' || this.peek() == '\'')){
             final int quote = this.read();
@@ -171,7 +167,7 @@ public final class InputReader {
         }else this.skipContents();
     }
 
-    public boolean readBoolean() throws CommandException {
+    public boolean readBoolean() throws NickelException {
         skipWhitespaces();
         final int begin = this.cursor;
         final String token = readToken();
@@ -189,7 +185,7 @@ public final class InputReader {
         return last;
     }
 
-    public int readEscape() throws CommandException{
+    public int readEscape() throws NickelException{
         if(this.canRead()){
             final int cp = this.read();
             switch (cp){
@@ -218,7 +214,7 @@ public final class InputReader {
         }else return panic(this.getCursor(),translation(I18nKeys.Syntax.STR_TRUNCATED_ESCAPE));
     }
 
-    public int scanEscape() throws CommandException, NickelScanEOFSignal {
+    public int scanEscape() throws NickelException, NickelScanEOFSignal {
         if(this.canRead()){
             final int cp = this.read();
             switch (cp){
@@ -247,20 +243,20 @@ public final class InputReader {
         }else throw NickelScanEOFSignal.INSTANCE;
     }
 
-    public int readUnicodeName() throws CommandException{
+    public int readUnicodeName() throws NickelException{
         expect('{');
         final int begin = cursor;
         final StringBuilder builder = new StringBuilder();
         while (canRead() && isValidUnicodeNameCP(peek())) builder.appendCodePoint(Character.toUpperCase(this.read()));
         expect('}');
         if(!NickelAPI.isUnicodeDataAvailable()) throw context != null && context.getCurrentBranch() != null?new NickelCommandException(context.getCurrentBranch())
-                .withAppendix(translation(I18nKeys.Syntax.UNAVAILABLE_UNICODE)):new CommandException(I18nKeys.Syntax.UNAVAILABLE_UNICODE);
+                .withAppendix(translation(I18nKeys.Syntax.UNAVAILABLE_UNICODE)):new NickelRuntimeException(translation(I18nKeys.Syntax.UNAVAILABLE_UNICODE));
         final int cp = UCharacter.getCharFromName(builder.toString());
         if(cp == -1) this.panic(begin,translation(I18nKeys.Syntax.UNDEFINED_UNICODE,builder));
         return cp;
     }
 
-    public int scanUnicodeName() throws CommandException, NickelScanEOFSignal {
+    public int scanUnicodeName() throws NickelException, NickelScanEOFSignal {
         expectOrEnd('{');
         final int begin = cursor;
         final StringBuilder builder = new StringBuilder();
@@ -275,7 +271,7 @@ public final class InputReader {
         return cp >= 'A' && cp <= 'Z' || cp >= 'a' && cp <= 'z' || cp >= '0' && cp <= '9' || cp == ' ' || cp == '-';
     }
 
-    public int readInt(int len,final int pow) throws CommandException{
+    public int readInt(int len,final int pow) throws NickelException{
         final int radix = 1<<pow;
         if(!this.canRead(len)) return panic(this.getCursor(),translation(I18nKeys.Syntax.STR_TRUNCATED_ESCAPE_INT,len,radix));
         int value = 0;
@@ -287,12 +283,12 @@ public final class InputReader {
         return value;
     }
 
-    public int scanInt(final int len,final int pow) throws CommandException, NickelScanEOFSignal {
+    public int scanInt(final int len,final int pow) throws NickelException, NickelScanEOFSignal {
         if(!this.canRead(len)) throw NickelScanEOFSignal.INSTANCE;
         return readInt(len,pow);
     }
 
-    public int readInt() throws CommandException{
+    public int readInt() throws NickelException{
         skipWhitespaces();
         final int begin = this.cursor;
         while (this.canRead() && isNumber(this.peek())) this.skip();
@@ -305,7 +301,7 @@ public final class InputReader {
         }
     }
 
-    public long readLong() throws CommandException{
+    public long readLong() throws NickelException{
         skipWhitespaces();
         final int begin = this.cursor;
         while (this.canRead() && isNumber(this.peek())) this.skip();
@@ -318,7 +314,7 @@ public final class InputReader {
         }
     }
 
-    public double readDouble() throws CommandException{
+    public double readDouble() throws NickelException{
         skipWhitespaces();
         final int begin = this.cursor;
         while (this.canRead() && isNumber(this.peek())) this.skip();
@@ -332,8 +328,7 @@ public final class InputReader {
     }
 
     @Nonnull
-    public <T> T panic(final @Nonnull TextBuilder<?,?> text) throws CommandException {
-        if(this.context == null) throw new CommandException(text.done().getFormattedText());
+    public <T> T panic(final @Nonnull TextBuilder<?,?> text) throws NickelException {
         final @Nullable ICommandNode curNode = context.getCurrentNode();
         final @Nullable CommandBranch curBranch = context.getCurrentBranch();
         if(curBranch != null){
@@ -343,14 +338,12 @@ public final class InputReader {
     }
 
     @Nonnull
-    public <T> T panic(final int loc,final @Nonnull String translationKey) throws CommandException {
-        if(this.context == null) throw new CommandException(translationKey);
+    public <T> T panic(final int loc,final @Nonnull String translationKey) throws NickelException {
         return panic(loc,translation(translationKey));
     }
 
     @Nonnull
-    public <T> T panic(final int loc,final @Nonnull TextBuilder<?,?> text) throws CommandException {
-        if(this.context == null) throw new CommandException(text.done().getFormattedText());
+    public <T> T panic(final int loc,final @Nonnull TextBuilder<?,?> text) throws NickelException {
         try{
             panic(text);
         }catch (final NickelSyntaxException e){

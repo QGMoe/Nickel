@@ -28,9 +28,9 @@
 package moe.qingu.nickel.command.utils;
 
 import moe.qingu.nickel.command.context.CommandContext;
+import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.reader.InputReader;
 import moe.qingu.nickel.command.node.parameter.ParameterNode;
-import net.minecraft.command.CommandException;
 
 import javax.annotation.Nonnull;
 
@@ -52,7 +52,7 @@ public interface Acceptor {
     Acceptor REQUIRE_RESOURCE_LOCATION = REQUIRE_ONE_TOKEN.and((self, input) ->
             matchResourceLocation(input.readToken(),input.getContext()));
 
-    default boolean check(@Nonnull final ParameterNode<?> self, @Nonnull final InputReader input) throws CommandException{
+    default boolean check(@Nonnull final ParameterNode<?> self, @Nonnull final InputReader input) throws NickelException {
         final int cur = input.getCursor();
         try{
             return test(self,input);
@@ -61,7 +61,7 @@ public interface Acceptor {
         }
     }
 
-    boolean test(@Nonnull final ParameterNode<?> self, @Nonnull final InputReader input) throws CommandException;
+    boolean test(@Nonnull final ParameterNode<?> self, @Nonnull final InputReader input) throws NickelException;
 
     @Nonnull
     default Acceptor and(@Nonnull final Acceptor after) {
@@ -79,7 +79,7 @@ public interface Acceptor {
         return (self, input) -> matchMultiTokens(self,input,paraNum);
     }
 
-    static boolean matchMultiTokens(final @Nonnull ParameterNode<?> self, final @Nonnull InputReader input, final int paraNum) throws CommandException {
+    static boolean matchMultiTokens(final @Nonnull ParameterNode<?> self, final @Nonnull InputReader input, final int paraNum) throws NickelException {
         int num = paraNum;
         check:{
             while (num-->0) if(input.readToken().isEmpty()) break check;
@@ -90,7 +90,7 @@ public interface Acceptor {
         else return input.getContext().input.panic(translation("nickel.command.parameter.smart.checkers",paraNum));
     }
 
-    static boolean matchResourceLocation(final @Nonnull String token, final @Nonnull CommandContext context) throws CommandException {
+    static boolean matchResourceLocation(final @Nonnull String token, final @Nonnull CommandContext context) throws NickelException {
         final String[] split = token.split(":");
         if(split.length>2) return context.input.panic(translation("nickel.command.parameter.checker.resource_location.invalid.repeat"));
         else if(split.length==2&&split[0].contains("/"))

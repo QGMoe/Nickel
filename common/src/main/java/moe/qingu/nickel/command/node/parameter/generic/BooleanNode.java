@@ -27,11 +27,11 @@
 
 package moe.qingu.nickel.command.node.parameter.generic;
 
+import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.reader.InputReader;
 import moe.qingu.nickel.command.node.parameter.ParameterNode;
 import moe.qingu.nickel.command.suggestor.SerialiseSuggestor;
 import moe.qingu.nickel.command.utils.Claimer;
-import net.minecraft.command.CommandException;
 import moe.qingu.nickel.command.utils.Acceptor;
 
 import javax.annotation.Nonnull;
@@ -45,7 +45,7 @@ public class BooleanNode extends ParameterNode<Boolean> {
         try {
             input.readBoolean();
             return true;
-        }catch (final CommandException e){
+        }catch (final NickelException e){
             return false;
         }
     };
@@ -72,7 +72,7 @@ public class BooleanNode extends ParameterNode<Boolean> {
     }
 
     @Override
-    public Boolean parse(@Nonnull final InputReader input) throws CommandException {
+    public Boolean parse(@Nonnull final InputReader input) throws NickelException {
         return input.readBoolean();
     }
 
@@ -83,7 +83,7 @@ public class BooleanNode extends ParameterNode<Boolean> {
     }
 
     @Override
-    public boolean accepts(@Nonnull final InputReader input) throws CommandException {
+    public boolean accepts(@Nonnull final InputReader input) throws NickelException {
         if(!Acceptor.REQUIRE_ONE_TOKEN.check(this,input)) return false;
         input.readBoolean();
         return true;

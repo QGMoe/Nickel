@@ -27,6 +27,7 @@
 
 package moe.qingu.nickel.command.exception;
 
+import moe.qingu.nickel.command.feedback.FeedbackReceiver;
 import moe.qingu.nickel.reader.InputReader;
 import moe.qingu.nickel.text.TextBuilder;
 import net.minecraft.command.ICommandSender;
@@ -59,12 +60,12 @@ public final class CursorInfo {
         return reader;
     }
 
-    public void showInfo(final @Nonnull ICommandSender sender){
+    public void showInfo(final @Nonnull FeedbackReceiver receiver){
         getInfo().hoverTo(HoverEvent.Action.SHOW_TEXT)
                 .content(translation("nickel.command.exception.cursor.loc")
                         .color(TextFormatting.GOLD)
                         .arg(plain(String.valueOf(loc)).bold(true).color(TextFormatting.AQUA)))
-                .sendTo(sender);
+                .sendTo(receiver);
     }
 
     @Nonnull

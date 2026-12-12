@@ -28,6 +28,7 @@
 package moe.qingu.nickel.command.node.parameter.minecraft;
 
 import moe.qingu.nickel.command.context.CommandContext;
+import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.suggestor.DirectSuggestor;
 import net.minecraft.command.*;
 import net.minecraft.init.Items;
@@ -52,7 +53,7 @@ public class ItemSelectorNode extends ForgeRegistryEntryNode<Item> {
     }
 
     @Override
-    public Item parse(@Nonnull final String token, @Nonnull final CommandContext context) throws CommandException {
+    public Item parse(@Nonnull final String token, @Nonnull final CommandContext context) throws NickelException {
         return CommandBase.getItemByText(context.getSender(),token);
     }
 

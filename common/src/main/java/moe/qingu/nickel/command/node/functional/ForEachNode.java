@@ -27,6 +27,8 @@
 
 package moe.qingu.nickel.command.node.functional;
 
+import com.google.common.annotations.Beta;
+import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.reader.InputReader;
 import moe.qingu.nickel.command.suggestor.Suggestion;
 import net.minecraft.command.CommandException;
@@ -41,6 +43,7 @@ import java.util.function.BiFunction;
 /**
  * @author QiguaiAAAA
  */
+@Beta
 public class ForEachNode<T extends Iterable<P>,P> extends NoSplitNode{
 
     protected final String key;
@@ -55,7 +58,7 @@ public class ForEachNode<T extends Iterable<P>,P> extends NoSplitNode{
     }
 
     @Override
-    public void execute(@Nonnull final InputReader input, @Nonnull final ExecuteContext context) throws CommandException {
+    public void execute(@Nonnull final InputReader input, @Nonnull final ExecuteContext context) throws NickelException {
         if(childNode == null) return;
         T arg = null;
         try {
@@ -82,7 +85,7 @@ public class ForEachNode<T extends Iterable<P>,P> extends NoSplitNode{
 
     @Nullable
     @Override
-    public Suggestion suggest(@Nonnull final InputReader input, @Nonnull final SuggestContext context) throws CommandException {
+    public Suggestion suggest(@Nonnull final InputReader input, @Nonnull final SuggestContext context) throws NickelException {
         return childNode==null?null:context.enter(childNode);
     }
 }

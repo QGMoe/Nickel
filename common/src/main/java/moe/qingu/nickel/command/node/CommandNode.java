@@ -29,9 +29,7 @@ package moe.qingu.nickel.command.node;
 
 import moe.qingu.nickel.NickelAPI;
 import moe.qingu.nickel.command.context.CommandContext;
-import moe.qingu.nickel.command.exception.NickelCommandException;
-import moe.qingu.nickel.command.exception.NickelRuntimeException;
-import moe.qingu.nickel.command.exception.NickelSyntaxException;
+import moe.qingu.nickel.command.exception.*;
 import moe.qingu.nickel.reader.InputReader;
 import moe.qingu.nickel.command.suggestor.Suggestion;
 import moe.qingu.nickel.network.PacketSuggestionReminder;
@@ -54,7 +52,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.function.BiPredicate;
 
-import static moe.qingu.nickel.text.Texts.translation;
+import static moe.qingu.nickel.text.Texts.plain;
 
 /**
  * @author QiguaiAAAA
@@ -133,10 +131,10 @@ public class CommandNode extends NoSplitNode implements ICommand,ICommandNode {
             suggests = context.enter(childNode);
             if(suggests == null) return Collections.emptyList();
             return suggests.getSuggestions();
-        }catch (final NickelSyntaxException | NickelRuntimeException | NickelCommandException e){
+        }catch (final @Nonnull NickelException e){
             if(isPlayer) msg = e.getSuggestInfo();
-        } catch (final CommandException e) {
-            if(isPlayer) msg = translation(e.getMessage(),e.getErrorObjects()).color(TextFormatting.RED);
+        } catch (final @Nonnull Throwable t) {
+            if(isPlayer) msg = plain(t.getMessage()).color(TextFormatting.RED);
         }finally {
             if(isPlayer) NickelAPI.CHANNEL.sendTo(
                     new PacketSuggestionReminder(msg==null?
@@ -161,7 +159,11 @@ public class CommandNode extends NoSplitNode implements ICommand,ICommandNode {
         final ExecuteContext context = new ExecuteContext(input,this,server,sender);
         try (@Nonnull final CommandContext.ContextStack<?> ignored = context.enter(this.branch)){
             context.enter(this.childNode);
-        }catch (final @Nonnull NickelSyntaxException | NickelCommandException | NickelRuntimeException e){
+        }catch (final @Nonnull NickelRawMCException e){
+            final Throwable t = e.getCause();
+            if(t instanceof CommandException) throw (CommandException) t;
+            else throw new RuntimeException(t);
+        }catch (final @Nonnull NickelException e){
             e.feedbackTo(sender);
         }
     }
@@ -176,7 +178,7 @@ public class CommandNode extends NoSplitNode implements ICommand,ICommandNode {
     // ----------
 
     @Override
-    public void execute(@Nonnull final InputReader input, @Nonnull final ExecuteContext context) throws CommandException {
+    public void execute(@Nonnull final InputReader input, @Nonnull final ExecuteContext context) throws NickelException {
         if(childNode == null) return;
         try (@Nonnull final CommandContext.ContextStack<?> ignored = context.enter(this.branch)){
             context.enter(this.childNode);
@@ -185,7 +187,7 @@ public class CommandNode extends NoSplitNode implements ICommand,ICommandNode {
 
     @Nullable
     @Override
-    public Suggestion suggest(@Nonnull final InputReader input, @Nonnull final SuggestContext context) throws CommandException{
+    public Suggestion suggest(@Nonnull final InputReader input, @Nonnull final SuggestContext context) throws NickelException{
         return childNode == null?null:context.enter(childNode);
     }
 }

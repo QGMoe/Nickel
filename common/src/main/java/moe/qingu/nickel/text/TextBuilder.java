@@ -27,6 +27,8 @@
 
 package moe.qingu.nickel.text;
 
+import moe.qingu.nickel.command.feedback.AppendixSupplier;
+import moe.qingu.nickel.command.feedback.FeedbackReceiver;
 import moe.qingu.nickel.text.hover.HoverEventBuilder;
 import net.minecraft.command.ICommandSender;
 import net.minecraft.util.text.ITextComponent;
@@ -44,7 +46,7 @@ import static moe.qingu.nickel.text.Texts.wrap;
 /**
  * @author QGMoe
  */
-public abstract class TextBuilder<T extends ITextComponent,S extends TextBuilder<T,S>> {
+public abstract class TextBuilder<T extends ITextComponent,S extends TextBuilder<T,S>> implements AppendixSupplier {
     protected final @Nonnull Style style = new Style();
     protected @Nullable TextBuilder<?,?> then;
     protected @Nullable TextBuilder<?,?> last;
@@ -170,8 +172,8 @@ public abstract class TextBuilder<T extends ITextComponent,S extends TextBuilder
         return copy;
     }
 
-    public final void sendTo(final @Nonnull ICommandSender sender){
-        sender.sendMessage(this.done());
+    public final void sendTo(final @Nonnull FeedbackReceiver receiver){
+        receiver.add(this);
     }
 
     @Nonnull
@@ -193,5 +195,16 @@ public abstract class TextBuilder<T extends ITextComponent,S extends TextBuilder
             TextBuilder.this.style.setClickEvent(new ClickEvent(action,value));
             return (S) TextBuilder.this;
         }
+    }
+
+    //
+    // AppendixSupplier
+    //
+
+
+    @Nonnull
+    @Override
+    public TextBuilder<?, ?> getRichText() {
+        return this;
     }
 }

@@ -27,6 +27,7 @@
 
 package moe.qingu.nickel.command.node;
 
+import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.reader.InputReader;
 import moe.qingu.nickel.command.suggestor.Suggestion;
 import net.minecraft.command.CommandException;
@@ -42,10 +43,10 @@ import javax.annotation.Nullable;
  */
 public interface ICommandNode {
 
-    void execute(@Nonnull final InputReader input, @Nonnull final ExecuteContext context) throws CommandException;
+    void execute(@Nonnull final InputReader input, @Nonnull final ExecuteContext context) throws NickelException;
 
     @Nullable
-    Suggestion suggest(@Nonnull final InputReader input, @Nonnull final SuggestContext context) throws CommandException;
+    Suggestion suggest(@Nonnull final InputReader input, @Nonnull final SuggestContext context) throws NickelException;
 
     @Nonnull
     CommandBranch branch();

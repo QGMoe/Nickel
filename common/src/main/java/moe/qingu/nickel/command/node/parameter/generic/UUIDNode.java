@@ -28,18 +28,17 @@
 package moe.qingu.nickel.command.node.parameter.generic;
 
 import moe.qingu.nickel.I18nKeys;
+import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.exception.NickelSyntaxException;
 import moe.qingu.nickel.command.node.parameter.TokenizeParameterNode;
 import moe.qingu.nickel.command.suggestor.SerialiseSuggestor;
 import moe.qingu.nickel.text.TextBuilder;
-import net.minecraft.command.CommandException;
 import moe.qingu.nickel.command.context.CommandContext;
 import net.minecraft.util.text.event.HoverEvent;
 
 import javax.annotation.Nonnull;
 import java.util.Collections;
 import java.util.UUID;
-import java.util.stream.Stream;
 
 import static moe.qingu.nickel.text.Texts.translation;
 
@@ -58,7 +57,7 @@ public class UUIDNode extends TokenizeParameterNode.Single<UUID> {
     }
 
     @Override
-    public UUID parse(@Nonnull final String token, @Nonnull final CommandContext context) throws CommandException {
+    public UUID parse(@Nonnull final String token, @Nonnull final CommandContext context) throws NickelException {
         try {
             return UUID.fromString(token);
         }catch (final @Nonnull IllegalArgumentException e){

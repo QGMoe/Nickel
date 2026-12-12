@@ -28,6 +28,7 @@
 package moe.qingu.nickel.command.node.parameter.minecraft;
 
 import moe.qingu.nickel.command.context.CommandContext;
+import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.suggestor.DirectSuggestor;
 import net.minecraft.block.Block;
 import net.minecraft.command.*;
@@ -52,7 +53,7 @@ public class BlockSelectorNode extends ForgeRegistryEntryNode<Block> {
     }
 
     @Override
-    public Block parse(@Nonnull final String token, @Nonnull final CommandContext context) throws CommandException {
+    public Block parse(@Nonnull final String token, @Nonnull final CommandContext context) throws NickelException {
         return CommandBase.getBlockByText(context.getSender(), token);
     }
 

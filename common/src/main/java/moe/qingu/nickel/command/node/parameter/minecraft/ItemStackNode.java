@@ -27,6 +27,7 @@
 
 package moe.qingu.nickel.command.node.parameter.minecraft;
 
+import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.exception.NickelScanEOFSignal;
 import moe.qingu.nickel.reader.InputReader;
 import moe.qingu.nickel.command.node.parameter.ParameterNode;
@@ -35,7 +36,6 @@ import moe.qingu.nickel.command.suggestor.DirectSuggestor;
 import moe.qingu.nickel.command.utils.Claimer;
 import moe.qingu.nickel.nbt.SNBTScanner;
 import net.minecraft.command.CommandBase;
-import net.minecraft.command.CommandException;
 import net.minecraft.init.Items;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -93,7 +93,7 @@ public class ItemStackNode extends ParameterNode<ItemStack> {
     }
 
     @Override
-    public ItemStack parse(@Nonnull final InputReader input) throws CommandException {
+    public ItemStack parse(@Nonnull final InputReader input) throws NickelException {
         final CommandContext context = input.getContext();
         if(!allowNBT){
             final @Nonnull Item item = CommandBase.getItemByText(context.getSender(),input.readToken());
@@ -103,13 +103,13 @@ public class ItemStackNode extends ParameterNode<ItemStack> {
 
 
     @Override
-    public void scan(@Nonnull final InputReader input) throws CommandException, NickelScanEOFSignal {
+    public void scan(@Nonnull final InputReader input) throws NickelException, NickelScanEOFSignal {
         if(!allowNBT) input.skipContents();
         else scanStackWithNBT(input);
     }
 
     @Nonnull
-    public ItemStack readStackWithNBT(@Nonnull final InputReader input, @Nonnull final CommandContext context) throws CommandException {
+    public ItemStack readStackWithNBT(@Nonnull final InputReader input, @Nonnull final CommandContext context) throws NickelException {
         input.skipWhitespaces();
         final int begin = input.getCursor();
         while (input.canRead() && !Character.isWhitespace(input.peek()) && input.peek() != '{') input.skip();
@@ -122,14 +122,14 @@ public class ItemStackNode extends ParameterNode<ItemStack> {
         return stack;
     }
 
-    public static void scanStackWithNBT(@Nonnull final InputReader input) throws CommandException, NickelScanEOFSignal {
+    public static void scanStackWithNBT(@Nonnull final InputReader input) throws NickelException, NickelScanEOFSignal {
         input.skipWhitespaces();
         while (input.canRead() && !Character.isWhitespace(input.peek()) && input.peek() != '{') input.skip();
         if(input.canRead() && !Character.isWhitespace(input.peek())) SNBTScanner.scanSingleNBTFromInput(input);
     }
 
     @Override
-    public boolean accepts(@Nonnull final InputReader input) throws CommandException {
+    public boolean accepts(@Nonnull final InputReader input) throws NickelException {
         return Acceptor.REQUIRE_ONE_TOKEN.check(this, input); //由于具体检查比较复杂，这里就简单检查一下
     }
 }

@@ -27,6 +27,7 @@
 
 package moe.qingu.nickel.command.context;
 
+import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.node.ICommandNode;
 import moe.qingu.nickel.reader.InputReader;
 import net.minecraft.command.CommandBase;
@@ -69,7 +70,7 @@ public final class ExecuteContext extends CommandContext{
         super(context,command, server, sender);
     }
 
-    public void enter(final @Nonnull ICommandNode node) throws CommandException {
+    public void enter(final @Nonnull ICommandNode node) throws NickelException {
         this.nodeContext.context.push(node);
         try(@Nonnull final ContextStack<?> ignored = this.nodeContext){
             final int begin = input.getCursor();

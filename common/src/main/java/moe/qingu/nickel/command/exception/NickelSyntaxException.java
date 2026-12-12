@@ -27,6 +27,8 @@
 
 package moe.qingu.nickel.command.exception;
 
+import moe.qingu.nickel.command.feedback.AppendixSupplier;
+import moe.qingu.nickel.command.feedback.FeedbackReceiver;
 import moe.qingu.nickel.reader.InputReader;
 import moe.qingu.nickel.text.TextBuilder;
 import net.minecraft.command.ICommandSender;
@@ -46,10 +48,10 @@ import static moe.qingu.nickel.text.Texts.translation;
 /**
  * @author QiguaiAAAA
  */
-public class NickelSyntaxException extends SyntaxErrorException implements INickelException{
+public class NickelSyntaxException extends NickelException{
     protected final CommandBranch fromBranch;
     protected final IDocumentaryNode fromNode;
-    protected TextBuilder<?,?> appendix;
+    protected @Nullable AppendixSupplier appendix;
     protected @Nullable CursorInfo info;
 
     public NickelSyntaxException(@Nonnull final CommandBranch fromBranch,@Nonnull final IDocumentaryNode fromNode) {
@@ -59,7 +61,13 @@ public class NickelSyntaxException extends SyntaxErrorException implements INick
     }
 
     @Nonnull
-    public NickelSyntaxException withAppendix(final @Nonnull TextBuilder<?,?> appendix){
+    public NickelSyntaxException withCause(@Nonnull final Throwable e) {
+        this.initCause(e);
+        return this;
+    }
+
+    @Nonnull
+    public NickelSyntaxException withAppendix(final @Nonnull AppendixSupplier appendix){
         this.appendix = appendix;
         return this;
     }
@@ -86,21 +94,22 @@ public class NickelSyntaxException extends SyntaxErrorException implements INick
     }
 
     @Nullable
-    public TextBuilder<?,?> getDetails() {
+    public AppendixSupplier getDetails() {
         return appendix;
     }
 
-    public void feedbackTo(@Nonnull final ICommandSender sender){
+    @Override
+    public void feedbackTo(@Nonnull final FeedbackReceiver receiver) {
         translation("nickel.command.exception.syntax.node",this.getNodeDocument())
                 .color(TextFormatting.RED)
-                .sendTo(sender);
-        if(info != null) info.showInfo(sender);
-        if(this.getDetails()!=null) translation("nickel.command.exception.syntax.details",this.getDetails())
+                .sendTo(receiver);
+        if(info != null) info.showInfo(receiver);
+        if(this.getDetails()!=null) translation("nickel.command.exception.syntax.details",this.getDetails().getRichText())
                 .color(TextFormatting.RED)
-                .sendTo(sender);
+                .sendTo(receiver);
         translation("nickel.command.exception.syntax.usage",this.getSourceBranch().getDocument())
                 .color(TextFormatting.AQUA)
-                .sendTo(sender);
+                .sendTo(receiver);
     }
 
     @Nonnull
@@ -109,7 +118,7 @@ public class NickelSyntaxException extends SyntaxErrorException implements INick
         final TextBuilder<?,?> msg = translation("nickel.command.exception.syntax.node",this.getNodeDocument())
                 .color(TextFormatting.RED);
         if(this.getDetails() != null) msg.then(": ")
-                .then(this.getDetails());
+                .then(this.getDetails().getRichText());
         return msg.hoverTo(HoverEvent.Action.SHOW_TEXT)
                 .content((info == null ? plain(""): info.getInfo()
                         .then(plain(" <-- \n")

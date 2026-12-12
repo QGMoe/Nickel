@@ -27,6 +27,7 @@
 
 package moe.qingu.nickel.command.node.parameter.forge;
 
+import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.node.parameter.TokenizeParameterNode;
 import moe.qingu.nickel.command.suggestor.DirectSuggestor;
 import moe.qingu.nickel.command.suggestor.Suggestor;
@@ -52,7 +53,7 @@ public class FluidSelectorNode extends TokenizeParameterNode.Single<Fluid> {
     }
 
     @Override
-    public Fluid parse(@Nonnull final String token, @Nonnull final CommandContext context) throws CommandException {
+    public Fluid parse(@Nonnull final String token, @Nonnull final CommandContext context) throws NickelException {
         final Fluid fluid = FluidRegistry.getFluid(token);
         if(fluid == null) return context.input.panic(translation("nickel.command.parameter.fluid.invalid",token));
         return fluid;

@@ -28,9 +28,9 @@
 package moe.qingu.nickel.command.node.parameter.generic;
 
 import moe.qingu.nickel.command.context.CommandContext;
+import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.exception.NickelSyntaxException;
 import moe.qingu.nickel.command.node.parameter.TokenizeParameterNode;
-import net.minecraft.command.CommandException;
 
 import javax.annotation.Nonnull;
 
@@ -51,7 +51,7 @@ public class EnumNode<T extends Enum<T>> extends TokenizeParameterNode.Single<T>
     }
 
     @Override
-    public T parse(@Nonnull final String token, @Nonnull final CommandContext context) throws CommandException {
+    public T parse(@Nonnull final String token, @Nonnull final CommandContext context) throws NickelException {
         try {
             return Enum.valueOf(t,token);
         }catch (final @Nonnull IllegalArgumentException ignored){

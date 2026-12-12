@@ -27,6 +27,7 @@
 
 package moe.qingu.nickel.command.context;
 
+import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.node.ICommandNode;
 import moe.qingu.nickel.reader.InputReader;
 import moe.qingu.nickel.command.suggestor.Suggestion;
@@ -58,7 +59,7 @@ public final class SuggestContext extends CommandContext{
     }
 
     @Nullable
-    public Suggestion enter(final @Nonnull ICommandNode node) throws CommandException {
+    public Suggestion enter(final @Nonnull ICommandNode node) throws NickelException {
         this.nodeContext.context.push(node);
         final int begin = input.getCursor();
         try(@Nonnull final ContextStack<?> ignored = this.nodeContext){

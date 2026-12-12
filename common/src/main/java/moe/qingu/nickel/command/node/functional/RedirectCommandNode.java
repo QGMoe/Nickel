@@ -27,6 +27,8 @@
 
 package moe.qingu.nickel.command.node.functional;
 
+import com.google.common.annotations.Beta;
+import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.reader.InputReader;
 import moe.qingu.nickel.command.suggestor.Suggestion;
 import net.minecraft.command.CommandException;
@@ -40,6 +42,7 @@ import javax.annotation.Nullable;
 /**
  * @author QiguaiAAAA
  */
+@Beta
 public class RedirectCommandNode extends RunCommandNode{
 
     protected final String targetCommandName;
@@ -49,14 +52,14 @@ public class RedirectCommandNode extends RunCommandNode{
     }
 
     @Override
-    public void execute(@Nonnull final InputReader input, @Nonnull final ExecuteContext context) throws CommandException {
+    public void execute(@Nonnull final InputReader input, @Nonnull final ExecuteContext context) throws NickelException {
         final ICommand icommand = getCommand(targetCommandName,context);
         runCommand(icommand,input,context);
     }
 
     @Nullable
     @Override
-    public Suggestion suggest(@Nonnull final InputReader input, @Nonnull final SuggestContext context) throws CommandException {
+    public Suggestion suggest(@Nonnull final InputReader input, @Nonnull final SuggestContext context) throws NickelException {
         final ICommand icommand = context.getServer().getCommandManager().getCommands().get(targetCommandName);
         if(icommand == null) return null;
         return getCommandSuggest(icommand,input,context);

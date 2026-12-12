@@ -27,6 +27,7 @@
 
 package moe.qingu.nickel.command.exception;
 
+import moe.qingu.nickel.command.feedback.FeedbackReceiver;
 import moe.qingu.nickel.text.TextBuilder;
 import net.minecraft.command.CommandException;
 import net.minecraft.command.ICommandSender;
@@ -39,16 +40,10 @@ import static moe.qingu.nickel.text.Texts.*;
 /**
  * @author QGMoe
  */
-public class NickelRuntimeException extends CommandException implements INickelException{
+public class NickelRuntimeException extends NickelException{
     protected final ITextComponent information;
 
-    public NickelRuntimeException(final @Nonnull ITextComponent information) {
-        super("nickel.command.exception.base.message");
-        this.information = information;
-    }
-
     public NickelRuntimeException(final @Nonnull TextBuilder<?,?> information) {
-        super("nickel.command.exception.base.message");
         this.information = information.done();
     }
 
@@ -64,10 +59,10 @@ public class NickelRuntimeException extends CommandException implements INickelE
     }
 
     @Override
-    public void feedbackTo(@Nonnull final ICommandSender sender) {
+    public void feedbackTo(@Nonnull final FeedbackReceiver receiver) {
         translation("nickel.command.exception.runtime.message",information)
                 .color(TextFormatting.RED)
-                .sendTo(sender);
+                .sendTo(receiver);
     }
 
     @Nonnull

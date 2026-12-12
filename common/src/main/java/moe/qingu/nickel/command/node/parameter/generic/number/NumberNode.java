@@ -27,6 +27,7 @@
 
 package moe.qingu.nickel.command.node.parameter.generic.number;
 
+import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.node.parameter.TokenizeParameterNode;
 import net.minecraft.command.CommandException;
 import net.minecraft.command.NumberInvalidException;
@@ -56,7 +57,7 @@ public abstract class NumberNode<T extends Number> extends TokenizeParameterNode
     protected abstract T parse(@Nonnull final String arg) throws NumberInvalidException;
 
     @Override
-    public T parse(@Nonnull final String token, @Nonnull final CommandContext context) throws CommandException {
+    public T parse(@Nonnull final String token, @Nonnull final CommandContext context) throws NickelException {
         return parse(token);
     }
 }

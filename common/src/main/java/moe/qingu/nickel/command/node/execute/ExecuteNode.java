@@ -27,9 +27,10 @@
 
 package moe.qingu.nickel.command.node.execute;
 
+import moe.qingu.nickel.command.exception.NickelException;
+import moe.qingu.nickel.command.exception.NickelSyntaxException;
 import moe.qingu.nickel.reader.InputReader;
 import moe.qingu.nickel.command.suggestor.Suggestion;
-import net.minecraft.command.CommandException;
 import net.minecraft.command.SyntaxErrorException;
 import moe.qingu.nickel.command.context.ExecuteContext;
 import moe.qingu.nickel.command.context.SuggestContext;
@@ -45,14 +46,14 @@ import javax.annotation.Nullable;
 @FunctionalInterface
 public interface ExecuteNode extends ICommandNode {
     @Override
-    default void execute(@Nonnull final InputReader input, @Nonnull final ExecuteContext context) throws CommandException {
+    default void execute(@Nonnull final InputReader input, @Nonnull final ExecuteContext context) throws NickelException {
         throwIfShouldNotHaveArguments(input,keepArguments());
         run(context);
     }
 
     @Nullable
     @Override
-    default Suggestion suggest(@Nonnull final InputReader input, @Nonnull final SuggestContext context) throws SyntaxErrorException {
+    default Suggestion suggest(@Nonnull final InputReader input, @Nonnull final SuggestContext context) throws NickelSyntaxException {
         throwIfShouldNotHaveArguments(input,keepArguments());
         return null;
     }
@@ -67,10 +68,11 @@ public interface ExecuteNode extends ICommandNode {
         return false;
     }
 
-    void run(@Nonnull final ExecuteContext context) throws CommandException;
+    void run(@Nonnull final ExecuteContext context) throws NickelException;
 
-    static void throwIfShouldNotHaveArguments(@Nonnull final InputReader input, final boolean keepArg) throws SyntaxErrorException{
-        if(!keepArg && !input.isRemainingEmpty()) throw new SyntaxErrorException("nickel.command.execute.argument_not_empty",input.readRemaining());
+    static void throwIfShouldNotHaveArguments(@Nonnull final InputReader input, final boolean keepArg) throws NickelSyntaxException{
+        if(!keepArg && !input.isRemainingEmpty())
+            throw new SyntaxErrorException("nickel.command.execute.argument_not_empty",input.readRemaining());
         if(!keepArg) input.setCursor(input.getLength());
     }
 }

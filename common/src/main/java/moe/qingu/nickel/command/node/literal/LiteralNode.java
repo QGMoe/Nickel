@@ -27,6 +27,7 @@
 
 package moe.qingu.nickel.command.node.literal;
 
+import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.reader.InputReader;
 import moe.qingu.nickel.command.suggestor.Suggestion;
 import moe.qingu.nickel.command.utils.Claimer;
@@ -83,7 +84,7 @@ public class LiteralNode extends PermitNode implements ISmartNode, IDocumentaryN
     }
 
     @Override
-    public void execute(@Nonnull final InputReader input, @Nonnull final ExecuteContext context) throws CommandException {
+    public void execute(@Nonnull final InputReader input, @Nonnull final ExecuteContext context) throws NickelException {
         if(!checkPermission(context)) throw new CommandException("nickel.command.functional.permit.denied");
         final @Nonnull String token = input.readToken();
         if(!literal.equals(token)) input.panic(translation("nickel.command.functional.literal.non_match").arg(this.literal,token));
@@ -92,7 +93,7 @@ public class LiteralNode extends PermitNode implements ISmartNode, IDocumentaryN
 
     @Nullable
     @Override
-    public Suggestion suggest(@Nonnull final InputReader input, @Nonnull final SuggestContext context) throws CommandException {
+    public Suggestion suggest(@Nonnull final InputReader input, @Nonnull final SuggestContext context) throws NickelException {
         if(!input.isRemainingEmpty()){
             final @Nonnull String token = input.readToken();
             if(!input.canRead()) return literal.startsWith(token)? new Suggestion(this,Collections.singletonList(literal)):null;

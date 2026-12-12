@@ -27,10 +27,10 @@
 
 package moe.qingu.nickel.command.node.parameter.forge;
 
+import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.node.parameter.TokenizeParameterNode;
 import moe.qingu.nickel.command.suggestor.DirectSuggestor;
 import moe.qingu.nickel.command.suggestor.Suggestor;
-import net.minecraft.command.CommandException;
 import net.minecraft.item.ItemStack;
 import net.minecraftforge.oredict.OreDictionary;
 import moe.qingu.nickel.command.context.CommandContext;
@@ -70,7 +70,7 @@ public class OreSelectorNode extends TokenizeParameterNode.Single<OreDictionaryE
     }
 
     @Override
-    public OreDictionaryEntry parse(@Nonnull final String token, @Nonnull final CommandContext context) throws CommandException {
+    public OreDictionaryEntry parse(@Nonnull final String token, @Nonnull final CommandContext context) throws NickelException {
         final OreDictionaryEntry entry = OreDictionaryEntry.get(token);
         if(entry == null) return context.input.panic(translation("nickel.command.parameter.ore_directory.invalid",token));
         return entry;
@@ -80,7 +80,7 @@ public class OreSelectorNode extends TokenizeParameterNode.Single<OreDictionaryE
      * @see OreDictionary#registerOreImpl(String, ItemStack)
      */
     @Override
-    public boolean accepts(@Nonnull final String token, @Nonnull final CommandContext context) throws CommandException {
+    public boolean accepts(@Nonnull final String token, @Nonnull final CommandContext context) throws NickelException {
         if("Unknown".equals(token)) return context.input.panic(translation("nickel.command.parameter.ore_directory.invalid",token));
         return true;
     }

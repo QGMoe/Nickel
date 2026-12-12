@@ -27,7 +27,7 @@
 
 package moe.qingu.nickel.command.node.parameter;
 
-import net.minecraft.command.CommandException;
+import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.context.ExecuteContext;
 
 import javax.annotation.Nonnull;
@@ -38,7 +38,7 @@ import java.util.Objects;
  */
 @FunctionalInterface
 public interface Decorator<P> {
-    P decorate(P arg, ExecuteContext context) throws CommandException;
+    P decorate(P arg, ExecuteContext context) throws NickelException;
 
     @Nonnull
     default Decorator<P> compose(final Decorator<P> before) {
@@ -70,7 +70,7 @@ public interface Decorator<P> {
     }
 
     interface Simple<P>{
-        P decorate(P arg) throws CommandException;
+        P decorate(P arg) throws NickelException;
 
         default Simple<P> compose(final Simple<P> before) {
             Objects.requireNonNull(before);

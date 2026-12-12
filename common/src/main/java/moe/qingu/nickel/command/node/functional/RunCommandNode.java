@@ -27,7 +27,9 @@
 
 package moe.qingu.nickel.command.node.functional;
 
+import com.google.common.annotations.Beta;
 import com.google.common.base.Throwables;
+import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.reader.InputReader;
 import moe.qingu.nickel.command.suggestor.Suggestion;
 import net.minecraft.command.CommandException;
@@ -61,6 +63,7 @@ import static moe.qingu.nickel.text.Texts.plain;
 /**
  * @author QiguaiAAAA
  */
+@Beta
 public class RunCommandNode implements ICommandNode{
     protected static final String[] EmptyStringArr = new String[0];
 
@@ -71,7 +74,7 @@ public class RunCommandNode implements ICommandNode{
     }
 
     @Override
-    public void execute(@Nonnull final InputReader input, @Nonnull final ExecuteContext context) throws CommandException {
+    public void execute(@Nonnull final InputReader input, @Nonnull final ExecuteContext context) throws NickelException {
         final String commandName = input.readToken();
         if(commandName.isEmpty()) throw new SyntaxErrorException();
         final ICommand icommand = getCommand(commandName,context);
@@ -80,7 +83,7 @@ public class RunCommandNode implements ICommandNode{
 
     @Nullable
     @Override
-    public Suggestion suggest(@Nonnull final InputReader input, @Nonnull final SuggestContext context) throws CommandException {
+    public Suggestion suggest(@Nonnull final InputReader input, @Nonnull final SuggestContext context) throws NickelException {
         final String commandName = input.readToken();
         if(commandName.isEmpty()){
             return new Suggestion(null,new ArrayList<>(context.getServer().getCommandManager().getCommands().keySet()));

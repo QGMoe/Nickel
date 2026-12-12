@@ -27,6 +27,7 @@
 
 package moe.qingu.nickel.command.node.parameter;
 
+import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.exception.NickelScanEOFSignal;
 import moe.qingu.nickel.reader.InputReader;
 import moe.qingu.nickel.command.node.ISmartNode;
@@ -34,7 +35,6 @@ import moe.qingu.nickel.command.suggestor.Suggestion;
 import moe.qingu.nickel.command.utils.Claimer;
 import moe.qingu.nickel.command.suggestor.Suggestor;
 import moe.qingu.nickel.text.TextBuilder;
-import net.minecraft.command.CommandException;
 import net.minecraft.command.NumberInvalidException;
 import net.minecraft.command.SyntaxErrorException;
 import net.minecraft.util.text.event.HoverEvent;
@@ -89,19 +89,19 @@ public abstract class ParameterNode<P> extends NoSplitNode implements IOptionalN
      */
 
     @Override
-    public void execute(@Nonnull final InputReader input, @Nonnull final ExecuteContext context) throws CommandException {
+    public void execute(@Nonnull final InputReader input, @Nonnull final ExecuteContext context) throws NickelException {
         if(childNode == null) return;
         bindArgument(input,context);
         this.executeChild(context);
     }
 
-    protected void executeChild(@Nonnull final ExecuteContext context) throws CommandException{
+    protected void executeChild(@Nonnull final ExecuteContext context) throws NickelException{
         context.enter(this.childNode);
     }
 
     @Nullable
     @Override
-    public Suggestion suggest(@Nonnull final InputReader input, @Nonnull final SuggestContext context) throws CommandException {
+    public Suggestion suggest(@Nonnull final InputReader input, @Nonnull final SuggestContext context) throws NickelException {
         input.skipWhitespaces();
         final int begin = input.getCursor();
         if(!input.canRead()) if(suggestProvider!=null) return new Suggestion(this,suggestProvider.provide(this,input,begin,context));
@@ -117,7 +117,7 @@ public abstract class ParameterNode<P> extends NoSplitNode implements IOptionalN
         else return new Suggestion(this,Collections.emptyList());
     }
 
-    protected final boolean bindArgument(@Nonnull final InputReader input, @Nonnull final ExecuteContext context) throws CommandException{
+    protected final boolean bindArgument(@Nonnull final InputReader input, @Nonnull final ExecuteContext context) throws NickelException{
         final P parsedArg;
         final boolean valid;
 
@@ -140,7 +140,7 @@ public abstract class ParameterNode<P> extends NoSplitNode implements IOptionalN
         throw new NickelCommandException(currentBranch).withSource(this).withAppendix(translation("nickel.command.parameter.base.default_not_found"));
     }
 
-    protected final void putParsedArgument(final P parsedArgument,final @Nonnull ExecuteContext context) throws CommandException {
+    protected final void putParsedArgument(final P parsedArgument,final @Nonnull ExecuteContext context) throws NickelException {
         context.put(name,decorator==null?parsedArgument:decorator.decorate(parsedArgument,context));
     }
 
@@ -154,11 +154,11 @@ public abstract class ParameterNode<P> extends NoSplitNode implements IOptionalN
      * 如果玩家输入 3 4 却没有输入 Z 坐标，这时候用默认值就不太合适了，应当告诉玩家输错了。
      * @throws NumberInvalidException 同上
      */
-    public abstract boolean accepts(@Nonnull final InputReader input) throws CommandException;
+    public abstract boolean accepts(@Nonnull final InputReader input) throws NickelException;
 
-    public abstract P parse(@Nonnull final InputReader input) throws CommandException;
+    public abstract P parse(@Nonnull final InputReader input) throws NickelException;
 
-    public abstract void scan(@Nonnull final InputReader input) throws CommandException, NickelScanEOFSignal;
+    public abstract void scan(@Nonnull final InputReader input) throws NickelException, NickelScanEOFSignal;
 
     public String serialise(@Nonnull final P p){
         return p.toString();
@@ -282,7 +282,7 @@ public abstract class ParameterNode<P> extends NoSplitNode implements IOptionalN
         if(claimer ==null){
             try {
                 return accepts(input);
-            }catch (final CommandException ignore){
+            }catch (final NickelException ignore){
                 return false;
             }
         }else return claimer.test(input);
@@ -290,6 +290,6 @@ public abstract class ParameterNode<P> extends NoSplitNode implements IOptionalN
 
     @FunctionalInterface
     public interface DefaultParser<T>{
-        T parser(@Nonnull final ParameterNode<T> node,@Nonnull final ExecuteContext context) throws CommandException;
+        T parser(@Nonnull final ParameterNode<T> node,@Nonnull final ExecuteContext context) throws NickelException;
     }
 }

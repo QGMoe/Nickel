@@ -27,6 +27,8 @@
 
 package moe.qingu.nickel.command.node.parameter.forge;
 
+import moe.qingu.nickel.command.exception.NickelException;
+import moe.qingu.nickel.command.exception.NickelSyntaxException;
 import moe.qingu.nickel.command.suggestor.Suggestor;
 import net.minecraft.command.CommandException;
 import net.minecraft.util.ResourceLocation;
@@ -37,6 +39,8 @@ import net.minecraftforge.registries.IForgeRegistry;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+
+import static moe.qingu.nickel.text.Texts.translation;
 
 /**
  * @author QiguaiAAAA
@@ -50,12 +54,13 @@ public class EntityEntrySelectorNode extends ForgeRegistryEntryNode<EntityEntry>
     }
 
     @Override
-    public EntityEntry parse(@Nonnull final String token, @Nonnull final CommandContext context) throws CommandException {
+    public EntityEntry parse(@Nonnull final String token, @Nonnull final CommandContext context) throws NickelException {
         final ResourceLocation loc = new ResourceLocation(token);
         @Nullable final EntityEntry entry  = ForgeRegistries.ENTITIES.getValue(loc);
 
         if (entry == null) {
-            throw new CommandException("nickel.command.parameter.entity_entry.invalid",loc);
+            throw new NickelSyntaxException(this.currentBranch, this)
+                    .withAppendix(translation("nickel.command.parameter.entity_entry.invalid",loc));
         } else {
             return entry;
         }
