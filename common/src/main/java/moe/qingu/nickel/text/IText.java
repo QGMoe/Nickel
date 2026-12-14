@@ -27,12 +27,14 @@
 
 package moe.qingu.nickel.text;
 
+import moe.qingu.nickel.text.provider.TextProvider;
+import moe.qingu.nickel.text.receiver.TextReceiver;
 import moe.qingu.nickel.text.style.TextStyle;
 
 import javax.annotation.Nonnull;
 import java.util.List;
 
-public interface IText {
+public interface IText extends TextProvider {
 
     @Nonnull
     TextStyle style();
@@ -42,4 +44,14 @@ public interface IText {
 
     @Nonnull
     IText toImmutable();
+
+    default void sendTo(final @Nonnull TextReceiver receiver){
+        receiver.print(this);
+    }
+
+    @Nonnull
+    @Override
+    default IText provide(){
+        return this;
+    }
 }

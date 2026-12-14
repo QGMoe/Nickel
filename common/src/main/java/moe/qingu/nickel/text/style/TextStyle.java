@@ -39,83 +39,91 @@ public final class TextStyle {
                             Decorations.obfuscated(
                                     Decorations.italic(
                                             Decorations.bold(
-                                                    Decorations.DEFAULT, Boolean.TRUE),
-                                            Boolean.TRUE),
-                                    Boolean.TRUE),
-                            Boolean.TRUE),
-                    Boolean.TRUE),
-            null, null);
+                                                    Decorations.DEFAULT, Boolean.FALSE),
+                                            Boolean.FALSE),
+                                    Boolean.FALSE),
+                            Boolean.FALSE),
+                    Boolean.FALSE),
+            null, null,null);
 
     public final @Nullable TextColor color;
     public final byte decorations;
     public final @Nullable ClickEvent onClick;
     public final @Nullable HoverEvent onHover;
+    public final @Nullable ShiftClickEvent onShiftClick;
 
     public TextStyle(@Nullable final TextColor color,
                      final byte decorations,
                      @Nullable final ClickEvent onClick,
-                     @Nullable final HoverEvent onHover) {
+                     @Nullable final HoverEvent onHover,
+                     @Nullable final ShiftClickEvent onShiftClick) {
         this.color = color;
         this.decorations = Decorations.formalise(decorations);
         this.onClick = onClick;
         this.onHover = onHover;
+        this.onShiftClick = onShiftClick;
     }
 
     @Nonnull
     public TextStyle color(final @Nullable TextColor color){
         if(Objects.equals(color, this.color)) return this;
-        return new TextStyle(color, decorations, onClick, onHover);
+        return new TextStyle(color, decorations, onClick, onHover, onShiftClick);
     }
 
     @Nonnull
     public TextStyle bold(final @Nullable Boolean status){
         final byte decorations = Decorations.bold(this.decorations, status);
         if(decorations == this.decorations) return this;
-        else return new TextStyle(this.color, decorations, this.onClick, this.onHover);
+        else return new TextStyle(this.color, decorations, this.onClick, this.onHover, this.onShiftClick);
     }
 
     @Nonnull
     public TextStyle italic(final @Nullable Boolean status){
         final byte decorations = Decorations.italic(this.decorations, status);
         if(decorations == this.decorations) return this;
-        else return new TextStyle(this.color, decorations, this.onClick, this.onHover);
+        else return new TextStyle(this.color, decorations, this.onClick, this.onHover, this.onShiftClick);
     }
 
     @Nonnull
     public TextStyle obfuscated(final @Nullable Boolean status){
         final byte decorations = Decorations.obfuscated(this.decorations, status);
         if(decorations == this.decorations) return this;
-        else return new TextStyle(this.color, decorations, this.onClick, this.onHover);
+        else return new TextStyle(this.color, decorations, this.onClick, this.onHover, this.onShiftClick);
     }
 
     @Nonnull
     public TextStyle strikethrough(final @Nullable Boolean status){
         final byte decorations = Decorations.strikethrough(this.decorations, status);
         if(decorations == this.decorations) return this;
-        else return new TextStyle(this.color, decorations, this.onClick, this.onHover);
+        else return new TextStyle(this.color, decorations, this.onClick, this.onHover, this.onShiftClick);
     }
 
     @Nonnull
     public TextStyle underlined(final @Nullable Boolean status){
         final byte decorations = Decorations.underlined(this.decorations, status);
         if(decorations == this.decorations) return this;
-        else return new TextStyle(this.color, decorations, this.onClick, this.onHover);
+        else return new TextStyle(this.color, decorations, this.onClick, this.onHover, this.onShiftClick);
     }
 
     @Nonnull
     public TextStyle decorate(final byte decorations){
         if(this.decorations == Decorations.formalise(decorations)) return this;
-        else return new TextStyle(this.color, decorations, onClick, onHover);
+        else return new TextStyle(this.color, decorations, onClick, onHover, onShiftClick);
     }
 
     @Nonnull
     public TextStyle onClick(final @Nullable ClickEvent event){
-        return Objects.equals(event, this.onClick)? this: new TextStyle(color, decorations, event, onHover);
+        return Objects.equals(event, this.onClick)? this: new TextStyle(color, decorations, event, onHover, onShiftClick);
     }
 
     @Nonnull
     public TextStyle onHover(final @Nullable HoverEvent event){
-        return Objects.equals(event, this.onHover)? this: new TextStyle(color, decorations, onClick, event);
+        return Objects.equals(event, this.onHover)? this: new TextStyle(color, decorations, onClick, event, onShiftClick);
+    }
+
+    @Nonnull
+    public TextStyle onShiftClick(final @Nullable ShiftClickEvent event){
+        return Objects.equals(event, this.onShiftClick)? this: new TextStyle(color, decorations, onClick, onHover, event);
     }
 
     @Override
@@ -124,6 +132,19 @@ public final class TextStyle {
         if(this.color != null) hash ^= color.hashCode();
         if(this.onHover != null) hash ^= onHover.hashCode();
         if(this.onClick != null) hash ^= onClick.hashCode();
+        if(this.onShiftClick != null) hash ^= onShiftClick.hashCode();
         return hash;
+    }
+
+    @Override
+    public boolean equals(final @Nullable Object obj) {
+        if(obj instanceof TextStyle){
+            final TextStyle style = (TextStyle) obj;
+            return style.decorations == this.decorations
+                    && Objects.equals(style.color, this.color)
+                    && Objects.equals(style.onClick, this.onClick)
+                    && Objects.equals(style.onHover, this.onHover)
+                    && Objects.equals(style.onShiftClick, this.onShiftClick);
+        }else return false;
     }
 }

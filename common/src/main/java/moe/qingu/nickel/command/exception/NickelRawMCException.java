@@ -27,10 +27,10 @@
 
 package moe.qingu.nickel.command.exception;
 
-import moe.qingu.nickel.command.feedback.FeedbackReceiver;
-import moe.qingu.nickel.text.builder.TextBuilder;
+import moe.qingu.nickel.text.IText;
+import moe.qingu.nickel.text.receiver.TextReceiver;
+import moe.qingu.nickel.text.style.TextColor;
 import net.minecraft.command.CommandException;
-import net.minecraft.util.text.TextFormatting;
 
 import javax.annotation.Nonnull;
 
@@ -38,23 +38,20 @@ import static moe.qingu.nickel.text.Texts.translation;
 
 public final class NickelRawMCException extends NickelException{
 
-    public NickelRawMCException(final @Nonnull Throwable cause){
-        if(cause instanceof NickelException) throw new IllegalArgumentException(cause);
+    @Deprecated
+    public NickelRawMCException(final @Nonnull CommandException cause){
         this.initCause(cause);
     }
 
     @Override
-    public void feedbackTo(@Nonnull final FeedbackReceiver receiver) {
-        receiver.add(getSuggestInfo());
+    public void printTo(@Nonnull final TextReceiver receiver) {
+        receiver.print(getSuggestInfo());
     }
 
     @Nonnull
     @Override
-    public TextBuilder<?, ?> getSuggestInfo() {
-        final @Nonnull Throwable t = this.getCause();
-        if(t instanceof CommandException){
-            final CommandException e = (CommandException) t;
-            return translation(e.getMessage()).arg(e.getErrorObjects()).color(TextFormatting.RED);
-        }else return translation("commands.generic.exception").color(TextFormatting.RED);
+    public IText getSuggestInfo() {
+        final CommandException e = (CommandException) this.getCause();
+        return translation(e.getMessage()).arg(e.getErrorObjects()).color(TextColor.RED);
     }
 }

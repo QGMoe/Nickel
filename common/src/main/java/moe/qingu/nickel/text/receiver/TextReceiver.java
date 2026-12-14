@@ -25,19 +25,13 @@
  * 中文译文来自开放原子开源基金会，非官方译文，如有疑议请以英文原文为准
  */
 
-package moe.qingu.nickel.command.feedback;
+package moe.qingu.nickel.text.receiver;
 
-import moe.qingu.nickel.text.builder.TextBuilder;
+import moe.qingu.nickel.text.IText;
 
 import javax.annotation.Nonnull;
 
-public interface AppendixSupplier {
+public interface TextReceiver {
 
-    @Nonnull
-    TextBuilder<?,?> getRichText();
-
-    @Nonnull
-    default String getRawText(){
-        return getRichText().done().toString(); //TODO
-    }
+    void print(final @Nonnull IText text);
 }

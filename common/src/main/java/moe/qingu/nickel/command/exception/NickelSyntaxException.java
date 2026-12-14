@@ -27,15 +27,16 @@
 
 package moe.qingu.nickel.command.exception;
 
-import moe.qingu.nickel.command.feedback.AppendixSupplier;
-import moe.qingu.nickel.command.feedback.FeedbackReceiver;
+import moe.qingu.nickel.text.IText;
+import moe.qingu.nickel.text.provider.TextProvider;
+import moe.qingu.nickel.text.receiver.TextReceiver;
 import moe.qingu.nickel.reader.InputReader;
 import moe.qingu.nickel.text.builder.TextBuilder;
-import net.minecraft.util.text.TextFormatting;
+import moe.qingu.nickel.text.style.HoverEvents;
+import moe.qingu.nickel.text.style.TextColor;
 import moe.qingu.nickel.command.node.ICommandNode;
 import moe.qingu.nickel.command.node.IDocumentaryNode;
 import moe.qingu.nickel.command.utils.CommandBranch;
-import net.minecraft.util.text.event.HoverEvent;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -49,7 +50,7 @@ import static moe.qingu.nickel.text.Texts.translation;
 public class NickelSyntaxException extends NickelException{
     protected final CommandBranch fromBranch;
     protected final IDocumentaryNode fromNode;
-    protected @Nullable AppendixSupplier appendix;
+    protected @Nullable TextProvider appendix;
     protected @Nullable CursorInfo info;
 
     public NickelSyntaxException(@Nonnull final CommandBranch fromBranch,@Nonnull final IDocumentaryNode fromNode) {
@@ -65,7 +66,7 @@ public class NickelSyntaxException extends NickelException{
     }
 
     @Nonnull
-    public NickelSyntaxException withAppendix(final @Nonnull AppendixSupplier appendix){
+    public NickelSyntaxException withAppendix(final @Nonnull TextProvider appendix){
         this.appendix = appendix;
         return this;
     }
@@ -87,42 +88,42 @@ public class NickelSyntaxException extends NickelException{
     }
 
     @Nonnull
-    public TextBuilder<?,?> getNodeDocument(){
+    public IText getNodeDocument(){
         return fromNode.getDocument();
     }
 
     @Nullable
-    public AppendixSupplier getDetails() {
+    public TextProvider getDetails() {
         return appendix;
     }
 
     @Override
-    public void feedbackTo(@Nonnull final FeedbackReceiver receiver) {
+    public void printTo(@Nonnull final TextReceiver receiver) {
         translation("nickel.command.exception.syntax.node",this.getNodeDocument())
-                .color(TextFormatting.RED)
+                .color(TextColor.RED)
                 .sendTo(receiver);
         if(info != null) info.showInfo(receiver);
-        if(this.getDetails()!=null) translation("nickel.command.exception.syntax.details",this.getDetails().getRichText())
-                .color(TextFormatting.RED)
+        if(this.getDetails()!=null) translation("nickel.command.exception.syntax.details",this.getDetails().provide())
+                .color(TextColor.RED)
                 .sendTo(receiver);
         translation("nickel.command.exception.syntax.usage",this.getSourceBranch().getDocument())
-                .color(TextFormatting.AQUA)
+                .color(TextColor.AQUA)
                 .sendTo(receiver);
     }
 
     @Nonnull
     @Override
-    public TextBuilder<?, ?> getSuggestInfo() {
-        final TextBuilder<?,?> msg = translation("nickel.command.exception.syntax.node",this.getNodeDocument())
-                .color(TextFormatting.RED);
+    public TextBuilder<?> getSuggestInfo() {
+        final TextBuilder<?> msg = translation("nickel.command.exception.syntax.node",this.getNodeDocument())
+                .color(TextColor.RED);
         if(this.getDetails() != null) msg.append(": ")
-                .append(this.getDetails().getRichText());
-        return msg.hoverTo(HoverEvent.Action.SHOW_TEXT)
+                .append(this.getDetails().provide());
+        return msg.hoverTo(HoverEvents.SHOW_TEXT)
                 .content((info == null ? plain(""): info.getInfo()
                         .append(plain(" <-- \n")
                                 .underlined(false)))
-                        .then(translation("nickel.command.exception.syntax.usage",this.getSourceBranch().getDocument())
+                        .append(translation("nickel.command.exception.syntax.usage",this.getSourceBranch().getDocument())
                                 .underlined(false)
-                                .color(TextFormatting.AQUA)));
+                                .color(TextColor.AQUA)));
     }
 }

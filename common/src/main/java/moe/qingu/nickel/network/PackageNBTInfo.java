@@ -46,6 +46,7 @@ import java.util.List;
 import java.util.concurrent.ForkJoinPool;
 
 import static moe.qingu.nickel.text.Texts.plain;
+import static moe.qingu.nickel.text.minecraft.Nickel2MinecraftText.toMinecraft;
 
 /**
  * @author QGMoe
@@ -92,8 +93,8 @@ public final class PackageNBTInfo implements IMessage {
                 ForkJoinPool.commonPool().execute(()->{
                     final ITextComponent[] components = new ITextComponent[info.nbt.length];
                     for(int i=0;i<info.nbt.length;i++)
-                        if(NBTUtils.sizeOf(info.nbt[i]) > 200) components[i] = plain(info.nbt[i].toString()).done();
-                        else components[i] = SNBTFormatter.format(info.nbt[i]).done();
+                        if(NBTUtils.sizeOf(info.nbt[i]) > 200) components[i] = toMinecraft(plain(info.nbt[i].toString()));
+                        else components[i] = toMinecraft(SNBTFormatter.format(info.nbt[i]));
                     Minecraft.getMinecraft().addScheduledTask(()->{
                         for(final ITextComponent component:components) Minecraft.getMinecraft().ingameGUI.getChatGUI().printChatMessage(component);
                     });

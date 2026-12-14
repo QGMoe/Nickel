@@ -33,7 +33,6 @@ public final class ClickEvents {
     public static final int RUN_COMMAND = 3;
     public static final int REPLACE_INPUT = 4;
     public static final int CHANGE_PAGE = 5;
-    public static final int INSERT_INPUT = 6;
     
     private ClickEvents(){}
 }

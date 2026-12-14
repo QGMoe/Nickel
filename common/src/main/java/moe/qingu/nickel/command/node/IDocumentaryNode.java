@@ -27,7 +27,7 @@
 
 package moe.qingu.nickel.command.node;
 
-import moe.qingu.nickel.text.builder.TextBuilder;
+import moe.qingu.nickel.text.IText;
 
 import javax.annotation.Nonnull;
 
@@ -45,7 +45,7 @@ public interface IDocumentaryNode extends ICommandNode{
     String REQUIRED_FORMAT_END = ">";
 
     @Nonnull
-    TextBuilder<?,?> getDocument();
+    IText getDocument();
 
     @Nonnull
     static String getFormatBegin(final boolean optional){

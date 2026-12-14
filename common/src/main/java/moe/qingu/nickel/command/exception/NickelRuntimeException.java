@@ -27,10 +27,9 @@
 
 package moe.qingu.nickel.command.exception;
 
-import moe.qingu.nickel.command.feedback.FeedbackReceiver;
-import moe.qingu.nickel.text.builder.TextBuilder;
-import net.minecraft.util.text.ITextComponent;
-import net.minecraft.util.text.TextFormatting;
+import moe.qingu.nickel.text.IText;
+import moe.qingu.nickel.text.receiver.TextReceiver;
+import moe.qingu.nickel.text.style.TextColor;
 
 import javax.annotation.Nonnull;
 
@@ -39,10 +38,10 @@ import static moe.qingu.nickel.text.Texts.*;
  * @author QGMoe
  */
 public class NickelRuntimeException extends NickelException{
-    protected final ITextComponent information;
+    protected final IText information;
 
-    public NickelRuntimeException(final @Nonnull TextBuilder<?,?> information) {
-        this.information = information.done();
+    public NickelRuntimeException(final @Nonnull IText information) {
+        this.information = information.toImmutable();
     }
 
     @Nonnull
@@ -52,20 +51,20 @@ public class NickelRuntimeException extends NickelException{
     }
 
     @Nonnull
-    public ITextComponent getInformation() {
+    public IText getInformation() {
         return information;
     }
 
     @Override
-    public void feedbackTo(@Nonnull final FeedbackReceiver receiver) {
+    public void printTo(@Nonnull final TextReceiver receiver) {
         translation("nickel.command.exception.runtime.message",information)
-                .color(TextFormatting.RED)
+                .color(TextColor.RED)
                 .sendTo(receiver);
     }
 
     @Nonnull
     @Override
-    public TextBuilder<?, ?> getSuggestInfo() {
-        return wrap(information);
+    public IText getSuggestInfo() {
+        return information;
     }
 }

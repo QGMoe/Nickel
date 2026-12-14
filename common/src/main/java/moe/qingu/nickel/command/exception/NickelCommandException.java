@@ -27,14 +27,15 @@
 
 package moe.qingu.nickel.command.exception;
 
-import moe.qingu.nickel.command.feedback.AppendixSupplier;
-import moe.qingu.nickel.command.feedback.FeedbackReceiver;
+import moe.qingu.nickel.text.IText;
+import moe.qingu.nickel.text.provider.TextProvider;
+import moe.qingu.nickel.text.receiver.TextReceiver;
 import moe.qingu.nickel.text.builder.TextBuilder;
-import net.minecraft.util.text.TextFormatting;
+import moe.qingu.nickel.text.style.HoverEvents;
+import moe.qingu.nickel.text.style.TextColor;
 import moe.qingu.nickel.command.node.ICommandNode;
 import moe.qingu.nickel.command.node.IDocumentaryNode;
 import moe.qingu.nickel.command.utils.CommandBranch;
-import net.minecraft.util.text.event.HoverEvent;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -47,7 +48,7 @@ import static moe.qingu.nickel.text.Texts.translation;
 public class NickelCommandException extends NickelException{
     protected final @Nonnull CommandBranch fromBranch;
     protected @Nullable IDocumentaryNode fromNode;
-    protected @Nullable AppendixSupplier appendix;
+    protected @Nullable TextProvider appendix;
 
     public NickelCommandException(@Nonnull final CommandBranch fromBranch) {
         this.fromBranch = fromBranch;
@@ -66,7 +67,7 @@ public class NickelCommandException extends NickelException{
     }
 
     @Nonnull
-    public NickelCommandException withAppendix(final @Nonnull AppendixSupplier appendix){
+    public NickelCommandException withAppendix(final @Nonnull TextProvider appendix){
         this.appendix = appendix;
         return this;
     }
@@ -82,38 +83,38 @@ public class NickelCommandException extends NickelException{
     }
 
     @Nullable
-    public TextBuilder<?,?> getNodeDocument(){
+    public IText getNodeDocument(){
         return fromNode == null?null:fromNode.getDocument();
     }
 
     @Nullable
-    public AppendixSupplier getDetails() {
+    public TextProvider getDetails() {
         return appendix;
     }
 
     @Override
-    public void feedbackTo(@Nonnull final FeedbackReceiver receiver) {
+    public void printTo(@Nonnull final TextReceiver receiver) {
         (this.getNodeDocument() == null?translation("nickel.command.exception.base.message"): translation("nickel.command.exception.base.node")
                 .arg(this.getNodeDocument())
-        ).color(TextFormatting.RED).sendTo(receiver);
-        if(this.getDetails()!=null) translation("nickel.command.exception.base.details",this.getDetails().getRichText())
-                .color(TextFormatting.RED)
+        ).color(TextColor.RED).sendTo(receiver);
+        if(this.getDetails()!=null) translation("nickel.command.exception.base.details",this.getDetails().provide())
+                .color(TextColor.RED)
                 .sendTo(receiver);
         translation("nickel.command.exception.base.branch",this.getSourceBranch().getDocument())
-                .color(TextFormatting.AQUA)
+                .color(TextColor.AQUA)
                 .sendTo(receiver);
     }
 
     @Nonnull
     @Override
-    public TextBuilder<?, ?> getSuggestInfo() {
-        final TextBuilder<?,?> msg = (this.getNodeDocument() == null?translation("nickel.command.exception.base.message"): translation("nickel.command.exception.base.node")
+    public IText getSuggestInfo() {
+        final TextBuilder<?> msg = (this.getNodeDocument() == null?translation("nickel.command.exception.base.message"): translation("nickel.command.exception.base.node")
                 .arg(this.getNodeDocument()))
-                .color(TextFormatting.RED);
+                .color(TextColor.RED);
         if(this.getDetails() != null) msg.append(": ")
-                .append(this.getDetails().getRichText());
-        return msg.hoverTo(HoverEvent.Action.SHOW_TEXT)
+                .append(this.getDetails().provide());
+        return msg.hoverTo(HoverEvents.SHOW_TEXT)
                 .content(translation("nickel.command.exception.syntax.usage",this.getSourceBranch().getDocument())
-                                .color(TextFormatting.AQUA));
+                                .color(TextColor.AQUA));
     }
 }

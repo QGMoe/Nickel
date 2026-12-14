@@ -27,6 +27,7 @@
 
 package moe.qingu.nickel.text;
 
+import com.google.common.collect.ImmutableList;
 import moe.qingu.nickel.text.style.TextStyle;
 
 import javax.annotation.Nonnull;
@@ -38,6 +39,13 @@ public final class PlainText extends Text{
     public PlainText(@Nonnull final String content,
                      @Nonnull final TextStyle style,
                      @Nonnull final Text... children) {
+        super(style, children);
+        this.content = content;
+    }
+
+    private PlainText(@Nonnull final String content,
+                      @Nonnull final TextStyle style,
+                      @Nullable final ImmutableList<Text> children) {
         super(style, children);
         this.content = content;
     }
@@ -56,5 +64,17 @@ public final class PlainText extends Text{
     @Override
     protected String toSelfString() {
         return content;
+    }
+
+    @Nonnull
+    @Override
+    public PlainText withStyle(@Nonnull final TextStyle style) {
+        return new PlainText(content, style, children);
+    }
+
+    @Nonnull
+    @Override
+    public Text withChildren(@Nonnull final Text... children) {
+        return new PlainText(content, style, children);
     }
 }

@@ -27,15 +27,15 @@
 
 package moe.qingu.nickel.command.exception;
 
-import moe.qingu.nickel.command.feedback.FeedbackReceiver;
-import moe.qingu.nickel.text.builder.TextBuilder;
+import moe.qingu.nickel.text.receiver.TextReceiver;
+import moe.qingu.nickel.text.IText;
 
 import javax.annotation.Nonnull;
 
 public abstract class NickelException extends Exception{
 
-    public abstract void feedbackTo(final @Nonnull FeedbackReceiver receiver);
+    public abstract void printTo(final @Nonnull TextReceiver receiver);
 
     @Nonnull
-    public abstract TextBuilder<?,?> getSuggestInfo();
+    public abstract IText getSuggestInfo();
 }

@@ -27,14 +27,10 @@
 
 package moe.qingu.nickel.text.builder;
 
-import moe.qingu.nickel.command.feedback.FeedbackReceiver;
 import moe.qingu.nickel.text.IText;
 import moe.qingu.nickel.text.Text;
-import moe.qingu.nickel.text.hover.HoverEventBuilder;
-import moe.qingu.nickel.text.style.TextColor;
-import moe.qingu.nickel.text.style.TextStyle;
-import net.minecraft.util.text.event.ClickEvent;
-import net.minecraft.util.text.event.HoverEvent;
+import moe.qingu.nickel.text.builder.hover.HoverEventBuilder;
+import moe.qingu.nickel.text.style.*;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -43,6 +39,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static moe.qingu.nickel.text.Texts.plain;
+import static moe.qingu.nickel.text.Texts.wrap;
 
 /**
  * @author QGMoe
@@ -95,10 +92,10 @@ public abstract class TextBuilder<S extends TextBuilder<S>> implements IText {
 
     @Nonnull
     @SuppressWarnings("unchecked")
-    public final HoverEventBuilder.Inner<S> hoverTo(@Nonnull final HoverEvent.Action action){
+    public final HoverEventBuilder.Inner<S> hoverTo(final int action){
         return new HoverEventBuilder.Inner<>(action,event -> {
-            TextBuilder.this.style.setHoverEvent(event);
-            return (S) TextBuilder.this;
+            this.style = this.style.onHover(event);
+            return (S) this;
         });
     }
 
@@ -110,13 +107,18 @@ public abstract class TextBuilder<S extends TextBuilder<S>> implements IText {
     @Nonnull
     @SuppressWarnings("unchecked")
     public final S hoverTo(@Nullable final HoverEvent event){
-        this.style.setHoverEvent(event);
+        this.style = this.style.onHover(event);
         return (S) this;
     }
 
     @Nonnull
-    public final ClickEventBuilder clickTo(@Nonnull final ClickEvent.Action action){
+    public final ClickEventBuilder clickTo(final int action){
         return new ClickEventBuilder(action);
+    }
+
+    @Nonnull
+    public final ShiftClickEventBuilder shiftClickTo(final int action){
+        return new ShiftClickEventBuilder(action);
     }
 
     @Nonnull
@@ -131,8 +133,16 @@ public abstract class TextBuilder<S extends TextBuilder<S>> implements IText {
         return (S) this;
     }
 
-    public final void sendTo(final @Nonnull FeedbackReceiver receiver){
-        receiver.add(this);
+    @Nonnull
+    @SuppressWarnings("unchecked")
+    public final S append(@Nonnull final IText text){
+        children.add(wrap(text));
+        return (S) this;
+    }
+
+    @Override
+    public final String toString() {
+        return toImmutable().toString();
     }
 
     @Nonnull
@@ -157,16 +167,31 @@ public abstract class TextBuilder<S extends TextBuilder<S>> implements IText {
     public abstract Text toImmutable();
 
     public final class ClickEventBuilder{
-        private final @Nonnull ClickEvent.Action action;
+        private final int action;
 
-        public ClickEventBuilder(@Nonnull final ClickEvent.Action action) {
+        public ClickEventBuilder(final int action) {
             this.action = action;
         }
 
         @SuppressWarnings("unchecked")
         @Nonnull
         public S then(final @Nonnull String value){
-            TextBuilder.this.style.setClickEvent(new ClickEvent(action,value));
+            TextBuilder.this.style = TextBuilder.this.style.onClick(new ClickEvent(action, value));
+            return (S) TextBuilder.this;
+        }
+    }
+
+    public final class ShiftClickEventBuilder{
+        private final int action;
+
+        public ShiftClickEventBuilder(final int action) {
+            this.action = action;
+        }
+
+        @SuppressWarnings("unchecked")
+        @Nonnull
+        public S then(final @Nonnull String value){
+            TextBuilder.this.style = TextBuilder.this.style.onShiftClick(new ShiftClickEvent(action, value));
             return (S) TextBuilder.this;
         }
     }

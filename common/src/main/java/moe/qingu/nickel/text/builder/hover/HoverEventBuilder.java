@@ -1,5 +1,5 @@
 /*
- * Copyright 2025 QiguaiAAAA
+ * Copyright 2026 QGMoe
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -12,7 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  *
- * 版权所有 2025 QiguaiAAAA
+ * 版权所有 2026 QGMoe
  * 根据Apache许可证第2.0版（“本许可证”）许可；
  * 除非符合本许可证的规定，否则你不得使用此文件。
  * 你可以在此获取本许可证的副本：
@@ -25,9 +25,12 @@
  * 中文译文来自开放原子开源基金会，非官方译文，如有疑议请以英文原文为准
  */
 
-package moe.qingu.nickel.text.hover;
+package moe.qingu.nickel.text.builder.hover;
 
+import moe.qingu.nickel.text.IText;
 import moe.qingu.nickel.text.builder.TextBuilder;
+import moe.qingu.nickel.text.style.HoverEvent;
+import moe.qingu.nickel.text.style.HoverEvents;
 import net.minecraft.block.Block;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityList;
@@ -35,43 +38,35 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.ResourceLocation;
-import net.minecraft.util.text.ITextComponent;
-import net.minecraft.util.text.event.HoverEvent;
 
 import javax.annotation.Nonnull;
 import java.util.function.Function;
 
 import static moe.qingu.nickel.text.Texts.plain;
+import static moe.qingu.nickel.text.Texts.wrap;
 
 /**
  * @author QGMoe
  */
 public interface HoverEventBuilder<S extends HoverEventBuilder<S>> {
 
-    @Nonnull
-    HoverEvent.Action getAction();
+    int getAction();
 
     @Nonnull
     HoverEvent build();
 
     final class ShowText implements HoverEventBuilder<ShowText>{
-        private ITextComponent component;
+        private TextBuilder<?> content;
 
-        @Nonnull
         @Override
-        public HoverEvent.Action getAction() {
-            return HoverEvent.Action.SHOW_TEXT;
+        public int getAction() {
+            return HoverEvents.SHOW_TEXT;
         }
 
         @Nonnull
-        public ShowText then(final @Nonnull TextBuilder<?, ?> text){
-            return then(text.done());
-        }
-
-        @Nonnull
-        public ShowText then(final @Nonnull ITextComponent text){
-            if(component == null) this.component = text;
-            else this.component.appendSibling(text);
+        public ShowText append(final @Nonnull IText text){
+            if(content == null) this.content = wrap(text);
+            else this.content.append(text);
             return this;
         }
 
@@ -79,18 +74,17 @@ public interface HoverEventBuilder<S extends HoverEventBuilder<S>> {
         @Override
         @Deprecated
         public HoverEvent build() {
-            if(component == null) throw new IllegalStateException();
-            return new HoverEvent(HoverEvent.Action.SHOW_TEXT,component);
+            if(content == null) throw new IllegalStateException();
+            return new HoverEvent(HoverEvents.SHOW_TEXT, content);
         }
     }
 
     final class ShowItem implements HoverEventBuilder<ShowItem>{
         private ItemStack stack;
 
-        @Nonnull
         @Override
-        public HoverEvent.Action getAction() {
-            return HoverEvent.Action.SHOW_ITEM;
+        public int getAction() {
+            return HoverEvents.SHOW_ITEM;
         }
 
         @Nonnull
@@ -121,17 +115,16 @@ public interface HoverEventBuilder<S extends HoverEventBuilder<S>> {
         @Deprecated
         public HoverEvent build() {
             if(stack == null) throw new IllegalStateException();
-            return new HoverEvent(HoverEvent.Action.SHOW_ITEM,plain(stack.writeToNBT(new NBTTagCompound()).toString()).done());
+            return new HoverEvent(HoverEvents.SHOW_ITEM,plain(stack.writeToNBT(new NBTTagCompound()).toString()));
         }
     }
 
     final class ShowEntity implements HoverEventBuilder<ShowEntity>{
         private Entity entity;
 
-        @Nonnull
         @Override
-        public HoverEvent.Action getAction() {
-            return HoverEvent.Action.SHOW_ENTITY;
+        public int getAction() {
+            return HoverEvents.SHOW_ENTITY;
         }
 
         @Nonnull
@@ -154,33 +147,28 @@ public interface HoverEventBuilder<S extends HoverEventBuilder<S>> {
             if (id != null) nbt.setString("type", id.toString());
             nbt.setString("name", entity.getName());
 
-            return new HoverEvent(HoverEvent.Action.SHOW_ENTITY, plain(nbt.toString()).done());
+            return new HoverEvent(HoverEvents.SHOW_ENTITY, plain(nbt.toString()));
         }
     }
 
     final class Inner<P>{
-        private final @Nonnull HoverEvent.Action action;
+        private final int action;
         private final Function<HoverEvent,P> finalisation;
 
-        public Inner(@Nonnull final HoverEvent.Action action,
+        public Inner(final int action,
                      @Nonnull final Function<HoverEvent,P> finalisation) {
             this.action = action;
             this.finalisation = finalisation;
         }
 
         @Nonnull
-        public P content(final @Nonnull TextBuilder<?, ?> text){
-            return finalisation.apply(new HoverEvent(action,text.done()));
-        }
-
-        @Nonnull
-        public P content(final @Nonnull ITextComponent text){
+        public P content(final @Nonnull IText text){
             return finalisation.apply(new HoverEvent(action,text));
         }
 
         @Nonnull
         public P content(final @Nonnull String text){
-            return finalisation.apply(new HoverEvent(action,plain(text).done()));
+            return finalisation.apply(new HoverEvent(action,plain(text)));
         }
     }
 }

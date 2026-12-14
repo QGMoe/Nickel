@@ -43,12 +43,28 @@ public abstract class Text implements IText {
 
     protected Text(final @Nonnull TextStyle style, final @Nonnull Text... children) {
         this.style = style;
-        if(children.length == 0) this.children = null;
-        else this.children = ImmutableList.copyOf(children);
+        this.children = formaliseChildren(children);
+    }
+
+    protected Text(final @Nonnull TextStyle style, final @Nullable ImmutableList<Text> children) {
+        this.style = style;
+        this.children = children;
+    }
+
+    @Nullable
+    protected static ImmutableList<Text> formaliseChildren(final @Nonnull Text[] children){
+        if(children.length == 0) return null;
+        else return ImmutableList.copyOf(children);
     }
 
     @Nonnull
     protected abstract String toSelfString();
+
+    @Nonnull
+    public abstract Text withStyle(final @Nonnull TextStyle style);
+
+    @Nonnull
+    public abstract Text withChildren(final @Nonnull Text... children);
 
     @Override
     @OverridingMethodsMustInvokeSuper

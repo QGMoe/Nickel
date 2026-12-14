@@ -33,7 +33,9 @@ import moe.qingu.nickel.command.exception.*;
 import moe.qingu.nickel.reader.InputReader;
 import moe.qingu.nickel.command.suggestor.Suggestion;
 import moe.qingu.nickel.network.PacketSuggestionReminder;
-import moe.qingu.nickel.text.builder.TextBuilder;
+import moe.qingu.nickel.text.IText;
+import moe.qingu.nickel.text.receiver.MinecraftTextReceiver;
+import moe.qingu.nickel.text.style.TextColor;
 import net.minecraft.command.CommandException;
 import net.minecraft.command.ICommand;
 import net.minecraft.command.ICommandSender;
@@ -44,7 +46,6 @@ import moe.qingu.nickel.command.builder.CommandBuilder;
 import moe.qingu.nickel.command.context.ExecuteContext;
 import moe.qingu.nickel.command.context.SuggestContext;
 import moe.qingu.nickel.command.utils.CommandBranch;
-import net.minecraft.util.text.TextFormatting;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -53,6 +54,8 @@ import java.util.List;
 import java.util.function.BiPredicate;
 
 import static moe.qingu.nickel.text.Texts.plain;
+import static moe.qingu.nickel.text.Texts.wrap;
+import static moe.qingu.nickel.text.minecraft.Nickel2MinecraftText.toMinecraft;
 
 /**
  * @author QiguaiAAAA
@@ -95,9 +98,10 @@ public class CommandNode extends NoSplitNode implements ICommand,ICommandNode {
 
     @Nonnull
     @Override
+    @SuppressWarnings("StringEquality")
     public String getUsage(@Nonnull final ICommandSender sender) {
         if(usage == EXAMPLE_USAGE){
-            return branch.getDocument().done().getFormattedText();
+            return toMinecraft(branch.getDocument()).getFormattedText();
         }
         return usage;
     }
@@ -125,7 +129,7 @@ public class CommandNode extends NoSplitNode implements ICommand,ICommandNode {
         final SuggestContext context = new SuggestContext(input,this,server,sender);
         context.setTargetPos(targetPos);
         final boolean isPlayer = sender instanceof EntityPlayerMP;
-        TextBuilder<?,?> msg = null;
+        IText msg = null;
         Suggestion suggests = null;
         try {
             suggests = context.enter(childNode);
@@ -134,14 +138,13 @@ public class CommandNode extends NoSplitNode implements ICommand,ICommandNode {
         }catch (final @Nonnull NickelException e){
             if(isPlayer) msg = e.getSuggestInfo();
         } catch (final @Nonnull Throwable t) {
-            if(isPlayer) msg = plain(t.getMessage()).color(TextFormatting.RED);
+            if(isPlayer) msg = plain(t.getMessage()).color(TextColor.RED);
         }finally {
             if(isPlayer) NickelAPI.CHANNEL.sendTo(
                     new PacketSuggestionReminder(msg==null?
-                            suggests == null || suggests.getFrom() == null?null:suggests.getFrom().getDocument()
-                                    .color(TextFormatting.AQUA)
-                                    .done():
-                            msg.done()),(EntityPlayerMP) sender);
+                            suggests == null || suggests.getFrom() == null?null: toMinecraft(wrap(suggests.getFrom().getDocument())
+                                    .color(TextColor.AQUA)):
+                            toMinecraft(msg)),(EntityPlayerMP) sender);
         }
         return Collections.emptyList();
     }
@@ -164,7 +167,7 @@ public class CommandNode extends NoSplitNode implements ICommand,ICommandNode {
             if(t instanceof CommandException) throw (CommandException) t;
             else throw new RuntimeException(t);
         }catch (final @Nonnull NickelException e){
-            e.feedbackTo(sender);
+            e.printTo(new MinecraftTextReceiver(sender));
         }
     }
 

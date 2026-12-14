@@ -31,12 +31,11 @@ import moe.qingu.nickel.text.builder.PlainTextBuilder;
 import moe.qingu.nickel.text.builder.TextBuilder;
 import moe.qingu.nickel.text.builder.TranslationTextBuilder;
 import moe.qingu.nickel.text.builder.WrapTextBuilder;
-import moe.qingu.nickel.text.hover.HoverEventBuilder;
+import moe.qingu.nickel.text.builder.hover.HoverEventBuilder;
 import net.minecraft.block.Block;
 import net.minecraft.entity.Entity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.util.text.ITextComponent;
 
 import javax.annotation.Nonnull;
 
@@ -47,8 +46,9 @@ public final class Texts {
     private Texts(){}
 
     @Nonnull
-    public static WrapTextBuilder wrap(final @Nonnull ITextComponent component){
-        return new WrapTextBuilder(component);
+    public static TextBuilder<?> wrap(final @Nonnull IText text){
+        if(text instanceof TextBuilder<?>) return (TextBuilder<?>) text;
+        return new WrapTextBuilder(text);
     }
 
     @Nonnull
@@ -123,8 +123,8 @@ public final class Texts {
         }
 
         @Nonnull
-        public static HoverEventBuilder.ShowText text(final @Nonnull TextBuilder<?,?> builder){
-            return new HoverEventBuilder.ShowText().then(builder);
+        public static HoverEventBuilder.ShowText text(final @Nonnull TextBuilder<?> builder){
+            return new HoverEventBuilder.ShowText().append(builder);
         }
 
         @Nonnull

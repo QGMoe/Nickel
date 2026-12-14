@@ -25,13 +25,12 @@
  * 中文译文来自开放原子开源基金会，非官方译文，如有疑议请以英文原文为准
  */
 
-package moe.qingu.nickel.command.feedback;
+package moe.qingu.nickel.text.style;
 
-import moe.qingu.nickel.text.builder.TextBuilder;
+public final class HoverEvents {
+    public static final int SHOW_TEXT = 1;
+    public static final int SHOW_ITEM = 2;
+    public static final int SHOW_ENTITY = 3;
 
-import javax.annotation.Nonnull;
-
-public class FeedbackReceiver {
-
-    public void add(final @Nonnull TextBuilder<?,?> text){}
+    private HoverEvents(){}
 }

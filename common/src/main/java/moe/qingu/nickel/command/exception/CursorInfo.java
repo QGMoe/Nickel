@@ -27,11 +27,11 @@
 
 package moe.qingu.nickel.command.exception;
 
-import moe.qingu.nickel.command.feedback.FeedbackReceiver;
+import moe.qingu.nickel.text.receiver.TextReceiver;
 import moe.qingu.nickel.reader.InputReader;
 import moe.qingu.nickel.text.builder.TextBuilder;
-import net.minecraft.util.text.TextFormatting;
-import net.minecraft.util.text.event.HoverEvent;
+import moe.qingu.nickel.text.style.HoverEvents;
+import moe.qingu.nickel.text.style.TextColor;
 
 import javax.annotation.Nonnull;
 
@@ -59,24 +59,24 @@ public final class CursorInfo {
         return reader;
     }
 
-    public void showInfo(final @Nonnull FeedbackReceiver receiver){
-        getInfo().hoverTo(HoverEvent.Action.SHOW_TEXT)
+    public void showInfo(final @Nonnull TextReceiver receiver){
+        getInfo().hoverTo(HoverEvents.SHOW_TEXT)
                 .content(translation("nickel.command.exception.cursor.loc")
-                        .color(TextFormatting.GOLD)
-                        .arg(plain(String.valueOf(loc)).bold(true).color(TextFormatting.AQUA)))
+                        .color(TextColor.GOLD)
+                        .arg(plain(String.valueOf(loc)).bold(true).color(TextColor.AQUA)))
                 .sendTo(receiver);
     }
 
     @Nonnull
-    public TextBuilder<?,?> getInfo(){
+    public TextBuilder<?> getInfo(){
         final int begin = Math.max(loc-10,0);
         final int end = Math.min(loc+15,reader.getLength());
         final String prefix = (begin>0?"...":"")+reader.getSubInput(begin,loc);
         final String suffix = reader.getSubInput(loc,Math.min(loc+15,end))+(end<reader.getLength()?"...":"");
         return plain(prefix)
-                .color(TextFormatting.GRAY)
-                .then(plain(suffix)
-                        .color(TextFormatting.RED)
+                .color(TextColor.GRAY)
+                .append(plain(suffix)
+                        .color(TextColor.RED)
                         .underlined(true));
     }
 }

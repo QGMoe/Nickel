@@ -30,6 +30,7 @@ package moe.qingu.nickel.text;
 import com.google.common.collect.ImmutableList;
 import moe.qingu.nickel.text.i18n.I18nProvider;
 import moe.qingu.nickel.text.style.TextStyle;
+import org.apache.commons.lang3.ArrayUtils;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -48,20 +49,48 @@ public final class TranslatableText extends Text {
                             @Nonnull final Text... children) {
         super(style, children);
         this.key = key;
-        this.elements = elements == null || elements.length == 0? null:
+        this.elements = formaliseElements(elements);
+        this.fallback = fallback;
+    }
+
+    private TranslatableText(@Nonnull final String key,
+                             @Nullable final ImmutableList<IText> elements,
+                             @Nullable final String fallback,
+                             @Nonnull final TextStyle style,
+                             @Nullable final ImmutableList<Text> children) {
+        super(style, children);
+        this.key = key;
+        this.elements = elements;
+        this.fallback = fallback;
+    }
+
+    @Nullable
+    private static ImmutableList<IText> formaliseElements(final @Nullable Object[] elements){
+        return elements == null || elements.length == 0? null:
                 ImmutableList.copyOf(Arrays.stream(elements)
                         .map(e -> e instanceof IText? ((IText)e).toImmutable() : new PlainText(e.toString(), TextStyle.ROOT))
                         .toArray(IText[]::new));
-        this.fallback = fallback;
     }
 
     @Nonnull
     @Override
     protected String toSelfString() {
         final @Nullable I18nProvider provider = I18nProvider.getProvider();
-        final @Nullable String res = provider == null? null: provider.format(key, elements);
-        if(res == null) return fallback == null? String.format(key, elements) : String.format(fallback, elements);
+        final @Nullable String res = provider == null? null: provider.format(key, elements == null? ArrayUtils.EMPTY_OBJECT_ARRAY: elements.toArray());
+        if(res == null) return fallback == null? String.format(key, elements) : String.format(fallback, elements == null? ArrayUtils.EMPTY_OBJECT_ARRAY: elements.toArray());
         else return res;
+    }
+
+    @Nonnull
+    @Override
+    public TranslatableText withStyle(@Nonnull final TextStyle style) {
+        return new TranslatableText(key, elements, fallback, style, children);
+    }
+
+    @Nonnull
+    @Override
+    public Text withChildren(@Nonnull final Text... children) {
+        return new TranslatableText(key, elements, fallback, style, formaliseChildren(children));
     }
 
     @Override
