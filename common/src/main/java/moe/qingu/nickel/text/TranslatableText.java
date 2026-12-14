@@ -1,0 +1,79 @@
+/*
+ * Copyright 2026 QGMoe
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ * 版权所有 2026 QGMoe
+ * 根据Apache许可证第2.0版（“本许可证”）许可；
+ * 除非符合本许可证的规定，否则你不得使用此文件。
+ * 你可以在此获取本许可证的副本：
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * 除非所适用法律要求或经书面同意，在本许可证下分发的软件是“按原样”分发的，
+ * 没有任何形式的担保或条件，不论明示或默示。
+ * 请查阅本许可证了解有关本许可证下许可和限制的具体要求。
+ * 中文译文来自开放原子开源基金会，非官方译文，如有疑议请以英文原文为准
+ */
+
+package moe.qingu.nickel.text;
+
+import com.google.common.collect.ImmutableList;
+import moe.qingu.nickel.text.i18n.I18nProvider;
+import moe.qingu.nickel.text.style.TextStyle;
+
+import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
+import java.util.Arrays;
+import java.util.Objects;
+
+public final class TranslatableText extends Text {
+    public final @Nonnull String key;
+    public final @Nullable ImmutableList<IText> elements;
+    public final @Nullable String fallback;
+
+    public TranslatableText(@Nonnull final String key,
+                            @Nullable final Object[] elements,
+                            @Nullable final String fallback,
+                            @Nonnull final TextStyle style,
+                            @Nonnull final Text... children) {
+        super(style, children);
+        this.key = key;
+        this.elements = elements == null || elements.length == 0? null:
+                ImmutableList.copyOf(Arrays.stream(elements)
+                        .map(e -> e instanceof IText? ((IText)e).toImmutable() : new PlainText(e.toString(), TextStyle.ROOT))
+                        .toArray(IText[]::new));
+        this.fallback = fallback;
+    }
+
+    @Nonnull
+    @Override
+    protected String toSelfString() {
+        final @Nullable I18nProvider provider = I18nProvider.getProvider();
+        final @Nullable String res = provider == null? null: provider.format(key, elements);
+        if(res == null) return fallback == null? String.format(key, elements) : String.format(fallback, elements);
+        else return res;
+    }
+
+    @Override
+    public int hashCode() {
+        return super.hashCode() ^ this.key.hashCode() ^ Objects.hashCode(elements);
+    }
+
+    @Override
+    public boolean equals(@Nullable final Object obj) {
+        if(super.equals(obj) && obj instanceof TranslatableText){
+            final TranslatableText text = (TranslatableText) obj;
+            return text.key.equals(key) && Objects.equals(this.elements, text.elements);
+        }else return false;
+    }
+}

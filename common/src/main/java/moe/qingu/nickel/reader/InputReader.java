@@ -35,7 +35,7 @@ import moe.qingu.nickel.command.exception.*;
 import moe.qingu.nickel.command.node.ICommandNode;
 import moe.qingu.nickel.command.node.IDocumentaryNode;
 import moe.qingu.nickel.command.utils.CommandBranch;
-import moe.qingu.nickel.text.TextBuilder;
+import moe.qingu.nickel.text.builder.TextBuilder;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;

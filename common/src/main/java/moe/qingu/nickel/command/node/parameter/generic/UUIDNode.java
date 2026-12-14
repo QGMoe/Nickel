@@ -32,7 +32,7 @@ import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.exception.NickelSyntaxException;
 import moe.qingu.nickel.command.node.parameter.TokenizeParameterNode;
 import moe.qingu.nickel.command.suggestor.SerialiseSuggestor;
-import moe.qingu.nickel.text.TextBuilder;
+import moe.qingu.nickel.text.builder.TextBuilder;
 import moe.qingu.nickel.command.context.CommandContext;
 import net.minecraft.util.text.event.HoverEvent;
 

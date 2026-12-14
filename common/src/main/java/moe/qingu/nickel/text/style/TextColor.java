@@ -1,0 +1,66 @@
+/*
+ * Copyright 2026 QGMoe
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ * 版权所有 2026 QGMoe
+ * 根据Apache许可证第2.0版（“本许可证”）许可；
+ * 除非符合本许可证的规定，否则你不得使用此文件。
+ * 你可以在此获取本许可证的副本：
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * 除非所适用法律要求或经书面同意，在本许可证下分发的软件是“按原样”分发的，
+ * 没有任何形式的担保或条件，不论明示或默示。
+ * 请查阅本许可证了解有关本许可证下许可和限制的具体要求。
+ * 中文译文来自开放原子开源基金会，非官方译文，如有疑议请以英文原文为准
+ */
+
+package moe.qingu.nickel.text.style;
+
+import javax.annotation.Nullable;
+
+public final class TextColor {
+
+    public static final TextColor BLACK        = new TextColor(0x000000);
+    public static final TextColor DARK_BLUE    = new TextColor(0x0000AA);
+    public static final TextColor DARK_GREEN   = new TextColor(0x00AA00);
+    public static final TextColor DARK_AQUA    = new TextColor(0x00AAAA);
+    public static final TextColor DARK_RED     = new TextColor(0xAA0000);
+    public static final TextColor DARK_PURPLE  = new TextColor(0xAA00AA);
+    public static final TextColor GOLD         = new TextColor(0xFFAA00);
+    public static final TextColor GRAY         = new TextColor(0xAAAAAA);
+    public static final TextColor DARK_GRAY    = new TextColor(0x555555);
+    public static final TextColor BLUE         = new TextColor(0x5555FF);
+    public static final TextColor GREEN        = new TextColor(0x55FF55);
+    public static final TextColor AQUA         = new TextColor(0x55FFFF);
+    public static final TextColor RED          = new TextColor(0xFF5555);
+    public static final TextColor LIGHT_PURPLE = new TextColor(0xFF55FF);
+    public static final TextColor YELLOW       = new TextColor(0xFFFF55);
+    public static final TextColor WHITE        = new TextColor(0xFFFFFF);
+
+    public final int color;
+
+    public TextColor(final int color) {
+        this.color = color & 0xFFFFFF;
+    }
+
+    @Override
+    public int hashCode() {
+        return color;
+    }
+
+    @Override
+    public boolean equals(final @Nullable Object obj) {
+        return obj instanceof TextColor && ((TextColor) obj).color == this.color;
+    }
+}

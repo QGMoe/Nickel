@@ -27,11 +27,9 @@
 
 package moe.qingu.nickel.command.utils;
 
-import moe.qingu.nickel.text.TextBuilder;
+import moe.qingu.nickel.text.builder.TextBuilder;
 import net.minecraft.command.ICommand;
 import net.minecraft.command.ICommandSender;
-import net.minecraft.util.text.ITextComponent;
-import net.minecraft.util.text.TextComponentString;
 
 import javax.annotation.Nonnull;
 import java.util.LinkedList;
@@ -70,7 +68,7 @@ public class CommandBranch {
     public void finish(@Nonnull final ICommand command){
         document = plain("/"+ Objects.requireNonNull(command).getName());
         for(final @Nonnull TextBuilder<?,?> node:documents){
-            document.then(" ").then(node);
+            document.append(" ").append(node);
         }
     }
 

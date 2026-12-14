@@ -30,9 +30,7 @@ package moe.qingu.nickel.command.exception;
 import moe.qingu.nickel.command.feedback.AppendixSupplier;
 import moe.qingu.nickel.command.feedback.FeedbackReceiver;
 import moe.qingu.nickel.reader.InputReader;
-import moe.qingu.nickel.text.TextBuilder;
-import net.minecraft.command.ICommandSender;
-import net.minecraft.command.SyntaxErrorException;
+import moe.qingu.nickel.text.builder.TextBuilder;
 import net.minecraft.util.text.TextFormatting;
 import moe.qingu.nickel.command.node.ICommandNode;
 import moe.qingu.nickel.command.node.IDocumentaryNode;
@@ -117,11 +115,11 @@ public class NickelSyntaxException extends NickelException{
     public TextBuilder<?, ?> getSuggestInfo() {
         final TextBuilder<?,?> msg = translation("nickel.command.exception.syntax.node",this.getNodeDocument())
                 .color(TextFormatting.RED);
-        if(this.getDetails() != null) msg.then(": ")
-                .then(this.getDetails().getRichText());
+        if(this.getDetails() != null) msg.append(": ")
+                .append(this.getDetails().getRichText());
         return msg.hoverTo(HoverEvent.Action.SHOW_TEXT)
                 .content((info == null ? plain(""): info.getInfo()
-                        .then(plain(" <-- \n")
+                        .append(plain(" <-- \n")
                                 .underlined(false)))
                         .then(translation("nickel.command.exception.syntax.usage",this.getSourceBranch().getDocument())
                                 .underlined(false)

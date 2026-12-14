@@ -34,7 +34,7 @@ import moe.qingu.nickel.command.node.ISmartNode;
 import moe.qingu.nickel.command.suggestor.Suggestion;
 import moe.qingu.nickel.command.utils.Claimer;
 import moe.qingu.nickel.command.suggestor.Suggestor;
-import moe.qingu.nickel.text.TextBuilder;
+import moe.qingu.nickel.text.builder.TextBuilder;
 import net.minecraft.command.NumberInvalidException;
 import net.minecraft.command.SyntaxErrorException;
 import net.minecraft.util.text.event.HoverEvent;
@@ -253,7 +253,7 @@ public abstract class ParameterNode<P> extends NoSplitNode implements IOptionalN
     @Override
     public final TextBuilder<?,?> getDocument(){
         final TextBuilder<?,?> text = plain(IDocumentaryNode.getFormatBegin(isOptional()))
-                .then(translation(this.getTranslationKey()))
+                .append(translation(this.getTranslationKey()))
                 .then(FORMAT_SPLIT)
                 .then(translation(this.getTypeTranslationKey()))
                 .then(IDocumentaryNode.getFormatEnd(isOptional()));

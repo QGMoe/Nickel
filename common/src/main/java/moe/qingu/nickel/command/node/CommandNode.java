@@ -33,7 +33,7 @@ import moe.qingu.nickel.command.exception.*;
 import moe.qingu.nickel.reader.InputReader;
 import moe.qingu.nickel.command.suggestor.Suggestion;
 import moe.qingu.nickel.network.PacketSuggestionReminder;
-import moe.qingu.nickel.text.TextBuilder;
+import moe.qingu.nickel.text.builder.TextBuilder;
 import net.minecraft.command.CommandException;
 import net.minecraft.command.ICommand;
 import net.minecraft.command.ICommandSender;

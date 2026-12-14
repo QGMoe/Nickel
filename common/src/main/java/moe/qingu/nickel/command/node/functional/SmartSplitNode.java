@@ -31,8 +31,7 @@ import moe.qingu.nickel.command.context.CommandContext;
 import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.reader.InputReader;
 import moe.qingu.nickel.command.suggestor.Suggestion;
-import moe.qingu.nickel.text.TextBuilder;
-import net.minecraft.command.CommandException;
+import moe.qingu.nickel.text.builder.TextBuilder;
 import moe.qingu.nickel.command.context.ExecuteContext;
 import moe.qingu.nickel.command.context.SuggestContext;
 import moe.qingu.nickel.command.exception.NickelSyntaxException;
@@ -152,10 +151,10 @@ public class SmartSplitNode extends NoSplitNode implements IDocumentaryNode {
         this.document = plain(IDocumentaryNode.getFormatBegin(optional));
         this.curBranch = new SplitCommandBranch(branchMap.values());
         for(int i=0;i<choices.size();i++){
-            if(i>0) this.document.then(IDocumentaryNode.SPLIT_NODE_SPLIT);
-            this.document.then(choices.get(i).copy());
+            if(i>0) this.document.append(IDocumentaryNode.SPLIT_NODE_SPLIT);
+            this.document.append(choices.get(i).copy());
         }
-        this.document.then(IDocumentaryNode.getFormatEnd(optional));
+        this.document.append(IDocumentaryNode.getFormatEnd(optional));
         curBranch.setEndDocument(this.document);
         return this.curBranch;
     }

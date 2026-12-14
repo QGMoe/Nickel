@@ -31,6 +31,7 @@ import moe.qingu.nickel.nbt.NBTFunctionType;
 import moe.qingu.nickel.nbt.path.method.NBTPathArgsProcessor;
 import moe.qingu.nickel.nbt.path.method.NBTPathMethod;
 import moe.qingu.nickel.nbt.path.method.NBTPathMethods;
+import moe.qingu.nickel.text.Texts;
 import net.minecraft.command.CommandException;
 import net.minecraft.nbt.NBTBase;
 import net.minecraft.nbt.NBTTagCompound;
@@ -303,7 +304,7 @@ public final class TestNBTPathMethods extends 镍测试 {
         if(NBTPathMethods.resolveProcessor("cl-custom-fail",new NBTBase[0]) == null){
             final NBTPathArgsProcessor failing = args -> {
                 throw new moe.qingu.nickel.command.exception.NickelRuntimeException(
-                        moe.qingu.nickel.text.Texts.plain("总是失败"));
+                        Texts.plain("总是失败"));
             };
             NBTPathMethods.register("cl-custom-fail",new NBTFunctionType((Class<? extends NBTBase>[]) new Class<?>[0]),failing);
         }

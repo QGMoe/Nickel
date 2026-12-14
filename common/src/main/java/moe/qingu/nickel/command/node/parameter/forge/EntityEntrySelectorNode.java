@@ -30,7 +30,6 @@ package moe.qingu.nickel.command.node.parameter.forge;
 import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.exception.NickelSyntaxException;
 import moe.qingu.nickel.command.suggestor.Suggestor;
-import net.minecraft.command.CommandException;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fml.common.registry.EntityEntry;
 import net.minecraftforge.fml.common.registry.ForgeRegistries;

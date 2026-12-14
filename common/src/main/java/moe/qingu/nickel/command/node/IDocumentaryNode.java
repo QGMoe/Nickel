@@ -27,7 +27,7 @@
 
 package moe.qingu.nickel.command.node;
 
-import moe.qingu.nickel.text.TextBuilder;
+import moe.qingu.nickel.text.builder.TextBuilder;
 
 import javax.annotation.Nonnull;
 

@@ -28,9 +28,7 @@
 package moe.qingu.nickel.command.exception;
 
 import moe.qingu.nickel.command.feedback.FeedbackReceiver;
-import moe.qingu.nickel.text.TextBuilder;
-import net.minecraft.command.CommandException;
-import net.minecraft.command.ICommandSender;
+import moe.qingu.nickel.text.builder.TextBuilder;
 import net.minecraft.util.text.ITextComponent;
 import net.minecraft.util.text.TextFormatting;
 

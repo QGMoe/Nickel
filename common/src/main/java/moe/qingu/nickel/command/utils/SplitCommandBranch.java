@@ -27,7 +27,7 @@
 
 package moe.qingu.nickel.command.utils;
 
-import moe.qingu.nickel.text.TextBuilder;
+import moe.qingu.nickel.text.builder.TextBuilder;
 import net.minecraft.command.ICommand;
 import net.minecraft.command.ICommandSender;
 
@@ -90,9 +90,9 @@ public class SplitCommandBranch extends CommandBranch{
         }
         if(subNodes == null) subNodes = Collections.emptyList();
         for(final TextBuilder<?,?> text:subNodes){
-            this.document.then(" ").then(text.copy());
+            this.document.append(" ").append(text.copy());
         }
-        if(subNodes.size()+1 < lengthMax) document.then(" ..."); //存在省略部分
+        if(subNodes.size()+1 < lengthMax) document.append(" ..."); //存在省略部分
         for (final @Nonnull CommandBranch branch : branches) {
             branch.finish(command);
         }

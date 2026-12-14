@@ -29,9 +29,7 @@ package moe.qingu.nickel.command.exception;
 
 import moe.qingu.nickel.command.feedback.AppendixSupplier;
 import moe.qingu.nickel.command.feedback.FeedbackReceiver;
-import moe.qingu.nickel.text.TextBuilder;
-import net.minecraft.command.CommandException;
-import net.minecraft.command.ICommandSender;
+import moe.qingu.nickel.text.builder.TextBuilder;
 import net.minecraft.util.text.TextFormatting;
 import moe.qingu.nickel.command.node.ICommandNode;
 import moe.qingu.nickel.command.node.IDocumentaryNode;
@@ -112,8 +110,8 @@ public class NickelCommandException extends NickelException{
         final TextBuilder<?,?> msg = (this.getNodeDocument() == null?translation("nickel.command.exception.base.message"): translation("nickel.command.exception.base.node")
                 .arg(this.getNodeDocument()))
                 .color(TextFormatting.RED);
-        if(this.getDetails() != null) msg.then(": ")
-                .then(this.getDetails().getRichText());
+        if(this.getDetails() != null) msg.append(": ")
+                .append(this.getDetails().getRichText());
         return msg.hoverTo(HoverEvent.Action.SHOW_TEXT)
                 .content(translation("nickel.command.exception.syntax.usage",this.getSourceBranch().getDocument())
                                 .color(TextFormatting.AQUA));

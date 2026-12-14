@@ -1,5 +1,5 @@
 /*
- * Copyright 2025 QiguaiAAAA
+ * Copyright 2026 QGMoe
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -12,7 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  *
- * 版权所有 2025 QiguaiAAAA
+ * 版权所有 2026 QGMoe
  * 根据Apache许可证第2.0版（“本许可证”）许可；
  * 除非符合本许可证的规定，否则你不得使用此文件。
  * 你可以在此获取本许可证的副本：
@@ -25,80 +25,71 @@
  * 中文译文来自开放原子开源基金会，非官方译文，如有疑议请以英文原文为准
  */
 
-package moe.qingu.nickel.text;
+package moe.qingu.nickel.text.builder;
 
-import moe.qingu.nickel.command.feedback.AppendixSupplier;
 import moe.qingu.nickel.command.feedback.FeedbackReceiver;
+import moe.qingu.nickel.text.IText;
+import moe.qingu.nickel.text.Text;
 import moe.qingu.nickel.text.hover.HoverEventBuilder;
-import net.minecraft.command.ICommandSender;
-import net.minecraft.util.text.ITextComponent;
-import net.minecraft.util.text.Style;
-import net.minecraft.util.text.TextFormatting;
+import moe.qingu.nickel.text.style.TextColor;
+import moe.qingu.nickel.text.style.TextStyle;
 import net.minecraft.util.text.event.ClickEvent;
 import net.minecraft.util.text.event.HoverEvent;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import static moe.qingu.nickel.text.Texts.plain;
-import static moe.qingu.nickel.text.Texts.wrap;
 
 /**
  * @author QGMoe
  */
-public abstract class TextBuilder<T extends ITextComponent,S extends TextBuilder<T,S>> implements AppendixSupplier {
-    protected final @Nonnull Style style = new Style();
-    protected @Nullable TextBuilder<?,?> then;
-    protected @Nullable TextBuilder<?,?> last;
+public abstract class TextBuilder<S extends TextBuilder<S>> implements IText {
+    private final @Nonnull List<TextBuilder<?>> children = new ArrayList<>();
+    protected @Nonnull TextStyle style = TextStyle.ROOT;
 
     @Nonnull
     @SuppressWarnings("unchecked")
-    public final S color(@Nonnull final TextFormatting color){
-        if(!color.isColor()) throw new IllegalArgumentException();
-
-        this.style.setColor(color);
+    public final S color(@Nonnull final TextColor color){
+        this.style = this.style.color(color);
         return (S) this;
     }
 
     @Nonnull
     @SuppressWarnings("unchecked")
-    public final S bold(final boolean yes){
-        this.style.setBold(yes);
+    public final S bold(final @Nullable Boolean yes){
+        this.style = this.style.bold(yes);
         return (S) this;
     }
 
     @Nonnull
     @SuppressWarnings("unchecked")
-    public final S italic(final boolean yes){
-        this.style.setItalic(yes);
+    public final S italic(final @Nullable Boolean yes){
+        this.style = this.style.italic(yes);
         return (S) this;
     }
 
     @Nonnull
     @SuppressWarnings("unchecked")
-    public final S underlined(final boolean yes){
-        this.style.setUnderlined(yes);
+    public final S underlined(final @Nullable Boolean yes){
+        this.style = this.style.underlined(yes);
         return (S) this;
     }
 
     @Nonnull
     @SuppressWarnings("unchecked")
-    public final S obfuscated(final boolean yes){
-        this.style.setObfuscated(yes);
+    public final S obfuscated(final @Nullable Boolean yes){
+        this.style = this.style.obfuscated(yes);
         return (S) this;
     }
 
     @Nonnull
     @SuppressWarnings("unchecked")
-    public final S strikethrough(final boolean yes){
-        this.style.setStrikethrough(yes);
-        return (S) this;
-    }
-
-    @Nonnull
-    @SuppressWarnings("unchecked")
-    public final S insert(@Nonnull final String insertion){
-        this.style.setInsertion(insertion);
+    public final S strikethrough(final @Nullable Boolean yes){
+        this.style = this.style.strikethrough(yes);
         return (S) this;
     }
 
@@ -129,47 +120,15 @@ public abstract class TextBuilder<T extends ITextComponent,S extends TextBuilder
     }
 
     @Nonnull
-    public final S then(@Nonnull final String text){
-        return then(plain(text));
+    public final S append(@Nonnull final String text){
+        return append(plain(text));
     }
 
     @Nonnull
     @SuppressWarnings("unchecked")
-    public final S then(@Nonnull final TextBuilder<?,?> builder){
-        if(last != null) last.then(builder);
-        else if(then != null) then.then(builder);
-        else then = builder;
-        last = builder;
+    public final S append(@Nonnull final TextBuilder<?> builder){
+        children.add(builder);
         return (S) this;
-    }
-
-    @Nonnull
-    public final S then(@Nonnull final ITextComponent component){
-        return then(wrap(component));
-    }
-
-    @Nonnull
-    public final T done(){
-        final @Nonnull T t = build();
-        t.setStyle(this.style);
-        if(then != null) t.appendSibling(then.done());
-        return t;
-    }
-
-    @Nonnull
-    public final S copy(){
-        final @Nonnull S copy = this.buildCopy();
-        copy.style.setHoverEvent(this.style.getHoverEvent());
-        copy.style.setStrikethrough(this.style.getStrikethrough());
-        copy.style.setBold(this.style.getBold());
-        copy.style.setObfuscated(this.style.getObfuscated());
-        copy.style.setUnderlined(this.style.getUnderlined());
-        copy.style.setInsertion(this.style.getInsertion());
-        copy.style.setItalic(this.style.getItalic());
-        copy.style.setClickEvent(this.style.getClickEvent());
-        copy.style.setColor(this.style.getColor());
-        if(then != null) copy.then = then.copy();
-        return copy;
     }
 
     public final void sendTo(final @Nonnull FeedbackReceiver receiver){
@@ -177,10 +136,25 @@ public abstract class TextBuilder<T extends ITextComponent,S extends TextBuilder
     }
 
     @Nonnull
-    protected abstract T build();
+    protected final Text[] immutableChildren(){
+        return children.stream().map(TextBuilder::toImmutable).toArray(Text[]::new);
+    }
 
     @Nonnull
-    protected abstract S buildCopy();
+    @Override
+    public TextStyle style() {
+        return this.style;
+    }
+
+    @Nonnull
+    @Override
+    public List<TextBuilder<?>> children() {
+        return children;
+    }
+
+    @Nonnull
+    @Override
+    public abstract Text toImmutable();
 
     public final class ClickEventBuilder{
         private final @Nonnull ClickEvent.Action action;
@@ -195,16 +169,5 @@ public abstract class TextBuilder<T extends ITextComponent,S extends TextBuilder
             TextBuilder.this.style.setClickEvent(new ClickEvent(action,value));
             return (S) TextBuilder.this;
         }
-    }
-
-    //
-    // AppendixSupplier
-    //
-
-
-    @Nonnull
-    @Override
-    public TextBuilder<?, ?> getRichText() {
-        return this;
     }
 }

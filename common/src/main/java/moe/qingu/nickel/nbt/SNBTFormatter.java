@@ -27,7 +27,7 @@
 
 package moe.qingu.nickel.nbt;
 
-import moe.qingu.nickel.text.TextBuilder;
+import moe.qingu.nickel.text.builder.TextBuilder;
 import net.minecraft.nbt.*;
 import net.minecraft.util.text.TextFormatting;
 
@@ -64,12 +64,12 @@ public final class SNBTFormatter {
         boolean first = true;
         for (final @Nonnull String key:compound.getKeySet()){
             if (first) first = false;
-            else root.then(plain(",").color(TextFormatting.WHITE));
-            root.then(format(key,COLOR_KEY))
-                    .then(plain(":").color(TextFormatting.WHITE))
-                    .then(format(compound.getTag(key)));
+            else root.append(plain(",").color(TextFormatting.WHITE));
+            root.append(format(key,COLOR_KEY))
+                    .append(plain(":").color(TextFormatting.WHITE))
+                    .append(format(compound.getTag(key)));
         }
-        return root.then(plain("}").color(TextFormatting.WHITE));
+        return root.append(plain("}").color(TextFormatting.WHITE));
     }
 
     @Nonnull
@@ -125,10 +125,10 @@ public final class SNBTFormatter {
         boolean first = true;
         for(final byte b:arr.getByteArray()){
             if(first) first =false;
-            else root.then(plain(",").color(TextFormatting.WHITE));
-            root.then(plain(String.valueOf(b)).color(COLOR_NUMBER));
+            else root.append(plain(",").color(TextFormatting.WHITE));
+            root.append(plain(String.valueOf(b)).color(COLOR_NUMBER));
         }
-        return root.then(plain("]").color(TextFormatting.WHITE));
+        return root.append(plain("]").color(TextFormatting.WHITE));
     }
 
     @Nonnull
@@ -137,10 +137,10 @@ public final class SNBTFormatter {
         boolean first = true;
         for(final int i:arr.getIntArray()){
             if(first) first =false;
-            else root.then(plain(",").color(TextFormatting.WHITE));
-            root.then(plain(String.valueOf(i)).color(COLOR_NUMBER));
+            else root.append(plain(",").color(TextFormatting.WHITE));
+            root.append(plain(String.valueOf(i)).color(COLOR_NUMBER));
         }
-        return root.then(plain("]").color(TextFormatting.WHITE));
+        return root.append(plain("]").color(TextFormatting.WHITE));
     }
 
     @Nonnull
@@ -149,10 +149,10 @@ public final class SNBTFormatter {
         boolean first = true;
         for(final long l:NBTUtils.streamOf(arr).toArray()){
             if(first) first =false;
-            else root.then(plain(",").color(TextFormatting.WHITE));
-            root.then(plain(String.valueOf(l)).color(COLOR_NUMBER));
+            else root.append(plain(",").color(TextFormatting.WHITE));
+            root.append(plain(String.valueOf(l)).color(COLOR_NUMBER));
         }
-        return root.then(plain("]").color(TextFormatting.WHITE));
+        return root.append(plain("]").color(TextFormatting.WHITE));
     }
 
     @Nonnull
@@ -161,10 +161,10 @@ public final class SNBTFormatter {
         boolean first = true;
         for(final NBTBase base:list){
             if(first) first =false;
-            else root.then(plain(",").color(TextFormatting.WHITE));
-            root.then(format(base));
+            else root.append(plain(",").color(TextFormatting.WHITE));
+            root.append(format(base));
         }
-        return root.then(plain("]").color(TextFormatting.WHITE));
+        return root.append(plain("]").color(TextFormatting.WHITE));
     }
 
     @Nonnull

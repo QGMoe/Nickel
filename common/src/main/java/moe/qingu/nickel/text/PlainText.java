@@ -1,5 +1,5 @@
 /*
- * Copyright 2025 QiguaiAAAA
+ * Copyright 2026 QGMoe
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -12,7 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  *
- * 版权所有 2025 QiguaiAAAA
+ * 版权所有 2026 QGMoe
  * 根据Apache许可证第2.0版（“本许可证”）许可；
  * 除非符合本许可证的规定，否则你不得使用此文件。
  * 你可以在此获取本许可证的副本：
@@ -27,50 +27,34 @@
 
 package moe.qingu.nickel.text;
 
-import net.minecraft.util.text.TextComponentTranslation;
+import moe.qingu.nickel.text.style.TextStyle;
 
 import javax.annotation.Nonnull;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
+import javax.annotation.Nullable;
 
-/**
- * @author QGMoe
- */
-public final class TranslationTextBuilder extends TextBuilder<TextComponentTranslation,TranslationTextBuilder> {
+public final class PlainText extends Text{
+    public final @Nonnull String content;
 
-    private final @Nonnull String key;
-    private final @Nonnull List<Object> objs = new ArrayList<>();
-
-    public TranslationTextBuilder(final @Nonnull String translationKey) {
-        this.key = translationKey;
+    public PlainText(@Nonnull final String content,
+                     @Nonnull final TextStyle style,
+                     @Nonnull final Text... children) {
+        super(style, children);
+        this.content = content;
     }
 
-    @Nonnull
-    public TranslationTextBuilder arg(final @Nonnull Object arg){
-        if(arg instanceof TextBuilder<?,?>){
-            this.objs.add(((TextBuilder<?, ?>) arg).done());
-        }else this.objs.add(Objects.requireNonNull(arg));
-        return this;
+    @Override
+    public int hashCode() {
+        return super.hashCode() ^ content.hashCode();
     }
 
-    @Nonnull
-    public TranslationTextBuilder arg(final @Nonnull Object... args){
-        for (final Object arg : args) arg(arg);
-        return this;
+    @Override
+    public boolean equals(@Nullable final Object obj) {
+        return super.equals(obj) && obj instanceof PlainText && ((PlainText)obj).content.equals(this.content);
     }
 
     @Nonnull
     @Override
-    protected TextComponentTranslation build() {
-        return new TextComponentTranslation(key,objs.toArray());
-    }
-
-    @Nonnull
-    @Override
-    protected TranslationTextBuilder buildCopy() {
-        final TranslationTextBuilder copy =  new TranslationTextBuilder(key);
-        copy.objs.addAll(this.objs);
-        return copy;
+    protected String toSelfString() {
+        return content;
     }
 }

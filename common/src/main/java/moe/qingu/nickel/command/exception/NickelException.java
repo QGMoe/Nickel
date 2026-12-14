@@ -28,7 +28,7 @@
 package moe.qingu.nickel.command.exception;
 
 import moe.qingu.nickel.command.feedback.FeedbackReceiver;
-import moe.qingu.nickel.text.TextBuilder;
+import moe.qingu.nickel.text.builder.TextBuilder;
 
 import javax.annotation.Nonnull;
 

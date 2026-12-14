@@ -31,7 +31,7 @@ import moe.qingu.nickel.nbt.operation.SNBTOperation;
 import moe.qingu.nickel.nbt.operation.SNBTOperations;
 import moe.qingu.nickel.nbt.path.method.NBTPathArgsProcessor;
 import moe.qingu.nickel.nbt.path.method.NBTPathMethods;
-import moe.qingu.nickel.text.TextBuilder;
+import moe.qingu.nickel.text.builder.TextBuilder;
 import net.minecraft.nbt.NBTBase;
 import net.minecraft.util.text.TextFormatting;
 

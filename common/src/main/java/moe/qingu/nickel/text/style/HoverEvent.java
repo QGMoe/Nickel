@@ -1,5 +1,5 @@
 /*
- * Copyright 2025 QiguaiAAAA
+ * Copyright 2026 QGMoe
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -12,7 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  *
- * 版权所有 2025 QiguaiAAAA
+ * 版权所有 2026 QGMoe
  * 根据Apache许可证第2.0版（“本许可证”）许可；
  * 除非符合本许可证的规定，否则你不得使用此文件。
  * 你可以在此获取本许可证的副本：
@@ -25,32 +25,32 @@
  * 中文译文来自开放原子开源基金会，非官方译文，如有疑议请以英文原文为准
  */
 
-package moe.qingu.nickel.text;
+package moe.qingu.nickel.text.style;
 
-import net.minecraft.util.text.TextComponentString;
+import moe.qingu.nickel.text.IText;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 
-/**
- * @author QGMoe
- */
-public final class PlainTextBuilder extends TextBuilder<TextComponentString,PlainTextBuilder>{
+public final class HoverEvent {
+    public final int actionID;
+    public final @Nonnull IText value;
 
-    private final @Nonnull String text;
-
-    public PlainTextBuilder(final @Nonnull String text) {
-        this.text = text;
+    public HoverEvent(final int actionID,final @Nonnull IText value) {
+        this.actionID = actionID;
+        this.value = value.toImmutable();
     }
 
-    @Nonnull
     @Override
-    protected TextComponentString build() {
-        return new TextComponentString(text);
+    public int hashCode() {
+        return value.hashCode() | actionID;
     }
 
-    @Nonnull
     @Override
-    protected PlainTextBuilder buildCopy() {
-        return new PlainTextBuilder(text);
+    public boolean equals(@Nullable Object obj) {
+        if(obj instanceof HoverEvent){
+            final HoverEvent event = (HoverEvent) obj;
+            return event.actionID == this.actionID && this.value.equals(event.value);
+        }else return false;
     }
 }
