@@ -29,15 +29,20 @@ package moe.qingu.nickel.command.node.parameter.minecraft;
 
 import moe.qingu.nickel.command.context.CommandContext;
 import moe.qingu.nickel.command.exception.NickelException;
+import moe.qingu.nickel.command.exception.NickelSyntaxException;
+import moe.qingu.nickel.command.node.IDocumentaryNode;
 import moe.qingu.nickel.command.suggestor.DirectSuggestor;
+import moe.qingu.nickel.command.utils.CommandBranch;
 import net.minecraft.block.Block;
-import net.minecraft.command.*;
 import net.minecraft.init.Blocks;
 import moe.qingu.nickel.command.node.parameter.forge.ForgeRegistryEntryNode;
+import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fml.common.registry.ForgeRegistries;
 import net.minecraftforge.registries.IForgeRegistry;
 
 import javax.annotation.Nonnull;
+
+import static moe.qingu.nickel.text.Texts.translation;
 
 /**
  * @author QiguaiAAAA
@@ -54,7 +59,19 @@ public class BlockSelectorNode extends ForgeRegistryEntryNode<Block> {
 
     @Override
     public Block parse(@Nonnull final String token, @Nonnull final CommandContext context) throws NickelException {
-        return CommandBase.getBlockByText(context.getSender(), token);
+        return getBlockFromToken(currentBranch, this, token);
+    }
+
+    @Nonnull
+    public static Block getBlockFromToken(final @Nonnull CommandBranch branch,
+                                          final @Nonnull IDocumentaryNode node,
+                                          final @Nonnull String token) throws NickelSyntaxException{
+        final @Nonnull ResourceLocation id = new ResourceLocation(token);
+
+        if (!Block.REGISTRY.containsKey(id))
+            throw new NickelSyntaxException(branch, node)
+                    .withAppendix(() -> translation("commands.give.block.notFound", id));
+        else return Block.REGISTRY.getObject(id);
     }
 
     @Nonnull

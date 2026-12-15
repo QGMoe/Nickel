@@ -29,15 +29,21 @@ package moe.qingu.nickel.command.node.parameter.minecraft;
 
 import moe.qingu.nickel.command.context.CommandContext;
 import moe.qingu.nickel.command.exception.NickelException;
+import moe.qingu.nickel.command.exception.NickelSyntaxException;
+import moe.qingu.nickel.command.node.IDocumentaryNode;
 import moe.qingu.nickel.command.suggestor.DirectSuggestor;
-import net.minecraft.command.*;
+import moe.qingu.nickel.command.utils.CommandBranch;
 import net.minecraft.init.Items;
 import net.minecraft.item.Item;
 import moe.qingu.nickel.command.node.parameter.forge.ForgeRegistryEntryNode;
+import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fml.common.registry.ForgeRegistries;
 import net.minecraftforge.registries.IForgeRegistry;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
+
+import static moe.qingu.nickel.text.Texts.translation;
 
 /**
  * @author QiguaiAAAA
@@ -54,7 +60,20 @@ public class ItemSelectorNode extends ForgeRegistryEntryNode<Item> {
 
     @Override
     public Item parse(@Nonnull final String token, @Nonnull final CommandContext context) throws NickelException {
-        return CommandBase.getItemByText(context.getSender(),token);
+        return getItemFromToken(currentBranch, this, token);
+    }
+
+    @Nonnull
+    public static Item getItemFromToken(final @Nonnull CommandBranch branch,
+                                        final @Nonnull IDocumentaryNode node,
+                                        final @Nonnull String token) throws NickelSyntaxException {
+        final @Nonnull ResourceLocation id = new ResourceLocation(token);
+
+        final @Nullable Item item = Item.REGISTRY.getObject(id);
+
+        if(item == null)
+            throw new NickelSyntaxException(branch, node).withAppendix(() -> translation("commands.give.item.notFound", id));
+        return item;
     }
 
     @Nonnull

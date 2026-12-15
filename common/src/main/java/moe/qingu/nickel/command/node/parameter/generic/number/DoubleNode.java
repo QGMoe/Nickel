@@ -28,8 +28,9 @@
 package moe.qingu.nickel.command.node.parameter.generic.number;
 
 import moe.qingu.nickel.I18nKeys;
-import net.minecraft.command.CommandBase;
-import net.minecraft.command.NumberInvalidException;
+import moe.qingu.nickel.command.exception.NickelNumberException;
+import moe.qingu.nickel.command.node.IDocumentaryNode;
+import moe.qingu.nickel.command.utils.CommandBranch;
 
 import javax.annotation.Nonnull;
 
@@ -58,7 +59,39 @@ public class DoubleNode extends NumberNode<Double> {
     }
 
     @Override
-    protected Double parse(@Nonnull final String arg) throws NumberInvalidException {
-        return CommandBase.parseDouble(arg,minValue,maxValue);
+    @SuppressWarnings("DuplicatedCode")
+    protected Double parse(@Nonnull final String arg) throws NickelNumberException {
+        return getDoubleFromToken(currentBranch, this,
+                minValue == null? Double.NEGATIVE_INFINITY: minValue,
+                maxValue == null? Double.POSITIVE_INFINITY: maxValue,
+                arg);
+    }
+
+    public static double getDoubleFromToken(final @Nonnull CommandBranch branch,
+                                            final @Nonnull IDocumentaryNode node,
+                                            final @Nonnull String arg) throws NickelNumberException{
+        try {
+            final double val = Double.parseDouble(arg);
+
+            if(!Double.isFinite(val)) throw new NickelNumberException(branch, node, arg);
+
+            return val;
+        } catch (final @Nonnull NumberFormatException e) {
+            throw new NickelNumberException(branch, node, arg).withCause(e);
+        }
+    }
+
+    public static double getDoubleFromToken(final @Nonnull CommandBranch branch,
+                                            final @Nonnull IDocumentaryNode node,
+                                            final double minValue,
+                                            final double maxValue,
+                                            final @Nonnull String arg) throws NickelNumberException{
+        final double val = getDoubleFromToken(branch, node, arg);
+
+        if(val < minValue)
+            throw new NickelNumberException(branch, node, arg, NickelNumberException.Type.TOO_MIN, minValue);
+        if(val > maxValue)
+            throw new NickelNumberException(branch, node, arg, NickelNumberException.Type.TOO_MAX, maxValue);
+        return val;
     }
 }

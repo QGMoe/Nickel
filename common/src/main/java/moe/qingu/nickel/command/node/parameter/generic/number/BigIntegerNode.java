@@ -27,7 +27,7 @@
 
 package moe.qingu.nickel.command.node.parameter.generic.number;
 
-import net.minecraft.command.NumberInvalidException;
+import moe.qingu.nickel.command.exception.NickelNumberException;
 
 import javax.annotation.Nonnull;
 import java.math.BigInteger;
@@ -55,26 +55,20 @@ public class BigIntegerNode extends NumberNode<BigInteger> {
     }
 
     @Override
-    protected BigInteger parse(@Nonnull String arg) throws NumberInvalidException {
+    @SuppressWarnings("DuplicatedCode")
+    protected BigInteger parse(@Nonnull String arg) throws NickelNumberException {
         try {
             final BigInteger integer = new BigInteger(arg);
+
             if(minValue != null && minValue.compareTo(integer)>0){
-                throw new NumberInvalidException("commands.generic.num.tooSmall", integer, minValue);
+                throw new NickelNumberException(currentBranch, this, arg, NickelNumberException.Type.TOO_MIN, minValue);
             }
             if(maxValue != null && maxValue.compareTo(integer)<0){
-                throw new NumberInvalidException("commands.generic.num.tooBig", integer, maxValue);
+                throw new NickelNumberException(currentBranch, this, arg, NickelNumberException.Type.TOO_MAX, maxValue);
             }
             return integer;
-        }catch (NumberFormatException e){
-            throw new NumberInvalidException(e.getMessage());
+        }catch (final @Nonnull NumberFormatException e){
+            throw new NickelNumberException(currentBranch, this, arg).withCause(e);
         }
     }
-
-//    @Nonnull
-//    protected static BigInteger clamp(@Nonnull BigInteger value,@Nonnull BigInteger min,@Nonnull BigInteger max){
-//        if(value.compareTo(min)>0){
-//            if(value.compareTo(max)<0) return value;
-//            else return max;
-//        }else return min;
-//    }
 }

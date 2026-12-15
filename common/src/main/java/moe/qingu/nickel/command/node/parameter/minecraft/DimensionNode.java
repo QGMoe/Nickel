@@ -29,10 +29,10 @@ package moe.qingu.nickel.command.node.parameter.minecraft;
 
 import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.node.parameter.TokenizeParameterNode;
+import moe.qingu.nickel.command.node.parameter.generic.number.IntegerNode;
 import moe.qingu.nickel.command.suggestor.DirectSuggestor;
 import moe.qingu.nickel.command.suggestor.SerialiseSuggestor;
 import moe.qingu.nickel.command.suggestor.Suggestor;
-import net.minecraft.command.CommandBase;
 import net.minecraft.world.World;
 import net.minecraftforge.common.DimensionManager;
 import moe.qingu.nickel.command.context.CommandContext;
@@ -57,7 +57,7 @@ public class DimensionNode extends TokenizeParameterNode.Single<World> {
     @Override
     public World parse(@Nonnull final String token, @Nonnull final CommandContext context) throws NickelException {
         if("~".equalsIgnoreCase(token)) return context.getWorld();
-        final int dimension = CommandBase.parseInt(token);
+        final int dimension = IntegerNode.getIntegerFromToken(currentBranch, this, token);
         final World world = DimensionManager.getWorld(dimension);
         if(world == null) return context.input.panic(translation("nickel.command.parameter.dimension.not_found",dimension));
         return world;
@@ -83,7 +83,7 @@ public class DimensionNode extends TokenizeParameterNode.Single<World> {
     @Override
     public boolean accepts(@Nonnull final String arg, @Nonnull final CommandContext context) throws NickelException {
         if("~".equalsIgnoreCase(arg)) return true;
-        CommandBase.parseInt(arg);
+        IntegerNode.getIntegerFromToken(currentBranch, this, arg);
         return true;
     }
 }

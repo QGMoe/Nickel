@@ -35,12 +35,10 @@ import moe.qingu.nickel.nbt.SNBTReader;
 import moe.qingu.nickel.command.suggestor.DirectSuggestor;
 import moe.qingu.nickel.command.utils.Claimer;
 import moe.qingu.nickel.nbt.SNBTScanner;
-import net.minecraft.command.CommandBase;
 import net.minecraft.init.Items;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
-import moe.qingu.nickel.command.context.CommandContext;
 import moe.qingu.nickel.command.utils.Claimers;
 import moe.qingu.nickel.command.utils.Acceptor;
 
@@ -94,11 +92,10 @@ public class ItemStackNode extends ParameterNode<ItemStack> {
 
     @Override
     public ItemStack parse(@Nonnull final InputReader input) throws NickelException {
-        final CommandContext context = input.getContext();
         if(!allowNBT){
-            final @Nonnull Item item = CommandBase.getItemByText(context.getSender(),input.readToken());
+            final @Nonnull Item item = ItemSelectorNode.getItemFromToken(currentBranch, this, input.readToken());
             return new ItemStack(item,count,meta);
-        }else return readStackWithNBT(input,context);
+        }else return readStackWithNBT(input);
     }
 
 
@@ -109,12 +106,12 @@ public class ItemStackNode extends ParameterNode<ItemStack> {
     }
 
     @Nonnull
-    public ItemStack readStackWithNBT(@Nonnull final InputReader input, @Nonnull final CommandContext context) throws NickelException {
+    public ItemStack readStackWithNBT(@Nonnull final InputReader input) throws NickelException {
         input.skipWhitespaces();
         final int begin = input.getCursor();
         while (input.canRead() && !Character.isWhitespace(input.peek()) && input.peek() != '{') input.skip();
         final String itemId = input.getSubInput(begin,input.getCursor());
-        final @Nonnull Item item = CommandBase.getItemByText(context.getSender(),itemId);
+        final @Nonnull Item item = ItemSelectorNode.getItemFromToken(currentBranch, this, itemId);
 
         final NBTTagCompound compound = !input.canRead() || Character.isWhitespace(input.peek())?null:SNBTReader.readSingleNBTFromInput(input);
         final ItemStack stack = new ItemStack(item,count,meta);

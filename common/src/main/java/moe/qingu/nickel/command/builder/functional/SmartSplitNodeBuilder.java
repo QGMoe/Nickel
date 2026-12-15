@@ -27,6 +27,7 @@
 
 package moe.qingu.nickel.command.builder.functional;
 
+import moe.qingu.nickel.command.exception.NickelRawMCException;
 import moe.qingu.nickel.reader.InputReader;
 import moe.qingu.nickel.command.utils.Claimer;
 import net.minecraft.command.SyntaxErrorException;
@@ -56,7 +57,7 @@ import java.util.function.Predicate;
 public abstract class SmartSplitNodeBuilder<S extends SmartSplitNodeBuilder<S>> {
 
     public static final CommandExecutor DEFAULT_EXECUTE_FUNC_CHECKER = ctx -> {
-        if(!ctx.getInput().isRemainingEmpty()) throw new SyntaxErrorException();
+        if(!ctx.getInput().isRemainingEmpty()) throw new NickelRawMCException(new SyntaxErrorException());
     };
 
     protected List<SmartNodeInnerBuilder<?>> smarts = new ArrayList<>();

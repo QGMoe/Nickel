@@ -28,13 +28,13 @@
 package moe.qingu.nickel.command.context;
 
 import moe.qingu.nickel.command.exception.NickelException;
+import moe.qingu.nickel.command.exception.NickelRuntimeException;
 import moe.qingu.nickel.command.node.ICommandNode;
 import moe.qingu.nickel.reader.InputReader;
 import net.minecraft.command.CommandBase;
 import net.minecraft.command.CommandException;
 import net.minecraft.command.ICommand;
 import net.minecraft.command.ICommandSender;
-import net.minecraft.command.PlayerNotFoundException;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.server.MinecraftServer;
@@ -52,6 +52,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Queue;
 import java.util.function.Function;
+
+import static moe.qingu.nickel.text.Texts.translation;
 
 /**
  * @author QiguaiAAAA
@@ -196,11 +198,11 @@ public final class ExecuteContext extends CommandContext{
     }
 
     @Nonnull
-    public EntityPlayerMP getSenderAsPlayer() throws PlayerNotFoundException {
+    public EntityPlayerMP getSenderAsPlayer() throws NickelException {
         if (sender instanceof EntityPlayerMP) {
             return (EntityPlayerMP)sender;
         } else {
-            throw new PlayerNotFoundException("commands.generic.player.unspecified");
+            throw new NickelRuntimeException(() -> translation("commands.generic.player.unspecified"));
         }
     }
 

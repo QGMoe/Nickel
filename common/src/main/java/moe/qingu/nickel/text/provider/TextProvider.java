@@ -31,6 +31,7 @@ import moe.qingu.nickel.text.IText;
 
 import javax.annotation.Nonnull;
 
+@FunctionalInterface
 public interface TextProvider {
     @Nonnull
     IText provide();

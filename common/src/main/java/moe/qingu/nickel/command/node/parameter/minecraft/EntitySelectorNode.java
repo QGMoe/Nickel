@@ -29,8 +29,10 @@ package moe.qingu.nickel.command.node.parameter.minecraft;
 
 import com.google.common.reflect.TypeToken;
 import moe.qingu.nickel.command.exception.NickelException;
+import moe.qingu.nickel.command.exception.NickelRawMCException;
 import moe.qingu.nickel.command.node.parameter.TokenizeParameterNode;
 import moe.qingu.nickel.command.suggestor.DirectSuggestor;
+import net.minecraft.command.CommandException;
 import net.minecraft.command.EntitySelector;
 import net.minecraft.entity.Entity;
 import moe.qingu.nickel.command.context.CommandContext;
@@ -48,6 +50,7 @@ public class EntitySelectorNode extends TokenizeParameterNode.Single<List<Entity
     public static final DirectSuggestor<List<Entity>> DEFAULT_SUGGESTOR = ((args, context) ->
             Arrays.asList("@s", "@a", "@p", "@r", "@e", context.getSender().getName()));
 
+    @SuppressWarnings("UnstableApiUsage")
     protected static final TypeToken<List<Entity>> Token = new TypeToken<List<Entity>>(List.class) {};
     protected boolean allowPlayerName = true;
     protected boolean allowUUID = true;
@@ -95,6 +98,7 @@ public class EntitySelectorNode extends TokenizeParameterNode.Single<List<Entity
 
     @Nonnull
     @Override
+    @SuppressWarnings("UnstableApiUsage")
     public Type getType() {
         return Token.getType();
     }
@@ -114,8 +118,12 @@ public class EntitySelectorNode extends TokenizeParameterNode.Single<List<Entity
 
     @Override
     public List<Entity> parse(@Nonnull final String arg, @Nonnull final CommandContext context) throws NickelException {
-        if(isRequireSingleEntity()) return Collections.singletonList(EntitySelector.matchOneEntity(context.getSender(), arg, matchTarget));
-        return EntitySelector.matchEntities(context.getSender(),arg,matchTarget);
+        try {
+            if(isRequireSingleEntity()) return Collections.singletonList(EntitySelector.matchOneEntity(context.getSender(), arg, matchTarget));
+            return EntitySelector.matchEntities(context.getSender(),arg,matchTarget);
+        }catch (final @Nonnull CommandException e){
+            throw new NickelRawMCException(e);
+        }
     }
 
     @Override

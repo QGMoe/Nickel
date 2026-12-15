@@ -27,13 +27,13 @@
 
 package moe.qingu.nickel.command.node.parameter.minecraft.nbt;
 
+import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.exception.NickelScanEOFSignal;
 import moe.qingu.nickel.command.node.parameter.ParameterNode;
 import moe.qingu.nickel.reader.InputReader;
 import moe.qingu.nickel.nbt.SNBTReader;
 import moe.qingu.nickel.command.utils.Acceptor;
 import moe.qingu.nickel.nbt.SNBTScanner;
-import net.minecraft.command.CommandException;
 import net.minecraft.nbt.NBTTagCompound;
 
 import javax.annotation.Nonnull;
@@ -62,7 +62,7 @@ public class NBTCompoundNode extends ParameterNode<NBTTagCompound> {
     }
 
     @Override
-    public boolean accepts(@Nonnull final InputReader input) throws CommandException {
+    public boolean accepts(@Nonnull final InputReader input) throws NickelException {
         if(Acceptor.REQUIRE_ONE_TOKEN.check(this, input)){
             final int begin = input.getCursor();
             final String token = input.readToken();
@@ -73,13 +73,13 @@ public class NBTCompoundNode extends ParameterNode<NBTTagCompound> {
     }
 
     @Override
-    public NBTTagCompound parse(@Nonnull final InputReader input) throws CommandException {
+    public NBTTagCompound parse(@Nonnull final InputReader input) throws NickelException {
         input.skipWhitespaces();
         return SNBTReader.readSingleNBTFromInput(input);
     }
 
     @Override
-    public void scan(@Nonnull final InputReader input) throws CommandException, NickelScanEOFSignal {
+    public void scan(@Nonnull final InputReader input) throws NickelException, NickelScanEOFSignal {
         input.skipWhitespaces();
         SNBTScanner.scanSingleNBTFromInput(input);
     }

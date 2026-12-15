@@ -68,7 +68,7 @@ public final class TranslatableText extends Text {
     private static ImmutableList<ImmutableText> formaliseElements(final @Nullable Object[] elements){
         return elements == null || elements.length == 0? null:
                 ImmutableList.copyOf(Arrays.stream(elements)
-                        .map(e -> e instanceof IText? ((IText)e).toImmutable() : new PlainText(e.toString(), TextStyle.EMPTY))
+                        .map(e -> e instanceof IText? ((IText)e).toImmutable() : new PlainText(Objects.toString(e), TextStyle.EMPTY))
                         .toArray(ImmutableText[]::new));
     }
 
@@ -77,7 +77,9 @@ public final class TranslatableText extends Text {
     public String toShallowString() {
         final @Nullable I18nProvider provider = I18nProvider.getProvider();
         final @Nullable String res = provider == null? null: provider.format(key, elements == null? ArrayUtils.EMPTY_OBJECT_ARRAY: elements.toArray());
-        if(res == null) return fallback == null? String.format(key, elements) : String.format(fallback, elements == null? ArrayUtils.EMPTY_OBJECT_ARRAY: elements.toArray());
+        if(res == null) return fallback == null?
+                String.format(key,  elements == null? ArrayUtils.EMPTY_OBJECT_ARRAY: elements.toArray()) :
+                String.format(fallback, elements == null? ArrayUtils.EMPTY_OBJECT_ARRAY: elements.toArray());
         else return res;
     }
 

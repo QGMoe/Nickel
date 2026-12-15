@@ -28,6 +28,7 @@
 package moe.qingu.nickel.command.node.parameter.minecraft;
 
 import moe.qingu.nickel.command.exception.NickelException;
+import moe.qingu.nickel.command.exception.NickelRawMCException;
 import moe.qingu.nickel.command.node.parameter.TokenizeParameterNode;
 import moe.qingu.nickel.command.suggestor.TokenizeSuggestor;
 import moe.qingu.nickel.command.suggestor.Suggestor;
@@ -35,6 +36,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.properties.IProperty;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.command.CommandBase;
+import net.minecraft.command.CommandException;
 import net.minecraft.init.Blocks;
 import net.minecraft.util.ResourceLocation;
 import moe.qingu.nickel.command.context.CommandContext;
@@ -98,10 +100,13 @@ public class BlockStateNode extends TokenizeParameterNode.Single<IBlockState> {
         if(arg.endsWith("[")) throw new NickelSyntaxException(currentBranch,this).withAppendix(translation("nickel.command.parameter.block_state.invalid_end", arg));
         final String[] split = arg.split("\\[",2);
         if(split.length == 0) throw new NickelSyntaxException(currentBranch,this);
-        if(split.length == 1) return CommandBase.getBlockByText(context.getSender(), arg).getDefaultState();
+        if(split.length == 1) return BlockSelectorNode.getBlockFromToken(currentBranch, this, arg).getDefaultState();
         if(!split[1].endsWith("]")) throw new NickelSyntaxException(currentBranch,this).withAppendix(translation("nickel.command.parameter.block_state.invalid_end", arg));
-        return CommandBase.convertArgToBlockState(CommandBase.getBlockByText(context.getSender(),split[0]),split[1].substring(0,split[1].length()-1));
-
+        try{
+            return CommandBase.convertArgToBlockState(BlockSelectorNode.getBlockFromToken(currentBranch, this, split[0]),split[1].substring(0,split[1].length()-1));
+        } catch (final CommandException e) {
+            throw new NickelRawMCException(e);
+        }
     }
 
     @Override

@@ -27,7 +27,7 @@
 
 package moe.qingu.nickel.command.builder.execute;
 
-import net.minecraft.command.CommandException;
+import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.builder.INodeBuilder;
 import moe.qingu.nickel.command.context.ExecuteContext;
 import moe.qingu.nickel.command.node.ICommandNode;
@@ -71,12 +71,12 @@ public class RelayExecuteNodeBuilder extends ExecuteNodeBuilder<RelayExecuteNode
     public RelayExecuteNode build() {
         final RelayExecuteNode node = new RelayExecuteNode() {
             @Override
-            public void onFinal(@Nonnull final ExecuteContext context) throws CommandException {
+            public void onFinal(@Nonnull final ExecuteContext context) throws NickelException {
                 funcOnFinal.run(context);
             }
 
             @Override
-            public void run(@Nonnull final ExecuteContext context) throws CommandException {
+            public void run(@Nonnull final ExecuteContext context) throws NickelException {
                 funcExecute.run(context);
             }
 

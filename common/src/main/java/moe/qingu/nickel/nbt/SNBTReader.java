@@ -237,7 +237,7 @@ public strictfp class SNBTReader {
         try{
             return func.invoke(argsArr);
         }catch (final NickelRuntimeException e){
-            return input.panic(begin,I18nKeys.NBT.optFailed(func).hoverTo(HoverEvents.SHOW_TEXT).content(e.getInformation()));
+            return input.panic(begin,I18nKeys.NBT.optFailed(func).hoverTo(HoverEvents.SHOW_TEXT).content(e.getInformation().provide()));
         }catch (final Exception e){
             return input.panic(begin,I18nKeys.NBT.optFailed(func).hoverTo(HoverEvents.SHOW_TEXT).content(e.getLocalizedMessage()));
         }

@@ -27,7 +27,7 @@
 
 package moe.qingu.nickel.command.node.parameter.generic.number;
 
-import net.minecraft.command.NumberInvalidException;
+import moe.qingu.nickel.command.exception.NickelNumberException;
 import moe.qingu.nickel.command.node.parameter.ParameterNode;
 
 import javax.annotation.Nonnull;
@@ -57,26 +57,18 @@ public class BigDecimalNode extends NumberNode<BigDecimal> {
     }
 
     @Override
-    protected BigDecimal parse(@Nonnull String arg) throws NumberInvalidException {
+    @SuppressWarnings("DuplicatedCode")
+    protected BigDecimal parse(@Nonnull String arg) throws NickelNumberException {
         try {
             final BigDecimal decimal = new BigDecimal(arg);
-            if(minValue != null && minValue.compareTo(decimal)>0){
-                throw new NumberInvalidException("commands.generic.num.tooSmall", decimal, minValue);
-            }
-            if(maxValue != null && maxValue.compareTo(decimal)<0){
-                throw new NumberInvalidException("commands.generic.num.tooBig", decimal, maxValue);
-            }
+
+            if(minValue != null && minValue.compareTo(decimal)>0)
+                throw new NickelNumberException(currentBranch, this, arg, NickelNumberException.Type.TOO_MIN, minValue);
+            if(maxValue != null && maxValue.compareTo(decimal)<0)
+                throw new NickelNumberException(currentBranch, this, arg, NickelNumberException.Type.TOO_MAX, maxValue);
             return decimal;
-        }catch (NumberFormatException e){
-            throw new NumberInvalidException(e.getMessage());
+        }catch (final @Nonnull NumberFormatException e){
+            throw new NickelNumberException(currentBranch, this, arg).withCause(e);
         }
     }
-
-//    @Nonnull
-//    private static BigDecimal clamp(@Nonnull BigDecimal value,@Nonnull BigDecimal min,@Nonnull BigDecimal max){
-//        if(value.compareTo(min)>0){
-//            if(value.compareTo(max)<0) return value;
-//            else return max;
-//        }else return min;
-//    }
 }

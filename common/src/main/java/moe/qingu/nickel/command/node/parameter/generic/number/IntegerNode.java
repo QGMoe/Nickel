@@ -28,10 +28,12 @@
 package moe.qingu.nickel.command.node.parameter.generic.number;
 
 import moe.qingu.nickel.I18nKeys;
-import net.minecraft.command.CommandBase;
-import net.minecraft.command.NumberInvalidException;
+import moe.qingu.nickel.command.exception.NickelNumberException;
+import moe.qingu.nickel.command.node.IDocumentaryNode;
+import moe.qingu.nickel.command.utils.CommandBranch;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 
 /**
  * @author QiguaiAAAA
@@ -59,7 +61,32 @@ public class IntegerNode extends NumberNode<Integer> {
     }
 
     @Override
-    protected Integer parse(@Nonnull String arg) throws NumberInvalidException {
-        return CommandBase.parseInt(arg,minValue,maxValue);
+    @SuppressWarnings("DuplicatedCode")
+    protected Integer parse(@Nonnull String arg) throws NickelNumberException {
+        return getIntegerFromToken(currentBranch, this, minValue, maxValue, arg);
+    }
+
+    public static int getIntegerFromToken(final @Nonnull CommandBranch branch,
+                                          final @Nonnull IDocumentaryNode node,
+                                          final @Nonnull String arg) throws NickelNumberException{
+        try {
+            return Integer.parseInt(arg);
+        } catch (final @Nonnull NumberFormatException e) {
+            throw new NickelNumberException(branch, node, arg).withCause(e);
+        }
+    }
+
+    public static int getIntegerFromToken(final @Nonnull CommandBranch branch,
+                                          final @Nonnull IDocumentaryNode node,
+                                          final @Nullable Integer minValue,
+                                          final @Nullable Integer maxValue,
+                                          final @Nonnull String arg) throws NickelNumberException{
+        final int val = getIntegerFromToken(branch, node, arg);
+
+        if(minValue != null && val < minValue)
+            throw new NickelNumberException(branch, node, arg, NickelNumberException.Type.TOO_MIN, minValue);
+        if(maxValue != null && val > maxValue)
+            throw new NickelNumberException(branch, node, arg, NickelNumberException.Type.TOO_MAX, maxValue);
+        return val;
     }
 }

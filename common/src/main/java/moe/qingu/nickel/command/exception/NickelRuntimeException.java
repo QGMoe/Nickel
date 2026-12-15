@@ -28,6 +28,7 @@
 package moe.qingu.nickel.command.exception;
 
 import moe.qingu.nickel.text.IText;
+import moe.qingu.nickel.text.provider.TextProvider;
 import moe.qingu.nickel.text.receiver.TextReceiver;
 import moe.qingu.nickel.text.style.TextColor;
 
@@ -38,10 +39,10 @@ import static moe.qingu.nickel.text.Texts.*;
  * @author QGMoe
  */
 public class NickelRuntimeException extends NickelException{
-    protected final IText information;
+    protected final @Nonnull TextProvider information;
 
-    public NickelRuntimeException(final @Nonnull IText information) {
-        this.information = information.toImmutable();
+    public NickelRuntimeException(final @Nonnull TextProvider information) {
+        this.information = information;
     }
 
     @Nonnull
@@ -51,13 +52,13 @@ public class NickelRuntimeException extends NickelException{
     }
 
     @Nonnull
-    public IText getInformation() {
+    public TextProvider getInformation() {
         return information;
     }
 
     @Override
     public void printTo(@Nonnull final TextReceiver receiver) {
-        translation("nickel.command.exception.runtime.message",information)
+        translation("nickel.command.exception.runtime.message",information.provide())
                 .color(TextColor.RED)
                 .sendTo(receiver);
     }
@@ -65,6 +66,6 @@ public class NickelRuntimeException extends NickelException{
     @Nonnull
     @Override
     public IText getSuggestInfo() {
-        return information;
+        return information.provide();
     }
 }

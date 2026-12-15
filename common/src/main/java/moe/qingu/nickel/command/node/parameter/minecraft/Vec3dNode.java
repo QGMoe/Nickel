@@ -29,6 +29,7 @@ package moe.qingu.nickel.command.node.parameter.minecraft;
 
 import com.google.common.collect.Lists;
 import moe.qingu.nickel.command.exception.NickelException;
+import moe.qingu.nickel.command.exception.NickelRawMCException;
 import moe.qingu.nickel.command.suggestor.TokenizeSuggestor;
 import moe.qingu.nickel.command.utils.Claimer;
 import moe.qingu.nickel.command.suggestor.Suggestor;
@@ -136,7 +137,11 @@ public class Vec3dNode extends MinecraftVec3Node<Vec3d> {
                 default:
                     base = pos.z;
             }
-            coors[i] = CommandBase.parseCoordinate(base,args[i],doCenterBlock);
+            try {
+                coors[i] = CommandBase.parseCoordinate(base,args[i],doCenterBlock);
+            } catch (final @Nonnull NumberInvalidException e) {
+                throw new NickelRawMCException(e);
+            }
         }
         return new Vec3d(coors[0].getResult(),coors[1].getResult(),coors[2].getResult());
     }

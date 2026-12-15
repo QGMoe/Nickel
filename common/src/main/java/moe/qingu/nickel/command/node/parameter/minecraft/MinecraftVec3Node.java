@@ -27,7 +27,9 @@
 
 package moe.qingu.nickel.command.node.parameter.minecraft;
 
+import moe.qingu.nickel.command.exception.NickelNumberException;
 import moe.qingu.nickel.command.node.parameter.TokenizeParameterNode;
+import moe.qingu.nickel.command.node.parameter.generic.number.DoubleNode;
 
 import javax.annotation.Nonnull;
 
@@ -42,5 +44,29 @@ public abstract class MinecraftVec3Node<T> extends TokenizeParameterNode.Multi<T
 
     public void setDoCenterBlock(final boolean doCenterBlock) {
         this.doCenterBlock = doCenterBlock;
+    }
+
+    protected final double parseCoordination(final int base,
+                                             final @Nonnull String input,
+                                             final boolean centerBlock) throws NickelNumberException {
+        final boolean isRelative = input.startsWith("~");
+
+        double res = isRelative ? base : 0.0D;
+
+        if (!isRelative || input.length() > 1) {
+            final boolean decimal = input.contains(".");
+
+            res += DoubleNode.getDoubleFromToken(currentBranch, this, isRelative? input.substring(1) : input);
+
+            if (!decimal && !isRelative && centerBlock) res += 0.5d;
+        }
+
+        if (res < -3000_0000d)
+            throw new NickelNumberException(currentBranch, this, String.format("%.2f", res),
+                    NickelNumberException.Type.TOO_MIN, -3000_0000d);
+        if (res > 3000_0000d)
+            throw new NickelNumberException(currentBranch, this, String.format("%.2f", res),
+                    NickelNumberException.Type.TOO_MAX, 3000_0000d);
+        return res;
     }
 }

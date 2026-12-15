@@ -28,13 +28,11 @@
 package moe.qingu.nickel.command.node.parameter.minecraft;
 
 import com.google.common.collect.Lists;
+import moe.qingu.nickel.command.exception.NickelNumberException;
 import moe.qingu.nickel.command.suggestor.TokenizeSuggestor;
 import moe.qingu.nickel.command.suggestor.Suggestor;
-import net.minecraft.command.CommandBase;
-import net.minecraft.command.NumberInvalidException;
 import net.minecraft.util.math.BlockPos;
 import moe.qingu.nickel.command.context.CommandContext;
-import org.apache.commons.lang3.ArrayUtils;
 
 import javax.annotation.Nonnull;
 import java.util.Collections;
@@ -72,8 +70,11 @@ public class BlockPosNode extends MinecraftVec3Node<BlockPos> {
     }
 
     @Override
-    public BlockPos parse(@Nonnull final String[] args, @Nonnull final CommandContext context) throws NumberInvalidException {
-        return CommandBase.parseBlockPos(context.getSender(),args, 0,doCenterBlock);
+    public BlockPos parse(@Nonnull final String[] args, @Nonnull final CommandContext context) throws NickelNumberException {
+        final BlockPos pos = context.getSender().getPosition();
+        return new BlockPos(parseCoordination(pos.getX(), args[0], doCenterBlock),
+                parseCoordination(pos.getY(), args[1], false),
+                parseCoordination(pos.getZ(), args[2], doCenterBlock));
     }
 
     @Override

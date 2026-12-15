@@ -28,8 +28,7 @@
 package moe.qingu.nickel.command.node.parameter.generic.number;
 
 import moe.qingu.nickel.I18nKeys;
-import net.minecraft.command.CommandBase;
-import net.minecraft.command.NumberInvalidException;
+import moe.qingu.nickel.command.exception.NickelNumberException;
 
 import javax.annotation.Nonnull;
 
@@ -58,7 +57,18 @@ public class LongNode extends NumberNode<Long> {
     }
 
     @Override
-    protected Long parse(@Nonnull String arg) throws NumberInvalidException {
-        return CommandBase.parseLong(arg,minValue,maxValue);
+    @SuppressWarnings("DuplicatedCode")
+    protected Long parse(@Nonnull final String arg) throws NickelNumberException {
+        try {
+            final long val = Long.parseLong(arg);
+
+            if(minValue != null && val < minValue)
+                throw new NickelNumberException(currentBranch, this, arg, NickelNumberException.Type.TOO_MIN, minValue);
+            if(maxValue != null && val > maxValue)
+                throw new NickelNumberException(currentBranch, this, arg, NickelNumberException.Type.TOO_MAX, maxValue);
+            return val;
+        } catch (final @Nonnull NumberFormatException e) {
+            throw new NickelNumberException(currentBranch, this, arg).withCause(e);
+        }
     }
 }

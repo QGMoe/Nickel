@@ -73,7 +73,7 @@ public class NBTPathMethodNode implements NBTPathNode{
             try {
                 handle = processor.process(args);
             } catch (final NickelRuntimeException e){
-                input.panic(begin,I18nKeys.NBTPath.methodProcessFailed(processor).hoverTo(HoverEvents.SHOW_TEXT).content(e.getInformation()));
+                input.panic(begin,I18nKeys.NBTPath.methodProcessFailed(processor).hoverTo(HoverEvents.SHOW_TEXT).content(e.getInformation().provide()));
                 throw new RuntimeException("Impossible",e);
             }catch (final Exception e){
                 input.panic(begin,I18nKeys.NBTPath.methodProcessFailed(processor).hoverTo(HoverEvents.SHOW_TEXT).content(e.getLocalizedMessage()));
