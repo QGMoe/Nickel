@@ -38,20 +38,20 @@ import javax.annotation.Nonnull;
 /**
  * @author QGMoe
  */
-public abstract class TokenizeParameterNode<P> extends ParameterNode<P>{
+public abstract class TokenizeParameterNode<P,S,B> extends ParameterNode<P,S,B>{
     public TokenizeParameterNode(@Nonnull final String name) {
         super(name);
     }
 
     public abstract int getTokenCount();
 
-    public abstract static class Multi<P> extends TokenizeParameterNode<P>{
+    public abstract static class Multi<P,S,B> extends TokenizeParameterNode<P,S,B>{
         public Multi(@Nonnull final String name) {
             super(name);
         }
 
         @Override
-        public final boolean accepts(@Nonnull final InputReader input) throws NickelException {
+        public final boolean accepts(@Nonnull final InputReader<? extends S> input) throws NickelException {
             final int begin = input.getCursor();
             try {
                 if(!Acceptor.matchMultiTokens(this,input,getTokenCount())) return false;
@@ -61,63 +61,67 @@ public abstract class TokenizeParameterNode<P> extends ParameterNode<P>{
             return accepts(readMultiTokens(input,getTokenCount()),input.getContext());
         }
 
-        public boolean accepts(@Nonnull final String[] tokens, @Nonnull final CommandContext context) throws NickelException {
+        public boolean accepts(@Nonnull final String[] tokens,
+                               @Nonnull final CommandContext<? extends S> context) throws NickelException {
             parse(tokens,context);
             return true;
         }
 
         @Override
-        public final P parse(@Nonnull final InputReader input) throws NickelException {
+        public final P parse(@Nonnull final InputReader<? extends S> input) throws NickelException {
             return parse(readMultiTokens(input,getTokenCount()),input.getContext());
         }
 
         @Override
-        public final void scan(@Nonnull final InputReader input) throws NickelException, NickelScanEOFSignal {
+        public final void scan(@Nonnull final InputReader<? extends S> input) throws NickelException, NickelScanEOFSignal {
             scan(readMultiTokens(input,getTokenCount()),input.getContext());
         }
 
-        public abstract P parse(@Nonnull final String[] tokens, @Nonnull final CommandContext context) throws NickelException;
+        public abstract P parse(@Nonnull final String[] tokens,
+                                @Nonnull final CommandContext<? extends S> context) throws NickelException;
 
-        public void scan(@Nonnull final String[] tokens, @Nonnull final CommandContext context) throws NickelException{}
+        public void scan(@Nonnull final String[] tokens,
+                         @Nonnull final CommandContext<? extends S> context) throws NickelException{}
 
         @Nonnull
-        public static String[] readMultiTokens(@Nonnull final InputReader input,final int num){
+        public static String[] readMultiTokens(@Nonnull final InputReader<?> input,final int num){
             final String[] tokens = new String[num];
             for(int i=0;i<num;i++) tokens[i] = input.readToken();
             return tokens;
         }
     }
 
-    public abstract static class Single<P> extends TokenizeParameterNode<P>{
+    public abstract static class Single<P,S,B> extends TokenizeParameterNode<P,S,B>{
 
         public Single(@Nonnull final String name) {
             super(name);
         }
 
         @Override
-        public final boolean accepts(@Nonnull final InputReader input) throws NickelException {
+        public final boolean accepts(@Nonnull final InputReader<? extends S> input) throws NickelException {
             if(Acceptor.REQUIRE_ONE_TOKEN.check(this,input)) return accepts(input.readToken(),input.getContext());
             else return false;
         }
 
-        public boolean accepts(@Nonnull final String token, @Nonnull final CommandContext context) throws NickelException {
+        public boolean accepts(@Nonnull final String token,
+                               @Nonnull final CommandContext<? extends S> context) throws NickelException {
             parse(token,context);
             return true;
         }
 
         @Override
-        public final P parse(@Nonnull final InputReader input) throws NickelException {
+        public final P parse(@Nonnull final InputReader<? extends S> input) throws NickelException {
             return parse(input.readToken(),input.getContext());
         }
 
         @Override
-        public final void scan(@Nonnull final InputReader input) throws NickelException {
+        public final void scan(@Nonnull final InputReader<? extends S> input) throws NickelException {
             scan(input.readToken(),input.getContext());
         }
 
-        public abstract P parse(@Nonnull final String token, @Nonnull final CommandContext context) throws NickelException;
+        public abstract P parse(@Nonnull final String token, @Nonnull final CommandContext<? extends S> context) throws NickelException;
 
-        public void scan(@Nonnull final String token,@Nonnull final CommandContext context) throws NickelException{}
+        public void scan(@Nonnull final String token,@Nonnull final CommandContext<? extends S> context) throws NickelException{}
 
         @Override
         public final int getTokenCount() {

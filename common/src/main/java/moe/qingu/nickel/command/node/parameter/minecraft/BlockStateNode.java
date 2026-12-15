@@ -40,7 +40,7 @@ import net.minecraft.command.CommandException;
 import net.minecraft.init.Blocks;
 import net.minecraft.util.ResourceLocation;
 import moe.qingu.nickel.command.context.CommandContext;
-import moe.qingu.nickel.command.exception.NickelSyntaxException;
+import moe.qingu.nickel.command.exception.syntax.NickelSyntaxException;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -52,8 +52,9 @@ import static moe.qingu.nickel.text.Texts.translation;
 /**
  * @author QiguaiAAAA
  */
-public class BlockStateNode extends TokenizeParameterNode.Single<IBlockState> {
-    public static final Suggestor<IBlockState> FULL_SUGGESTOR = TokenizeSuggestor.of((arg, context) -> {
+public class BlockStateNode<S,B> extends TokenizeParameterNode.Single<IBlockState,S,B> {
+    public static final Suggestor<IBlockState,Object,Object> FULL_SUGGESTOR =
+            TokenizeSuggestor.of((arg, context) -> {
         if(arg.isEmpty()) return BlockSelectorNode.DEFAULT_SUGGESTOR.getData();
         if(arg.endsWith("[")){
             final String blockName = arg.substring(0,arg.length()-1);
@@ -96,7 +97,8 @@ public class BlockStateNode extends TokenizeParameterNode.Single<IBlockState> {
     }
 
     @Override
-    public IBlockState parse(@Nonnull final String arg, @Nonnull final CommandContext context) throws NickelException {
+    public IBlockState parse(@Nonnull final String arg,
+                             @Nonnull final CommandContext<? extends S> context) throws NickelException {
         if(arg.endsWith("[")) throw new NickelSyntaxException(currentBranch,this).withAppendix(translation("nickel.command.parameter.block_state.invalid_end", arg));
         final String[] split = arg.split("\\[",2);
         if(split.length == 0) throw new NickelSyntaxException(currentBranch,this);
@@ -110,7 +112,7 @@ public class BlockStateNode extends TokenizeParameterNode.Single<IBlockState> {
     }
 
     @Override
-    public boolean accepts(@Nonnull final String arg, @Nonnull final CommandContext context){
+    public boolean accepts(@Nonnull final String arg, @Nonnull final CommandContext<? extends S> context){
         return true;
     }
 

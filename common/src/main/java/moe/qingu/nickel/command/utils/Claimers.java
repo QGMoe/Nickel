@@ -37,21 +37,21 @@ import java.util.function.Predicate;
  * @author QiguaiAAAA
  */
 public final class Claimers {
-    public static final Claimer ANY = input-> !input.isRemainingEmpty();
-    public static final Claimer INTEGER = claimInteger(Integer.MIN_VALUE,Integer.MAX_VALUE);
-    public static final Claimer LONG = claimLong(Long.MIN_VALUE,Long.MAX_VALUE);
-    public static final Claimer DOUBLE = claimDouble(Double.MIN_VALUE,Double.MAX_VALUE);
-    public static final Claimer RESOURCE_LOCATION = matchOnlyFirstToken(Claimers::isResourceLocation);
+    public static final Claimer<Object> ANY = input-> !input.isRemainingEmpty();
+    public static final Claimer<Object> INTEGER = claimInteger(Integer.MIN_VALUE,Integer.MAX_VALUE);
+    public static final Claimer<Object> LONG = claimLong(Long.MIN_VALUE,Long.MAX_VALUE);
+    public static final Claimer<Object> DOUBLE = claimDouble(Double.MIN_VALUE,Double.MAX_VALUE);
+    public static final Claimer<Object> RESOURCE_LOCATION = matchOnlyFirstToken(Claimers::isResourceLocation);
 
     private Claimers(){}
 
     @Nonnull
-    public static Claimer matchOnlyFirstToken(@Nonnull final Predicate<String> simpleMatcher){
+    public static Claimer<Object> matchOnlyFirstToken(@Nonnull final Predicate<String> simpleMatcher){
         return ANY.and(input-> simpleMatcher.test(input.readToken()));
     }
 
     @Nonnull
-    public static Claimer claimInteger(final int min, final int max){
+    public static Claimer<Object> claimInteger(final int min, final int max){
         return matchOnlyFirstToken(arg->{
             try {
                 CommandBase.parseInt(arg,min,max);
@@ -63,7 +63,7 @@ public final class Claimers {
     }
 
     @Nonnull
-    public static Claimer claimLong(final long min, final long max){
+    public static Claimer<Object> claimLong(final long min, final long max){
         return matchOnlyFirstToken(arg->{
             try {
                 CommandBase.parseLong(arg,min,max);
@@ -75,7 +75,7 @@ public final class Claimers {
     }
 
     @Nonnull
-    public static Claimer claimDouble(final double min, final double max){
+    public static Claimer<Object> claimDouble(final double min, final double max){
         return matchOnlyFirstToken(arg->{
             try {
                 CommandBase.parseDouble(arg,min,max);

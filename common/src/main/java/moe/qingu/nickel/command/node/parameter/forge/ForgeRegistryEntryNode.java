@@ -43,14 +43,14 @@ import javax.annotation.Nonnull;
 /**
  * @author QiguaiAAAA
  */
-public abstract class ForgeRegistryEntryNode<E extends IForgeRegistryEntry<E>> extends TokenizeParameterNode.Single<E> {
+public abstract class ForgeRegistryEntryNode<E extends IForgeRegistryEntry<E>, S,B> extends TokenizeParameterNode.Single<E,S,B> {
     public ForgeRegistryEntryNode(@Nonnull final String name) {
         super(name);
         setClaimer(Claimers.RESOURCE_LOCATION);
     }
 
     @Override
-    public boolean accepts(@Nonnull final String token, @Nonnull final CommandContext context) throws NickelException {
+    public boolean accepts(@Nonnull final String token, @Nonnull final CommandContext<? extends S> context) throws NickelException {
         return Acceptor.matchResourceLocation(token,context);
     }
 

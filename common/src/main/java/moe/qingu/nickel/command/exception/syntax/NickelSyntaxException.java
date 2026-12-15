@@ -1,5 +1,5 @@
 /*
- * Copyright 2025 QiguaiAAAA
+ * Copyright 2026 QGMoe
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -12,7 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  *
- * 版权所有 2025 QiguaiAAAA
+ * 版权所有 2026 QGMoe
  * 根据Apache许可证第2.0版（“本许可证”）许可；
  * 除非符合本许可证的规定，否则你不得使用此文件。
  * 你可以在此获取本许可证的副本：
@@ -25,8 +25,10 @@
  * 中文译文来自开放原子开源基金会，非官方译文，如有疑议请以英文原文为准
  */
 
-package moe.qingu.nickel.command.exception;
+package moe.qingu.nickel.command.exception.syntax;
 
+import moe.qingu.nickel.reader.CursorInfo;
+import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.text.IText;
 import moe.qingu.nickel.text.provider.TextProvider;
 import moe.qingu.nickel.text.receiver.TextReceiver;
@@ -47,13 +49,13 @@ import static moe.qingu.nickel.text.Texts.translation;
 /**
  * @author QiguaiAAAA
  */
-public class NickelSyntaxException extends NickelException{
+public class NickelSyntaxException extends NickelException {
     protected final CommandBranch fromBranch;
-    protected final IDocumentaryNode fromNode;
+    protected final IDocumentaryNode<?,?> fromNode;
     protected @Nullable TextProvider appendix;
     protected @Nullable CursorInfo info;
 
-    public NickelSyntaxException(@Nonnull final CommandBranch fromBranch,@Nonnull final IDocumentaryNode fromNode) {
+    public NickelSyntaxException(@Nonnull final CommandBranch fromBranch,@Nonnull final IDocumentaryNode<?,?> fromNode) {
         this.fromBranch = fromBranch;
         this.fromNode = fromNode;
         this.appendix = null;
@@ -72,7 +74,7 @@ public class NickelSyntaxException extends NickelException{
     }
 
     @Nonnull
-    public NickelSyntaxException withCursor(final @Nonnull InputReader input,final int loc){
+    public NickelSyntaxException withCursor(final @Nonnull InputReader<?> input,final int loc){
         this.info = new CursorInfo(input,loc);
         return this;
     }
@@ -83,7 +85,7 @@ public class NickelSyntaxException extends NickelException{
     }
 
     @Nonnull
-    public ICommandNode getSourceNode() {
+    public ICommandNode<?,?> getSourceNode() {
         return fromNode;
     }
 

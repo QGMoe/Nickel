@@ -27,10 +27,9 @@
 
 package moe.qingu.nickel.command.builder.functional;
 
-import moe.qingu.nickel.command.exception.NickelRawMCException;
+import moe.qingu.nickel.command.exception.NickelTrailingException;
 import moe.qingu.nickel.reader.InputReader;
 import moe.qingu.nickel.command.utils.Claimer;
-import net.minecraft.command.SyntaxErrorException;
 import net.minecraftforge.server.permission.DefaultPermissionLevel;
 import net.minecraftforge.server.permission.PermissionAPI;
 import moe.qingu.nickel.command.Nodes;
@@ -54,15 +53,18 @@ import java.util.function.Predicate;
  * {@link SmartSplitNode}的构建器
  * @author QiguaiAAAA
  */
-public abstract class SmartSplitNodeBuilder<S extends SmartSplitNodeBuilder<S>> {
+public abstract class SmartSplitNodeBuilder<SOURCE, BACKGROUND, SELF extends SmartSplitNodeBuilder<SOURCE, BACKGROUND,SELF>> {
 
-    public static final CommandExecutor DEFAULT_EXECUTE_FUNC_CHECKER = ctx -> {
-        if(!ctx.getInput().isRemainingEmpty()) throw new NickelRawMCException(new SyntaxErrorException());
+    public static final CommandExecutor<Object> DEFAULT_EXECUTE_FUNC_CHECKER = ctx -> {
+        if(!ctx.input.isRemainingEmpty()){
+            assert ctx.getCurrentBranch() != null;
+            throw new NickelTrailingException(ctx.getCurrentBranch());
+        }
     };
 
     protected List<SmartNodeInnerBuilder<?>> smarts = new ArrayList<>();
-    protected ICommandNode bakedDefault;
-    protected INodeBuilder<?> defaultBuilder;
+    protected ICommandNode<? super SOURCE,? super BACKGROUND> bakedDefault;
+    protected INodeBuilder<? super SOURCE,? super BACKGROUND, ICommandNode<? super SOURCE,? super BACKGROUND>> defaultBuilder;
 
     private SmartSplitNodeBuilder(){}
 
@@ -77,14 +79,15 @@ public abstract class SmartSplitNodeBuilder<S extends SmartSplitNodeBuilder<S>> 
      * @param <T> 添加个节点类型，必须是 {@link ISmartNode} 的实现类
      */
     @Nonnull
-    public <T extends ISmartNode> SmartNodeInnerBuilder<T> append(@Nonnull final INodeBuilder<T> builder){
+    public <T extends ISmartNode<? super SOURCE,? super BACKGROUND>>
+    SmartNodeInnerBuilder<T> append(@Nonnull final INodeBuilder<? super SOURCE,? super BACKGROUND,T> builder){
         final SmartNodeInnerBuilder<T> b = new SmartNodeInnerBuilder<>(Objects.requireNonNull(builder));
         smarts.add(b);
         return b;
     }
 
     @Nonnull
-    public <T extends ISmartNode> SmartNodeInnerBuilder<T> append(@Nonnull final T node){
+    public <T extends ISmartNode<? super SOURCE,? super BACKGROUND>> SmartNodeInnerBuilder<T> append(@Nonnull final T node){
         final SmartNodeInnerBuilder<T> b = new SmartNodeInnerBuilder<>(node);
         smarts.add(b);
         return b;
@@ -114,9 +117,9 @@ public abstract class SmartSplitNodeBuilder<S extends SmartSplitNodeBuilder<S>> 
      */
     @Nonnull
     @SuppressWarnings("unchecked")
-    public S execute(@Nonnull final CommandExecutor func){
+    public SELF execute(@Nonnull final CommandExecutor func){
         defaultBuilder = Nodes.execute(DEFAULT_EXECUTE_FUNC_CHECKER.then(func));
-        return (S) this;
+        return (SELF) this;
     }
 
     /**
@@ -127,9 +130,9 @@ public abstract class SmartSplitNodeBuilder<S extends SmartSplitNodeBuilder<S>> 
      */
     @Nonnull
     @SuppressWarnings("unchecked")
-    public S defaultAs(@Nonnull final ICommandNode node){
+    public SELF defaultAs(@Nonnull final ICommandNode node){
         bakedDefault = node;
-        return (S) this;
+        return (SELF) this;
     }
 
     /**
@@ -140,9 +143,9 @@ public abstract class SmartSplitNodeBuilder<S extends SmartSplitNodeBuilder<S>> 
      */
     @Nonnull
     @SuppressWarnings("unchecked")
-    public S defaultAs(@Nonnull final INodeBuilder<?> node){
+    public SELF defaultAs(@Nonnull final INodeBuilder<?> node){
         defaultBuilder = node;
-        return (S) this;
+        return (SELF) this;
     }
 
     @Nonnull
@@ -188,8 +191,8 @@ public abstract class SmartSplitNodeBuilder<S extends SmartSplitNodeBuilder<S>> 
          */
         @Nonnull
         @SuppressWarnings("unchecked")
-        public S done(){
-            return (S) SmartSplitNodeBuilder.this;
+        public SELF done(){
+            return (SELF) SmartSplitNodeBuilder.this;
         }
 
         @Nonnull

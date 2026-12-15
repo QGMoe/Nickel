@@ -27,6 +27,7 @@
 
 package moe.qingu.nickel.event;
 
+import moe.qingu.nickel.command.source.McServerCommandSource;
 import net.minecraft.command.ICommand;
 import net.minecraftforge.event.CommandEvent;
 import moe.qingu.nickel.command.context.ExecuteContext;
@@ -37,15 +38,17 @@ import javax.annotation.Nonnull;
  * @author QiguaiAAAA
  */
 public class NickelCommandEvent extends CommandEvent {
-    private final ExecuteContext context;
+    private final ExecuteContext<? extends McServerCommandSource> context;
 
-    public NickelCommandEvent(final @Nonnull ICommand command, final @Nonnull ExecuteContext context, final @Nonnull String[] parameters) {
-        super(command, context.getSender(), parameters);
+    public NickelCommandEvent(final @Nonnull ICommand command,
+                              final @Nonnull ExecuteContext<? extends McServerCommandSource> context,
+                              final @Nonnull String[] parameters) {
+        super(command, context.source.getSender(), parameters);
         this.context = context;
     }
 
     @Nonnull
-    public ExecuteContext getContext() {
+    public ExecuteContext<? extends McServerCommandSource> getContext() {
         return context;
     }
 }

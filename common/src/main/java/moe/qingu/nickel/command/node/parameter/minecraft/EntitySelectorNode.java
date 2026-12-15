@@ -31,6 +31,8 @@ import com.google.common.reflect.TypeToken;
 import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.exception.NickelRawMCException;
 import moe.qingu.nickel.command.node.parameter.TokenizeParameterNode;
+import moe.qingu.nickel.command.source.McCommandSource;
+import moe.qingu.nickel.command.source.McServerCommandSource;
 import moe.qingu.nickel.command.suggestor.DirectSuggestor;
 import net.minecraft.command.CommandException;
 import net.minecraft.command.EntitySelector;
@@ -44,11 +46,14 @@ import java.util.*;
 /**
  * @author QiguaiAAAA
  */
-public class EntitySelectorNode extends TokenizeParameterNode.Single<List<Entity>> {
+public class EntitySelectorNode<S extends McServerCommandSource, B> extends TokenizeParameterNode.Single<List<Entity>,S,B> {
 
-    public static final DefaultParser<List<Entity>> DEFAULT_PARSER = (node, context) -> Collections.singletonList(context.getSenderAsPlayer());
-    public static final DirectSuggestor<List<Entity>> DEFAULT_SUGGESTOR = ((args, context) ->
-            Arrays.asList("@s", "@a", "@p", "@r", "@e", context.getSender().getName()));
+    public static final DefaultParser<List<Entity>, McServerCommandSource> DEFAULT_PARSER =
+            (node, context) ->
+                    Collections.singletonList(context.source.getSenderAsPlayer());
+    public static final DirectSuggestor<List<Entity>, McServerCommandSource, Object> DEFAULT_SUGGESTOR =
+            ((args, context) ->
+            Arrays.asList("@s", "@a", "@p", "@r", "@e", context.source.getSender().getName()));
 
     @SuppressWarnings("UnstableApiUsage")
     protected static final TypeToken<List<Entity>> Token = new TypeToken<List<Entity>>(List.class) {};
@@ -117,17 +122,18 @@ public class EntitySelectorNode extends TokenizeParameterNode.Single<List<Entity
     }
 
     @Override
-    public List<Entity> parse(@Nonnull final String arg, @Nonnull final CommandContext context) throws NickelException {
+    public List<Entity> parse(@Nonnull final String arg, @Nonnull final CommandContext<? extends S> context) throws NickelException {
         try {
-            if(isRequireSingleEntity()) return Collections.singletonList(EntitySelector.matchOneEntity(context.getSender(), arg, matchTarget));
-            return EntitySelector.matchEntities(context.getSender(),arg,matchTarget);
+            if(isRequireSingleEntity())
+                return Collections.singletonList(EntitySelector.matchOneEntity(context.source.getSender(), arg, matchTarget));
+            return EntitySelector.matchEntities(context.source.getSender(),arg,matchTarget);
         }catch (final @Nonnull CommandException e){
             throw new NickelRawMCException(e);
         }
     }
 
     @Override
-    public boolean accepts(@Nonnull final String arg, @Nonnull CommandContext context) throws NickelException{
+    public boolean accepts(@Nonnull final String arg, @Nonnull CommandContext<? extends S> context) throws NickelException{
         if(isPlayerNameAllowed()) return true;
 
         if(arg.startsWith("@")) return true;

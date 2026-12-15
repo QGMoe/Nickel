@@ -130,8 +130,6 @@ nickel.command.nbt.path.node.method=路径方法节点
 nickel.command.functional.permit.denied=因您的权限不足，该命令无法执行
 nickel.command.functional.literal.non_match=命令期望的字面量是 %s ，但是您输入了 %s
 
-nickel.command.execute.argument_not_empty=多余的输入：%s
-
 nickel.command.context.get.non_entity=没有匹配到任何符合条件的实体
 nickel.command.context.get.unknown_argument.entity=尝试从执行上下文获取一个实体时出现了一个意外的错误：未知的对象类型 %s
 nickel.command.context.get.unknown_argument.entities=尝试从执行上下文获取实体们时出现了一个意外的错误：未知的对象类型 %s
@@ -142,6 +140,7 @@ nickel.command.exception.cursor.loc=游标在位置 %s 时解析出错
 nickel.command.exception.syntax.node=命令节点 %s 出现语法错误
 nickel.command.exception.syntax.details=详细信息：%s
 nickel.command.exception.syntax.usage=用法：%s
+nickel.command.exception.trailing=命令尾部存在多余内容
 nickel.command.exception.base.message=命令运行时出现了一些错误
 nickel.command.exception.base.node=命令运行到命令节点 %s 时发生错误
 nickel.command.exception.base.node.unknown=未知命令节点的解析错误：%s

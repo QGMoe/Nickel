@@ -28,10 +28,9 @@
 package moe.qingu.nickel.command.node.execute;
 
 import moe.qingu.nickel.command.exception.NickelException;
-import moe.qingu.nickel.command.exception.NickelSyntaxException;
+import moe.qingu.nickel.command.exception.NickelTrailingException;
 import moe.qingu.nickel.reader.InputReader;
 import moe.qingu.nickel.command.suggestor.Suggestion;
-import net.minecraft.command.SyntaxErrorException;
 import moe.qingu.nickel.command.context.ExecuteContext;
 import moe.qingu.nickel.command.context.SuggestContext;
 import moe.qingu.nickel.command.node.ICommandNode;
@@ -44,16 +43,18 @@ import javax.annotation.Nullable;
  * @author QiguaiAAAA
  */
 @FunctionalInterface
-public interface ExecuteNode extends ICommandNode {
+public interface ExecuteNode<S,B> extends ICommandNode<S,B> {
     @Override
-    default void execute(@Nonnull final InputReader input, @Nonnull final ExecuteContext context) throws NickelException {
+    default void execute(@Nonnull final InputReader<? extends S> input,
+                         @Nonnull final ExecuteContext<? extends S> context) throws NickelException {
         throwIfShouldNotHaveArguments(input,keepArguments());
         run(context);
     }
 
     @Nullable
     @Override
-    default Suggestion suggest(@Nonnull final InputReader input, @Nonnull final SuggestContext context) throws NickelSyntaxException {
+    default Suggestion suggest(@Nonnull final InputReader<? extends S> input,
+                               @Nonnull final SuggestContext<? extends S,? extends B> context) throws NickelTrailingException {
         throwIfShouldNotHaveArguments(input,keepArguments());
         return null;
     }
@@ -68,11 +69,13 @@ public interface ExecuteNode extends ICommandNode {
         return false;
     }
 
-    void run(@Nonnull final ExecuteContext context) throws NickelException;
+    void run(@Nonnull final ExecuteContext<? extends S> context) throws NickelException;
 
-    static void throwIfShouldNotHaveArguments(@Nonnull final InputReader input, final boolean keepArg) throws NickelSyntaxException{
-        if(!keepArg && !input.isRemainingEmpty())
-            throw new SyntaxErrorException("nickel.command.execute.argument_not_empty",input.readRemaining());
+    static void throwIfShouldNotHaveArguments(@Nonnull final InputReader<?> input, final boolean keepArg) throws NickelTrailingException{
+        if(!keepArg && !input.isRemainingEmpty()){
+            assert input.getContext().getCurrentBranch() != null;
+            throw new NickelTrailingException(input.getContext().getCurrentBranch());
+        }
         if(!keepArg) input.setCursor(input.getLength());
     }
 }

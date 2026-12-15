@@ -62,17 +62,17 @@ import static moe.qingu.nickel.text.Texts.translation;
  * 所以非必要，应确保可选参数之后都是可选的参数，以避免混淆。
  * @author QiguaiAAAA
  */
-public abstract class ParameterNode<P> extends NoSplitNode implements IOptionalNode, IDocumentaryNode, ISmartNode {
+public abstract class ParameterNode<P,S,B> extends NoSplitNode<S,B> implements IOptionalNode<S,B>, IDocumentaryNode<S,B>, ISmartNode<S,B> {
     public static final String PARAMETER_INNER_NAME_SPLIT = "￥";
     protected final String name;
     protected @Nullable String localizedName = null;
     protected @Nullable String comment = null;
     protected boolean optional;
 
-    protected @Nullable DefaultParser<P> defaultParser;
-    protected @Nullable Suggestor<P> suggestProvider;
-    protected @Nullable Decorator<P> decorator;
-    protected @Nullable Claimer claimer;
+    protected @Nullable DefaultParser<P,? super S> defaultParser;
+    protected @Nullable Suggestor<P,? super S,? super B> suggestProvider;
+    protected @Nullable Decorator<P,? super S> decorator;
+    protected @Nullable Claimer<? super S> claimer;
 
     protected CommandBranch currentBranch;
 
@@ -87,19 +87,21 @@ public abstract class ParameterNode<P> extends NoSplitNode implements IOptionalN
      */
 
     @Override
-    public void execute(@Nonnull final InputReader input, @Nonnull final ExecuteContext context) throws NickelException {
+    public void execute(@Nonnull final InputReader<? extends S> input,
+                        @Nonnull final ExecuteContext<? extends S> context) throws NickelException {
         if(childNode == null) return;
         bindArgument(input,context);
         this.executeChild(context);
     }
 
-    protected void executeChild(@Nonnull final ExecuteContext context) throws NickelException{
+    protected void executeChild(@Nonnull final ExecuteContext<? extends S> context) throws NickelException{
         context.enter(this.childNode);
     }
 
     @Nullable
     @Override
-    public Suggestion suggest(@Nonnull final InputReader input, @Nonnull final SuggestContext context) throws NickelException {
+    public Suggestion suggest(@Nonnull final InputReader<? extends S> input,
+                              @Nonnull final SuggestContext<? extends S,? extends B> context) throws NickelException {
         input.skipWhitespaces();
         final int begin = input.getCursor();
         if(!input.canRead()) if(suggestProvider!=null) return new Suggestion(this,suggestProvider.provide(this,input,begin,context));
@@ -115,7 +117,8 @@ public abstract class ParameterNode<P> extends NoSplitNode implements IOptionalN
         else return new Suggestion(this,Collections.emptyList());
     }
 
-    protected final boolean bindArgument(@Nonnull final InputReader input, @Nonnull final ExecuteContext context) throws NickelException{
+    protected final boolean bindArgument(@Nonnull final InputReader<? extends S> input,
+                                         @Nonnull final ExecuteContext<? extends S> context) throws NickelException{
         final P parsedArg;
         final boolean valid;
 
@@ -138,7 +141,8 @@ public abstract class ParameterNode<P> extends NoSplitNode implements IOptionalN
         throw new NickelCommandException(currentBranch).withSource(this).withAppendix(translation("nickel.command.parameter.base.default_not_found"));
     }
 
-    protected final void putParsedArgument(final P parsedArgument,final @Nonnull ExecuteContext context) throws NickelException {
+    protected final void putParsedArgument(final P parsedArgument,
+                                           final @Nonnull ExecuteContext<? extends S> context) throws NickelException {
         context.put(name,decorator==null?parsedArgument:decorator.decorate(parsedArgument,context));
     }
 
@@ -151,11 +155,11 @@ public abstract class ParameterNode<P> extends NoSplitNode implements IOptionalN
      * 当然如果{@link #isOptional()} 为 true 时也可以使用，例如对于多参数节点，比如对于 {@link BlockPosNode}
      * 如果玩家输入 3 4 却没有输入 Z 坐标，这时候用默认值就不太合适了，应当告诉玩家输错了。
      */
-    public abstract boolean accepts(@Nonnull final InputReader input) throws NickelException;
+    public abstract boolean accepts(@Nonnull final InputReader<? extends S> input) throws NickelException;
 
-    public abstract P parse(@Nonnull final InputReader input) throws NickelException;
+    public abstract P parse(@Nonnull final InputReader<? extends S> input) throws NickelException;
 
-    public abstract void scan(@Nonnull final InputReader input) throws NickelException, NickelScanEOFSignal;
+    public abstract void scan(@Nonnull final InputReader<? extends S> input) throws NickelException, NickelScanEOFSignal;
 
     public String serialise(@Nonnull final P p){
         return p.toString();
@@ -194,15 +198,15 @@ public abstract class ParameterNode<P> extends NoSplitNode implements IOptionalN
         this.optional = optional;
     }
 
-    public void setDefaultParser(@Nullable final DefaultParser<P> defaultParser) {
+    public void setDefaultParser(@Nullable final DefaultParser<P,? super S> defaultParser) {
         this.defaultParser = defaultParser;
     }
 
-    public void setSuggestProvider(@Nullable final Suggestor<P> suggestProvider) {
+    public void setSuggestProvider(@Nullable final Suggestor<P,? super S,? super B> suggestProvider) {
         this.suggestProvider = suggestProvider;
     }
 
-    public void setDecorator(@Nullable final Decorator<P> decorator) {
+    public void setDecorator(@Nullable final Decorator<P, ? super S> decorator) {
         this.decorator = decorator;
     }
 
@@ -270,12 +274,12 @@ public abstract class ParameterNode<P> extends NoSplitNode implements IOptionalN
      */
 
     @Override
-    public void setClaimer(@Nullable final Claimer claimer) {
+    public void setClaimer(@Nullable final Claimer<? super S> claimer) {
         this.claimer = claimer;
     }
 
     @Override
-    public boolean claims(@Nonnull final InputReader input) {
+    public boolean claims(@Nonnull final InputReader<? extends S> input) {
         if(claimer ==null){
             try {
                 return accepts(input);
@@ -286,7 +290,7 @@ public abstract class ParameterNode<P> extends NoSplitNode implements IOptionalN
     }
 
     @FunctionalInterface
-    public interface DefaultParser<T>{
-        T parser(@Nonnull final ParameterNode<T> node,@Nonnull final ExecuteContext context) throws NickelException;
+    public interface DefaultParser<T,S>{
+        T parser(@Nonnull final ParameterNode<T,?,?> node,@Nonnull final ExecuteContext<? extends S> context) throws NickelException;
     }
 }

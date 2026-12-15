@@ -28,7 +28,9 @@
 package moe.qingu.nickel.command.node.parameter.minecraft;
 
 import com.google.common.collect.Lists;
-import moe.qingu.nickel.command.exception.NickelNumberException;
+import moe.qingu.nickel.command.exception.syntax.NickelNumberException;
+import moe.qingu.nickel.command.source.McCommandSource;
+import moe.qingu.nickel.command.source.McSuggestionBackground;
 import moe.qingu.nickel.command.suggestor.TokenizeSuggestor;
 import moe.qingu.nickel.command.suggestor.Suggestor;
 import net.minecraft.util.math.BlockPos;
@@ -41,12 +43,14 @@ import java.util.List;
 /**
  * @author QiguaiAAAA
  */
-public class BlockPosNode extends MinecraftVec3Node<BlockPos> {
-    public static final DefaultParser<BlockPos> DEFAULT_PARSER = (node, context) -> context.getSender().getPosition();
+public class BlockPosNode<S extends McCommandSource, B extends McSuggestionBackground> extends MinecraftVec3Node<BlockPos, S, B> {
+    public static final DefaultParser<BlockPos, McCommandSource> DEFAULT_PARSER =
+            (node, context) -> context.source.getSender().getPosition();
 
-    public static final Suggestor<BlockPos> DEFAULT_SUGGESTOR = TokenizeSuggestor.of(3,(args, context) -> {
+    public static final Suggestor<BlockPos,McCommandSource,McSuggestionBackground> DEFAULT_SUGGESTOR =
+            TokenizeSuggestor.of(3,(args, context) -> {
         final List<String> suggests = Lists.newArrayList("~");
-        final BlockPos pos = context.getTargetPos()==null?context.getPosition():context.getTargetPos();
+        final BlockPos pos = context.background.getTargetPos()==null?context.source.getPosition():context.background.getTargetPos();
         switch (args.length){
             case 1:
                 suggests.add(String.valueOf(pos.getX()));
@@ -70,8 +74,8 @@ public class BlockPosNode extends MinecraftVec3Node<BlockPos> {
     }
 
     @Override
-    public BlockPos parse(@Nonnull final String[] args, @Nonnull final CommandContext context) throws NickelNumberException {
-        final BlockPos pos = context.getSender().getPosition();
+    public BlockPos parse(@Nonnull final String[] args, @Nonnull final CommandContext<? extends S> context) throws NickelNumberException {
+        final BlockPos pos = context.source.getSender().getPosition();
         return new BlockPos(parseCoordination(pos.getX(), args[0], doCenterBlock),
                 parseCoordination(pos.getY(), args[1], false),
                 parseCoordination(pos.getZ(), args[2], doCenterBlock));

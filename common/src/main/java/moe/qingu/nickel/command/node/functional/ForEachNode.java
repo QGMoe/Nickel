@@ -44,21 +44,22 @@ import java.util.function.BiFunction;
  * @author QiguaiAAAA
  */
 @Beta
-public class ForEachNode<T extends Iterable<P>,P> extends NoSplitNode{
+public class ForEachNode<T extends Iterable<P>,P,S,B> extends NoSplitNode<S,B>{
 
     protected final String key;
-    protected BiFunction<T,ExecuteContext,Iterable<P>> transformFunc;
+    protected BiFunction<T,? super ExecuteContext<? extends S>,Iterable<P>> transformFunc;
 
     public ForEachNode(@Nonnull final String contextKey){
         this.key = contextKey;
     }
 
-    public void setTransformer(final @Nonnull BiFunction<T,ExecuteContext,Iterable<P>> transformFunc) {
+    public void setTransformer(final @Nonnull BiFunction<T,? super ExecuteContext<? extends S>,Iterable<P>> transformFunc) {
         this.transformFunc = transformFunc;
     }
 
     @Override
-    public void execute(@Nonnull final InputReader input, @Nonnull final ExecuteContext context) throws NickelException {
+    public void execute(@Nonnull final InputReader<? extends S> input,
+                        @Nonnull final ExecuteContext<? extends S> context) throws NickelException {
         if(childNode == null) return;
         T arg = null;
         try {
@@ -85,7 +86,8 @@ public class ForEachNode<T extends Iterable<P>,P> extends NoSplitNode{
 
     @Nullable
     @Override
-    public Suggestion suggest(@Nonnull final InputReader input, @Nonnull final SuggestContext context) throws NickelException {
+    public Suggestion suggest(@Nonnull final InputReader<? extends S> input,
+                              @Nonnull final SuggestContext<? extends S,? extends B> context) throws NickelException {
         return childNode==null?null:context.enter(childNode);
     }
 }

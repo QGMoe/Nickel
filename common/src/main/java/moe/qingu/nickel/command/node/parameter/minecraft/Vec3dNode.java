@@ -30,6 +30,8 @@ package moe.qingu.nickel.command.node.parameter.minecraft;
 import com.google.common.collect.Lists;
 import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.exception.NickelRawMCException;
+import moe.qingu.nickel.command.source.McCommandSource;
+import moe.qingu.nickel.command.source.McSuggestionBackground;
 import moe.qingu.nickel.command.suggestor.TokenizeSuggestor;
 import moe.qingu.nickel.command.utils.Claimer;
 import moe.qingu.nickel.command.suggestor.Suggestor;
@@ -47,8 +49,9 @@ import java.util.List;
 /**
  * @author QiguaiAAAA
  */
-public class Vec3dNode extends MinecraftVec3Node<Vec3d> {
-    public static final DefaultParser<Vec3d> DEFAULT_PARSER = (node, context) -> context.getSender().getPositionVector();
+public class Vec3dNode<S extends McCommandSource, B extends McSuggestionBackground> extends MinecraftVec3Node<Vec3d, S, B> {
+    public static final DefaultParser<Vec3d, McCommandSource> DEFAULT_PARSER =
+            (node, context) -> context.source.getSender().getPositionVector();
     /**
      *  若第一个参数为数字，则说明为坐标。不会检查参数长度是否满足条件，因为若检查则会导致歧义。
      */
@@ -61,11 +64,11 @@ public class Vec3dNode extends MinecraftVec3Node<Vec3d> {
         return true;
     });
 
-    public static final Suggestor<Vec3d> DEFAULT_SUGGESTOR = TokenizeSuggestor.of(3,
+    public static final Suggestor<Vec3d, McCommandSource, McSuggestionBackground> DEFAULT_SUGGESTOR = TokenizeSuggestor.of(3,
             (args, context) -> {
                 final List<String> suggests = Lists.newArrayList("~");
-                if(context.getTargetPos() == null){
-                    final Vec3d pos = context.getSender().getPositionVector();
+                if(context.background.getTargetPos() == null){
+                    final Vec3d pos = context.source.getSender().getPositionVector();
                     switch (args.length){
                         case 1:
                             suggests.add(String.valueOf(pos.x));
@@ -79,7 +82,7 @@ public class Vec3dNode extends MinecraftVec3Node<Vec3d> {
                         default:return Collections.emptyList();
                     }
                 }else {
-                    final Vec3i pos = context.getTargetPos();
+                    final Vec3i pos = context.background.getTargetPos();
                     switch (args.length){
                         case 1:
                             suggests.add(String.valueOf(pos.getX()));
@@ -122,8 +125,8 @@ public class Vec3dNode extends MinecraftVec3Node<Vec3d> {
 
     @Override
     @Nonnull
-    public Vec3d parse(@Nonnull final String[] args, @Nonnull final CommandContext context) throws NickelException {
-        final Vec3d pos = context.getSender().getPositionVector();
+    public Vec3d parse(@Nonnull final String[] args, @Nonnull final CommandContext<? extends S> context) throws NickelException {
+        final Vec3d pos = context.source.getSender().getPositionVector();
         final CommandBase.CoordinateArg[] coors = new CommandBase.CoordinateArg[3];
         for (int i=0;i<3;i++){
             final double base;

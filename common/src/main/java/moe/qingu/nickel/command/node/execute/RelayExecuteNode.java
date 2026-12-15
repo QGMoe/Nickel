@@ -29,7 +29,6 @@ package moe.qingu.nickel.command.node.execute;
 
 import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.reader.InputReader;
-import net.minecraft.command.CommandException;
 import moe.qingu.nickel.command.context.ExecuteContext;
 import moe.qingu.nickel.command.node.NoSplitNode;
 
@@ -38,9 +37,10 @@ import javax.annotation.Nonnull;
 /**
  * @author QiguaiAAAA
  */
-public abstract class RelayExecuteNode extends NoSplitNode implements ExecuteNode {
+public abstract class RelayExecuteNode<S,B> extends NoSplitNode<S,B> implements ExecuteNode<S,B> {
     @Override
-    public void execute(@Nonnull final InputReader input, @Nonnull final ExecuteContext context) throws NickelException {
+    public void execute(@Nonnull final InputReader<? extends S> input,
+                        @Nonnull final ExecuteContext<? extends S> context) throws NickelException {
         ExecuteNode.throwIfShouldNotHaveArguments(input,keepArguments());
         try {
             this.run(context);
@@ -53,5 +53,5 @@ public abstract class RelayExecuteNode extends NoSplitNode implements ExecuteNod
     /**
      * 当命令退出当前节点时执行
      */
-    public abstract void onFinal(@Nonnull final ExecuteContext context) throws NickelException;
+    public abstract void onFinal(@Nonnull final ExecuteContext<? extends S> context) throws NickelException;
 }

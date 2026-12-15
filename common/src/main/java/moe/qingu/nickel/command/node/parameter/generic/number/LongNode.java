@@ -28,15 +28,15 @@
 package moe.qingu.nickel.command.node.parameter.generic.number;
 
 import moe.qingu.nickel.I18nKeys;
-import moe.qingu.nickel.command.exception.NickelNumberException;
+import moe.qingu.nickel.command.exception.syntax.NickelNumberException;
 
 import javax.annotation.Nonnull;
 
 /**
  * @author QiguaiAAAA
  */
-public class LongNode extends NumberNode<Long> {
-    public static final DefaultParser<Long> DEFAULT_PARSER = (node, context) -> 0L;
+public class LongNode<S,B> extends NumberNode<Long,S,B> {
+    public static final DefaultParser<Long,Object> DEFAULT_PARSER = (node, context) -> 0L;
     public LongNode(@Nonnull String name) {
         super(name);
         setDefaultParser(DEFAULT_PARSER);

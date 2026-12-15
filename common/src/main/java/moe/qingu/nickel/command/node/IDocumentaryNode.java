@@ -34,7 +34,7 @@ import javax.annotation.Nonnull;
 /**
  * @author QiguaiAAAA
  */
-public interface IDocumentaryNode extends ICommandNode{
+public interface IDocumentaryNode<S,B> extends ICommandNode<S,B>{
     String FORMAT_SPLIT = ":";
     String SPLIT_NODE_SPLIT = "|";
     String OPTIONAL_FORMAT = "[%s]";

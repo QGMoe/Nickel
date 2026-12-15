@@ -28,7 +28,7 @@
 package moe.qingu.nickel.command.node.parameter.generic.number;
 
 import moe.qingu.nickel.I18nKeys;
-import moe.qingu.nickel.command.exception.NickelNumberException;
+import moe.qingu.nickel.command.exception.syntax.NickelNumberException;
 import moe.qingu.nickel.command.node.IDocumentaryNode;
 import moe.qingu.nickel.command.utils.CommandBranch;
 
@@ -37,8 +37,8 @@ import javax.annotation.Nonnull;
 /**
  * @author QiguaiAAAA
  */
-public class DoubleNode extends NumberNode<Double> {
-    public static final DefaultParser<Double> DEFAULT_PARSER = (node, context) -> 0d;
+public class DoubleNode<S,B> extends NumberNode<Double,S,B> {
+    public static final DefaultParser<Double,Object> DEFAULT_PARSER = (node, context) -> 0d;
     public DoubleNode(@Nonnull String name) {
         super(name);
         setDefaultParser(DEFAULT_PARSER);

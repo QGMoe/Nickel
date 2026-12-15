@@ -36,7 +36,8 @@ import java.util.function.Function;
 /**
  * @author QiguaiAAAA
  */
-public class NumberNodeBuilder<N extends Number, T extends NumberNode<N>> extends FunctionalParameterNodeBuilder<N, T,NumberNodeBuilder<N,T>> {
+public class NumberNodeBuilder<S, B,N extends Number, T extends NumberNode<N, S, B>>
+        extends FunctionalParameterNodeBuilder<S, B,N, T,NumberNodeBuilder<S, B,N,T>> {
     protected N minValue;
     protected N maxValue;
 
@@ -49,13 +50,13 @@ public class NumberNodeBuilder<N extends Number, T extends NumberNode<N>> extend
     }
 
     @Nonnull
-    public NumberNodeBuilder<N, T> min(final N minValue) {
+    public NumberNodeBuilder<S,B,N, T> min(final N minValue) {
         this.minValue = minValue;
         return this;
     }
 
     @Nonnull
-    public NumberNodeBuilder<N, T> max(final N maxValue) {
+    public NumberNodeBuilder<S,B,N, T> max(final N maxValue) {
         this.maxValue = maxValue;
         return this;
     }

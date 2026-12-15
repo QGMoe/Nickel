@@ -46,17 +46,17 @@ import static moe.qingu.nickel.text.Texts.translation;
 /**
  * @author QiguaiAAAA
  */
-public class StringNode extends ParameterNode<String> {
-    public static final Acceptor CHECK_WHITELIST = (self, input) -> {
-        checkList(((StringNode)self).readContent(input),((StringNode) self).whitelist,false,input.getContext());
+public class StringNode<S,B> extends ParameterNode<String,S,B> {
+    public static final Acceptor<Object> CHECK_WHITELIST = (self, input) -> {
+        checkList(((StringNode<?,?>)self).readContent(input),((StringNode<?,?>) self).whitelist,false,input.getContext());
         return true;
     };
-    public static final Acceptor CHECK_BLACKLIST = (self, input) -> {
-        checkList(((StringNode)self).readContent(input),((StringNode) self).blacklist,true,input.getContext());
+    public static final Acceptor<Object> CHECK_BLACKLIST = (self, input) -> {
+        checkList(((StringNode<?,?>)self).readContent(input),((StringNode<?,?>) self).blacklist,true,input.getContext());
         return true;
     };
-    public static final Acceptor CHECK_PATTERN = (self, input) -> {
-        checkPattern(((StringNode)self).readContent(input),((StringNode) self).pattern,input.getContext());
+    public static final Acceptor<Object> CHECK_PATTERN = (self, input) -> {
+        checkPattern(((StringNode<?,?>)self).readContent(input),((StringNode<?,?>) self).pattern,input.getContext());
         return true;
     };
 
@@ -64,27 +64,32 @@ public class StringNode extends ParameterNode<String> {
     protected Set<String> whitelist = null;
     protected Set<String> blacklist = null;
     protected Pattern pattern = null;
-    protected Acceptor checker = Acceptor.REQUIRE_ONE_TOKEN;
+    protected Acceptor<Object> checker = Acceptor.REQUIRE_ONE_TOKEN;
 
     public StringNode(@Nonnull final String name) {
         super(name);
     }
 
-    public static void checkList(final @Nonnull String str, final @Nullable Set<String> list, final boolean isBlackList, final @Nonnull CommandContext context) throws NickelException {
+    public static void checkList(final @Nonnull String str,
+                                 final @Nullable Set<String> list,
+                                 final boolean isBlackList,
+                                 final @Nonnull CommandContext<?> context) throws NickelException {
         if(list == null) return;
         if(list.contains(str) ^ isBlackList) return;
         context.input.panic(translation(isBlackList?"nickel.command.parameter.string.invalid.black":"nickel.command.parameter.string.invalid.white")
                 .arg(str,String.join(" ", list)));
     }
 
-    public static void checkPattern(final @Nonnull String str, final @Nullable Pattern pattern, final @Nonnull CommandContext context) throws NickelException{
+    public static void checkPattern(final @Nonnull String str,
+                                    final @Nullable Pattern pattern,
+                                    final @Nonnull CommandContext<?> context) throws NickelException{
         if(pattern == null) return;
         if(pattern.matcher(str).matches()) return;
         context.input.panic(translation("nickel.command.parameter.string.nonMatch",str,pattern.toString()));
     }
 
     @Nonnull
-    public String readContent(final @Nonnull InputReader input) throws NickelException {
+    public String readContent(final @Nonnull InputReader<?> input) throws NickelException {
         switch (mode){
             case GREED:return input.readRemaining();
             case TOKEN:return input.readToken();
@@ -111,7 +116,7 @@ public class StringNode extends ParameterNode<String> {
     }
 
     @Nonnull
-    public StringNode refresh(){
+    public StringNode<S,B> refresh(){
         checker = Acceptor.REQUIRE_ONE_TOKEN;
         if(whitelist != null && !whitelist.isEmpty()) checker = checker.and(CHECK_WHITELIST);
         if(blacklist != null && !blacklist.isEmpty()) checker = checker.and(CHECK_BLACKLIST);
@@ -136,12 +141,12 @@ public class StringNode extends ParameterNode<String> {
     }
 
     @Override
-    public boolean accepts(@Nonnull final InputReader input) throws NickelException {
+    public boolean accepts(@Nonnull final InputReader<? extends S> input) throws NickelException {
         return checker.check(this,input);
     }
 
     @Override
-    public String parse(@Nonnull final InputReader input) throws NickelException {
+    public String parse(@Nonnull final InputReader<? extends S> input) throws NickelException {
         switch (mode){
             case TOKEN: return input.readToken();
             case GREED: return input.readRemaining();
@@ -154,7 +159,7 @@ public class StringNode extends ParameterNode<String> {
     }
 
     @Override
-    public void scan(@Nonnull final InputReader input) throws NickelException, NickelScanEOFSignal {
+    public void scan(@Nonnull final InputReader<? extends S> input) throws NickelException, NickelScanEOFSignal {
         mode.scan(input);
     }
 
@@ -188,24 +193,24 @@ public class StringNode extends ParameterNode<String> {
     public enum Mode{
         STRING{
             @Override
-            public void scan(@Nonnull final InputReader input) throws NickelException, NickelScanEOFSignal {
+            public void scan(@Nonnull final InputReader<?> input) throws NickelException, NickelScanEOFSignal {
                 input.scanString();
                 if(input.canRead() && !Character.isWhitespace(input.peek())) input.panic(input.getCursor(),I18nKeys.Syntax.NO_SPLIT);
             }
         },
         TOKEN{
             @Override
-            public void scan(@Nonnull final InputReader input) throws NickelException, NickelScanEOFSignal {
+            public void scan(@Nonnull final InputReader<?> input) throws NickelException, NickelScanEOFSignal {
                 input.skipContents();
             }
         },
         GREED{
             @Override
-            public void scan(@Nonnull final InputReader input) {
+            public void scan(@Nonnull final InputReader<?> input) {
                 input.setCursor(input.getLength());
             }
         };
 
-        public void scan(final @Nonnull InputReader input) throws NickelException,NickelScanEOFSignal{}
+        public void scan(final @Nonnull InputReader<?> input) throws NickelException,NickelScanEOFSignal{}
     }
 }

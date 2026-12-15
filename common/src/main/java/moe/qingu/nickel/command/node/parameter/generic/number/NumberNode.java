@@ -28,7 +28,7 @@
 package moe.qingu.nickel.command.node.parameter.generic.number;
 
 import moe.qingu.nickel.command.exception.NickelException;
-import moe.qingu.nickel.command.exception.NickelNumberException;
+import moe.qingu.nickel.command.exception.syntax.NickelNumberException;
 import moe.qingu.nickel.command.node.parameter.TokenizeParameterNode;
 import moe.qingu.nickel.command.context.CommandContext;
 
@@ -37,7 +37,7 @@ import javax.annotation.Nonnull;
 /**
  * @author QiguaiAAAA
  */
-public abstract class NumberNode<T extends Number> extends TokenizeParameterNode.Single<T> {
+public abstract class NumberNode<T extends Number,S,B> extends TokenizeParameterNode.Single<T,S,B> {
     protected T minValue;
     protected T maxValue;
 
@@ -56,7 +56,7 @@ public abstract class NumberNode<T extends Number> extends TokenizeParameterNode
     protected abstract T parse(@Nonnull final String arg) throws NickelNumberException;
 
     @Override
-    public T parse(@Nonnull final String token, @Nonnull final CommandContext context) throws NickelException {
+    public T parse(@Nonnull final String token, @Nonnull final CommandContext<? extends S> context) throws NickelException {
         return parse(token);
     }
 }

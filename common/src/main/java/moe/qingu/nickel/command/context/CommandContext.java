@@ -30,11 +30,6 @@ package moe.qingu.nickel.command.context;
 import moe.qingu.nickel.command.node.ICommandNode;
 import moe.qingu.nickel.reader.InputReader;
 import moe.qingu.nickel.command.utils.CommandBranch;
-import net.minecraft.command.ICommand;
-import net.minecraft.command.ICommandSender;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -43,23 +38,15 @@ import java.util.Stack;
 /**
  * @author QiguaiAAAA
  */
-public class CommandContext {
-    public final InputReader input;
-    protected final ICommand command;
-    protected final ICommandSender sender;
-    protected final MinecraftServer server;
+public abstract class CommandContext<S> {
+    public final @Nonnull InputReader<S> input;
+    public final @Nonnull S source; //Brigadier 在这里的设计确实无可挑剔，这就是命令源
     final @Nonnull ContextStack<CommandBranch> branchContext = new ContextStack<>();
-    final @Nonnull ContextStack<ICommandNode> nodeContext = new ContextStack<>();
 
-    public CommandContext(@Nonnull final InputReader input,
-                          @Nonnull final ICommand command,
-                          @Nonnull final MinecraftServer server,
-                          @Nonnull final ICommandSender sender) {
+    protected CommandContext(@Nonnull final InputReader<S> input, @Nonnull final S source) {
         this.input = input;
         input.setContext(this);
-        this.command = command;
-        this.sender = sender;
-        this.server = server;
+        this.source = source;
     }
 
     @Nonnull
@@ -68,40 +55,8 @@ public class CommandContext {
         return this.branchContext;
     }
 
-    @Nonnull
-    public World getWorld() {
-        return sender.getEntityWorld();
-    }
-
-    @Nonnull
-    public BlockPos getPosition(){
-        return sender.getPosition();
-    }
-
-    @Nonnull
-    public ICommand getCommand() {
-        return command;
-    }
-
-    @Nonnull
-    public ICommandSender getSender() {
-        return sender;
-    }
-
-    @Nonnull
-    public MinecraftServer getServer() {
-        return server;
-    }
-
-    @Nonnull
-    public InputReader getInput() {
-        return input;
-    }
-
     @Nullable
-    public ICommandNode getCurrentNode(){
-        return nodeContext.isEmpty()? null:nodeContext.context.peek();
-    }
+    public abstract ICommandNode<? super S,?> getCurrentNode();
 
     @Nullable
     public CommandBranch getCurrentBranch(){
@@ -115,7 +70,7 @@ public class CommandContext {
             return context.isEmpty();
         }
 
-        private ContextStack(){}
+        ContextStack(){}
 
         @Override
         public final void close(){

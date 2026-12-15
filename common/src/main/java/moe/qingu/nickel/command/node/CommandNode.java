@@ -30,6 +30,8 @@ package moe.qingu.nickel.command.node;
 import moe.qingu.nickel.NickelAPI;
 import moe.qingu.nickel.command.context.CommandContext;
 import moe.qingu.nickel.command.exception.*;
+import moe.qingu.nickel.command.source.McServerCommandSource;
+import moe.qingu.nickel.command.source.McSuggestionBackground;
 import moe.qingu.nickel.reader.InputReader;
 import moe.qingu.nickel.command.suggestor.Suggestion;
 import moe.qingu.nickel.network.PacketSuggestionReminder;
@@ -60,7 +62,7 @@ import static moe.qingu.nickel.text.minecraft.Nickel2MinecraftText.toMinecraft;
 /**
  * @author QiguaiAAAA
  */
-public class CommandNode extends NoSplitNode implements ICommand,ICommandNode {
+public class CommandNode extends NoSplitNode<McServerCommandSource, McSuggestionBackground> implements ICommand {
     protected static final String EXAMPLE_USAGE = "example usage";
     protected final String name;
     protected List<String> aliases = Collections.emptyList();
@@ -126,8 +128,9 @@ public class CommandNode extends NoSplitNode implements ICommand,ICommandNode {
         if(childNode == null) return Collections.emptyList();
         final InputReader input = new InputReader(this.name + " " +String.join(" ",args));
         input.skipContents();
-        final SuggestContext context = new SuggestContext(input,this,server,sender);
-        context.setTargetPos(targetPos);
+        final McServerCommandSource source = new McServerCommandSource(sender, this, server);
+        final McSuggestionBackground background = new McSuggestionBackground(targetPos);
+        final SuggestContext<McServerCommandSource,McSuggestionBackground> context = new SuggestContext<>(input,source, background);
         final boolean isPlayer = sender instanceof EntityPlayerMP;
         IText msg = null;
         Suggestion suggests = null;
@@ -159,7 +162,8 @@ public class CommandNode extends NoSplitNode implements ICommand,ICommandNode {
         if(childNode == null) return;
         final InputReader input = new InputReader(this.name + " " + String.join(" ",args));
         input.skipContents();
-        final ExecuteContext context = new ExecuteContext(input,this,server,sender);
+        final McServerCommandSource source = new McServerCommandSource(sender, this, server);
+        final ExecuteContext<McServerCommandSource> context = new ExecuteContext<>(input,source);
         try (@Nonnull final CommandContext.ContextStack<?> ignored = context.enter(this.branch)){
             context.enter(this.childNode);
         }catch (final @Nonnull NickelRawMCException e){
@@ -181,7 +185,7 @@ public class CommandNode extends NoSplitNode implements ICommand,ICommandNode {
     // ----------
 
     @Override
-    public void execute(@Nonnull final InputReader input, @Nonnull final ExecuteContext context) throws NickelException {
+    public void execute(@Nonnull final InputReader input, @Nonnull final ExecuteContext<? extends McServerCommandSource> context) throws NickelException {
         if(childNode == null) return;
         try (@Nonnull final CommandContext.ContextStack<?> ignored = context.enter(this.branch)){
             context.enter(this.childNode);
@@ -190,7 +194,9 @@ public class CommandNode extends NoSplitNode implements ICommand,ICommandNode {
 
     @Nullable
     @Override
-    public Suggestion suggest(@Nonnull final InputReader input, @Nonnull final SuggestContext context) throws NickelException{
+    public Suggestion suggest(@Nonnull final InputReader input,
+                              @Nonnull final SuggestContext<? extends McServerCommandSource,? extends McSuggestionBackground> context)
+            throws NickelException{
         return childNode == null?null:context.enter(childNode);
     }
 }

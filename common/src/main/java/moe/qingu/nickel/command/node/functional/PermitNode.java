@@ -28,6 +28,9 @@
 package moe.qingu.nickel.command.node.functional;
 
 import moe.qingu.nickel.command.exception.NickelException;
+import moe.qingu.nickel.command.exception.NickelPermissionException;
+import moe.qingu.nickel.command.source.McCommandSource;
+import moe.qingu.nickel.command.source.McServerCommandSource;
 import moe.qingu.nickel.reader.InputReader;
 import moe.qingu.nickel.command.suggestor.Suggestion;
 import net.minecraft.command.CommandException;
@@ -45,31 +48,34 @@ import java.util.function.Predicate;
 /**
  * @author QiguaiAAAA
  */
-public class PermitNode extends NoSplitNode {
-    public static final Predicate<CommandContext> PERMIT_ALL = context -> true;
-    public static final Predicate<CommandContext> REJECT_ALL = context -> false;
-    public static final Predicate<CommandContext> PASS_IF_NOT_PLAYER = ctx -> !(ctx.getSender() instanceof EntityPlayer);
-    public static final Predicate<CommandContext> PASS_IF_PLAYER = ctx -> ctx.getSender() instanceof EntityPlayer;
-    protected @Nonnull Predicate<CommandContext> checker = REJECT_ALL;
+public class PermitNode<S,B> extends NoSplitNode<S,B> {
+    public static final Predicate<CommandContext<?>> PERMIT_ALL = context -> true;
+    public static final Predicate<CommandContext<?>> REJECT_ALL = context -> false;
+    public static final Predicate<CommandContext<? extends McCommandSource>> PASS_IF_NOT_PLAYER =
+            ctx -> !(ctx.source.getSender() instanceof EntityPlayer);
+    public static final Predicate<CommandContext<? extends McCommandSource>> PASS_IF_PLAYER =
+            ctx -> ctx.source.getSender() instanceof EntityPlayer;
+    protected @Nonnull Predicate<? super CommandContext<? extends S>> checker = REJECT_ALL;
 
-    public void setChecker(@Nonnull final Predicate<CommandContext> predicate) {
+    public void setChecker(@Nonnull final Predicate<? super CommandContext<? extends S>> predicate) {
         this.checker = Objects.requireNonNull(predicate);
     }
 
-    public boolean checkPermission(@Nonnull final CommandContext context) {
+    public boolean checkPermission(@Nonnull final CommandContext<? extends S> context) {
         return checker.test(context);
     }
 
     @Override
-    public void execute(@Nonnull final InputReader input, @Nonnull final ExecuteContext context) throws NickelException {
-        if(!checkPermission(context)) throw new CommandException("nickel.command.functional.permit.denied");
+    public void execute(@Nonnull final InputReader<? extends S> input, @Nonnull final ExecuteContext<? extends S> context) throws NickelException {
+        if(!checkPermission(context)) throw new NickelPermissionException();
         if(childNode != null) context.enter(childNode);
     }
 
     @Nullable
     @Override
-    public Suggestion suggest(@Nonnull final InputReader input, @Nonnull final SuggestContext context) throws NickelException {
-        if(!checkPermission(context)) throw new CommandException("nickel.command.functional.permit.denied");
+    public Suggestion suggest(@Nonnull final InputReader<? extends S> input,
+                              @Nonnull final SuggestContext<? extends S,? extends B> context) throws NickelException {
+        if(!checkPermission(context)) throw new NickelPermissionException();
         return childNode==null?null:context.enter(childNode);
     }
 }

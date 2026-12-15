@@ -41,12 +41,14 @@ import javax.annotation.Nullable;
 /**
  * @author QiguaiAAAA
  */
-public interface ICommandNode {
+public interface ICommandNode<S,B> {
 
-    void execute(@Nonnull final InputReader input, @Nonnull final ExecuteContext context) throws NickelException;
+    void execute(@Nonnull final InputReader<? extends S> input,
+                 @Nonnull final ExecuteContext<? extends S> context) throws NickelException;
 
     @Nullable
-    Suggestion suggest(@Nonnull final InputReader input, @Nonnull final SuggestContext context) throws NickelException;
+    Suggestion suggest(@Nonnull final InputReader<? extends S> input,
+                       @Nonnull final SuggestContext<? extends S,? extends B> context) throws NickelException;
 
     @Nonnull
     CommandBranch branch();

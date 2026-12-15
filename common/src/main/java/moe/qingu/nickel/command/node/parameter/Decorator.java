@@ -37,35 +37,40 @@ import java.util.Objects;
  * @author QiguaiAAAA
  */
 @FunctionalInterface
-public interface Decorator<P> {
-    P decorate(P arg, ExecuteContext context) throws NickelException;
+public interface Decorator<P,S> {
+    P decorate(P arg, ExecuteContext<? extends S> context) throws NickelException;
 
     @Nonnull
-    default Decorator<P> compose(final Decorator<P> before) {
+    default Decorator<P,S> compose(final Decorator<P,? super S> before) {
         Objects.requireNonNull(before);
-        return (P arg,ExecuteContext context) -> this.decorate(before.decorate(arg,context),context);
+        return (arg, context) -> this.decorate(before.decorate(arg,context),context);
     }
 
     @Nonnull
-    default Decorator<P> compose(final Simple<P> before) {
+    default Decorator<P,S> compose(final Simple<P> before) {
         Objects.requireNonNull(before);
-        return (P arg,ExecuteContext context) -> this.decorate(before.decorate(arg),context);
+        return (arg,context) -> this.decorate(before.decorate(arg),context);
     }
 
     @Nonnull
-    default Decorator<P> andThen(final Decorator<P> after) {
+    default Decorator<P,S> andThen(final Decorator<P,? super S> after) {
         Objects.requireNonNull(after);
-        return (P arg,ExecuteContext context) -> after.decorate(this.decorate(arg,context),context);
+        return (arg, context) -> after.decorate(this.decorate(arg,context),context);
     }
 
     @Nonnull
-    default Decorator<P> andThen(final Simple<P> after) {
+    default Decorator<P,S> andThen(final Simple<P> after) {
         Objects.requireNonNull(after);
-        return (P arg,ExecuteContext context) -> after.decorate(this.decorate(arg,context));
+        return (arg, context) -> after.decorate(this.decorate(arg,context));
     }
 
     @Nonnull
-    static <P> Decorator<P> identity(){
+    static <P,S> Decorator<P,S> chain(final @Nonnull Decorator<P,? super S> a,final @Nonnull Decorator<P,? super S> b){
+        return (p, ctx) -> b.decorate(a.decorate(p,ctx),ctx);
+    }
+
+    @Nonnull
+    static <P,S> Decorator<P,S> identity(){
         return (arg, context) -> arg;
     }
 
@@ -84,7 +89,7 @@ public interface Decorator<P> {
         }
 
         @Nonnull
-        default Decorator<P> toFull(){
+        default Decorator<P,Object> toFull(){
             return (arg, context) -> this.decorate(arg);
         }
 

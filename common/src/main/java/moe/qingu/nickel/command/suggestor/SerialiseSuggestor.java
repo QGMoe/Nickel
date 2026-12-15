@@ -42,11 +42,10 @@ import java.util.stream.StreamSupport;
  * @author QGMoe
  */
 @FunctionalInterface
-public
-interface SerialiseSuggestor<P> extends Suggestor<P> {
+public interface SerialiseSuggestor<P,S,B> extends Suggestor<P,S,B> {
 
     @Nonnull
-    static <P> SerialiseSuggestor<P> of(final @Nonnull SerialiseSuggestor<P> provider) {
+    static <P,S,B> SerialiseSuggestor<P,S,B> of(final @Nonnull SerialiseSuggestor<P,S,B> provider) {
         return provider;
     }
 
@@ -78,14 +77,18 @@ interface SerialiseSuggestor<P> extends Suggestor<P> {
 
     @Nonnull
     @Override
-    default List<String> provide(final @Nonnull ParameterNode<P> node, @Nonnull final InputReader inputReader, final int beginIndex, @Nonnull final SuggestContext suggestContext) {
+    default List<String> provide(final @Nonnull ParameterNode<P,?,?> node,
+                                 @Nonnull final InputReader<? extends S> inputReader,
+                                 final int beginIndex,
+                                 @Nonnull final SuggestContext<? extends S,? extends B> suggestContext) {
         return Suggestor.cleanup(this.provideRaw(inputReader, suggestContext).stream().map(node::serialise), inputReader, beginIndex);
     }
 
     @Nonnull
-    List<P> provideRaw(final @Nonnull InputReader input, final @Nonnull SuggestContext context);
+    List<P> provideRaw(final @Nonnull InputReader<? extends S> input,
+                       final @Nonnull SuggestContext<? extends S,? extends B> context);
 
-    final class Static<P> implements SerialiseSuggestor<P> {
+    final class Static<P> implements SerialiseSuggestor<P,Object,Object> {
 
         private final @Nonnull List<P> data;
         private @Nullable List<String> serialisedData;
@@ -96,7 +99,10 @@ interface SerialiseSuggestor<P> extends Suggestor<P> {
 
         @Nonnull
         @Override
-        public List<String> provide(@Nonnull final ParameterNode<P> node, @Nonnull final InputReader inputReader, final int beginIndex, @Nonnull final SuggestContext suggestContext) {
+        public List<String> provide(@Nonnull final ParameterNode<P,?,?> node,
+                                    @Nonnull final InputReader<?> inputReader,
+                                    final int beginIndex,
+                                    @Nonnull final SuggestContext<?,?> suggestContext) {
             if(serialisedData == null) serialisedData = this.provideRaw(inputReader, suggestContext)
                     .stream()
                     .map(node::serialise)
@@ -106,7 +112,7 @@ interface SerialiseSuggestor<P> extends Suggestor<P> {
 
         @Nonnull
         @Override
-        public List<P> provideRaw(@Nonnull final InputReader input, @Nonnull final SuggestContext context) {
+        public List<P> provideRaw(@Nonnull final InputReader<?> input, @Nonnull final SuggestContext<?,?> context) {
             return data;
         }
 

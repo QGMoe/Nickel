@@ -32,6 +32,7 @@ import moe.qingu.nickel.I18nKeys;
 import moe.qingu.nickel.NickelAPI;
 import moe.qingu.nickel.command.context.CommandContext;
 import moe.qingu.nickel.command.exception.*;
+import moe.qingu.nickel.command.exception.syntax.NickelSyntaxException;
 import moe.qingu.nickel.command.node.ICommandNode;
 import moe.qingu.nickel.command.node.IDocumentaryNode;
 import moe.qingu.nickel.command.utils.CommandBranch;
@@ -45,11 +46,11 @@ import static moe.qingu.nickel.text.Texts.*;
 /**
  * @author QGMoe
  */
-public final class InputReader {
+public final class InputReader<S> {
     private final @Nonnull String rawStr;
     private final @Nonnull int[] codepoints;
     private int cursor;
-    private CommandContext context;
+    private CommandContext<S> context;
 
     public InputReader(final @Nonnull String raw) {
         this.rawStr = raw;
@@ -329,10 +330,11 @@ public final class InputReader {
 
     @Nonnull
     public <T> T panic(final @Nonnull IText text) throws NickelException {
-        final @Nullable ICommandNode curNode = context.getCurrentNode();
+        final @Nullable ICommandNode<? super S,?> curNode = context.getCurrentNode();
         final @Nullable CommandBranch curBranch = context.getCurrentBranch();
         if(curBranch != null){
-            if(curNode instanceof IDocumentaryNode) throw new NickelSyntaxException(curBranch, (IDocumentaryNode) curNode).withAppendix(text);
+            if(curNode instanceof IDocumentaryNode)
+                throw new NickelSyntaxException(curBranch, (IDocumentaryNode<?,?>) curNode).withAppendix(text);
             else throw new NickelCommandException(curBranch).withAppendix(translation("nickel.command.exception.base.node.unknown",text));
         }else throw new NickelRuntimeException(translation("nickel.command.exception.runtime.unknown",text));
     }
@@ -358,7 +360,7 @@ public final class InputReader {
      * -------------------
      */
 
-    public void setContext(final @Nonnull CommandContext context) {
+    public void setContext(final @Nonnull CommandContext<S> context) {
         this.context = context;
     }
 
@@ -367,7 +369,7 @@ public final class InputReader {
     }
 
     @Nonnull
-    public CommandContext getContext() {
+    public CommandContext<S> getContext() {
         return context;
     }
 

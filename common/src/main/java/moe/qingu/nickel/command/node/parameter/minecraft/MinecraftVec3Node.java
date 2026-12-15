@@ -27,16 +27,19 @@
 
 package moe.qingu.nickel.command.node.parameter.minecraft;
 
-import moe.qingu.nickel.command.exception.NickelNumberException;
+import moe.qingu.nickel.command.exception.syntax.NickelNumberException;
 import moe.qingu.nickel.command.node.parameter.TokenizeParameterNode;
 import moe.qingu.nickel.command.node.parameter.generic.number.DoubleNode;
+import moe.qingu.nickel.command.source.McCommandSource;
+import moe.qingu.nickel.command.source.McSuggestionBackground;
 
 import javax.annotation.Nonnull;
 
 /**
  * @author QiguaiAAAA
  */
-public abstract class MinecraftVec3Node<T> extends TokenizeParameterNode.Multi<T> {
+public abstract class MinecraftVec3Node<T,S extends McCommandSource,B extends McSuggestionBackground>
+        extends TokenizeParameterNode.Multi<T,S,B> {
     protected boolean doCenterBlock = false;
     public MinecraftVec3Node(@Nonnull final String name) {
         super(name);

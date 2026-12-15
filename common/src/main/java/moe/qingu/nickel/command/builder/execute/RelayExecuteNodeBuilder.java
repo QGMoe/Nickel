@@ -38,45 +38,45 @@ import javax.annotation.Nonnull;
 /**
  * @author QiguaiAAAA
  */
-public class RelayExecuteNodeBuilder extends ExecuteNodeBuilder<RelayExecuteNode,RelayExecuteNodeBuilder> {
-    protected INodeBuilder<?> childNode;
-    protected ICommandNode bakedChildNode;
+public class RelayExecuteNodeBuilder<S,B> extends ExecuteNodeBuilder<S,B,RelayExecuteNode<S,B>,RelayExecuteNodeBuilder<S,B>> {
+    protected INodeBuilder<? super S,? super B, ICommandNode<? super S,? super B>> childNode;
+    protected ICommandNode<? super S,? super B> bakedChildNode;
 
-    protected CommandExecutor funcOnFinal = DO_NOTHING;
+    protected CommandExecutor<? super S> funcOnFinal = DO_NOTHING;
 
     public RelayExecuteNodeBuilder(){
         this.doKeepArguments = true;
     }
 
     @Nonnull
-    public RelayExecuteNodeBuilder then(@Nonnull final INodeBuilder<?> childNode) {
+    public RelayExecuteNodeBuilder<S,B> then(@Nonnull final INodeBuilder<? super S,? super B, ICommandNode<? super S,? super B>> childNode) {
         this.childNode = childNode;
         return this;
     }
 
     @Nonnull
-    public RelayExecuteNodeBuilder then(@Nonnull final ICommandNode childNode) {
+    public RelayExecuteNodeBuilder<S,B> then(@Nonnull final ICommandNode<? super S,? super B> childNode) {
         this.bakedChildNode = childNode;
         return this;
     }
 
     @Nonnull
-    public RelayExecuteNodeBuilder after(@Nonnull final CommandExecutor runFunc) {
+    public RelayExecuteNodeBuilder<S,B> after(@Nonnull final CommandExecutor<? super S> runFunc) {
         this.funcOnFinal = runFunc;
         return this;
     }
 
     @Nonnull
     @Override
-    public RelayExecuteNode build() {
-        final RelayExecuteNode node = new RelayExecuteNode() {
+    public RelayExecuteNode<S,B> build() {
+        final RelayExecuteNode<S,B> node = new RelayExecuteNode<S,B>() {
             @Override
-            public void onFinal(@Nonnull final ExecuteContext context) throws NickelException {
+            public void onFinal(@Nonnull final ExecuteContext<? extends S> context) throws NickelException {
                 funcOnFinal.run(context);
             }
 
             @Override
-            public void run(@Nonnull final ExecuteContext context) throws NickelException {
+            public void run(@Nonnull final ExecuteContext<? extends S> context) throws NickelException {
                 funcExecute.run(context);
             }
 

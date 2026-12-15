@@ -36,7 +36,7 @@ import javax.annotation.Nonnull;
  * @param <T> 节点类型，必须实现 {@link ICommandNode}
  * @author QiguaiAAAA
  */
-public interface INodeBuilder<T extends ICommandNode> {
+public interface INodeBuilder<SOURCE,BACKGROUND,T extends ICommandNode<SOURCE,BACKGROUND>> {
 
     /**
      * 构建方法，将对应类型的节点构建出来

@@ -31,6 +31,8 @@ import com.google.common.annotations.Beta;
 import com.google.common.base.Throwables;
 import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.exception.NickelRawMCException;
+import moe.qingu.nickel.command.source.McServerCommandSource;
+import moe.qingu.nickel.command.source.McSuggestionBackground;
 import moe.qingu.nickel.reader.InputReader;
 import moe.qingu.nickel.command.suggestor.Suggestion;
 import net.minecraft.command.CommandException;
@@ -65,17 +67,18 @@ import static moe.qingu.nickel.text.Texts.plain;
  * @author QiguaiAAAA
  */
 @Beta
-public class RunCommandNode implements ICommandNode{
+public class RunCommandNode<S extends McServerCommandSource,B extends McSuggestionBackground> implements ICommandNode<S,B>{
     protected static final String[] EmptyStringArr = new String[0];
 
-    protected BiFunction<ICommand,ExecuteContext, ICommandSender> modifier;
+    protected BiFunction<ICommand,? super ExecuteContext<? extends S>, ICommandSender> modifier;
 
-    public void setModifier(final @Nullable BiFunction<ICommand, ExecuteContext, ICommandSender> modifier) {
+    public void setModifier(final @Nullable BiFunction<ICommand, ? super ExecuteContext<? extends S>, ICommandSender> modifier) {
         this.modifier = modifier;
     }
 
     @Override
-    public void execute(@Nonnull final InputReader input, @Nonnull final ExecuteContext context) throws NickelException {
+    public void execute(@Nonnull final InputReader<? extends S> input,
+                        @Nonnull final ExecuteContext<? extends S> context) throws NickelException {
         final String commandName = input.readToken();
         if(commandName.isEmpty()) throw new NickelRawMCException(new SyntaxErrorException());
         try{
@@ -88,16 +91,17 @@ public class RunCommandNode implements ICommandNode{
 
     @Nullable
     @Override
-    public Suggestion suggest(@Nonnull final InputReader input, @Nonnull final SuggestContext context) throws NickelException {
+    public Suggestion suggest(@Nonnull final InputReader<? extends S> input,
+                              @Nonnull final SuggestContext<? extends S,? extends B> context) throws NickelException {
         final String commandName = input.readToken();
         if(commandName.isEmpty()){
-            return new Suggestion(null,new ArrayList<>(context.getServer().getCommandManager().getCommands().keySet()));
+            return new Suggestion(null,new ArrayList<>(context.source.getServer().getCommandManager().getCommands().keySet()));
         }else if(input.isRemainingEmpty()){
-            return new Suggestion(null,context.getServer().getCommandManager().getCommands().keySet().stream()
+            return new Suggestion(null,context.source.getServer().getCommandManager().getCommands().keySet().stream()
                     .filter(s -> s.startsWith(commandName))
                     .collect(Collectors.toList()));
         }else{
-            final ICommand icommand = context.getServer().getCommandManager().getCommands().get(commandName);
+            final ICommand icommand = context.source.getServer().getCommandManager().getCommands().get(commandName);
             if(icommand == null) return null;
             return getCommandSuggest(icommand,input,context);
         }
@@ -111,10 +115,12 @@ public class RunCommandNode implements ICommandNode{
         return branch;
     }
 
-    protected void runCommand(@Nonnull final ICommand command,@Nonnull final InputReader input,@Nonnull final ExecuteContext context) throws CommandException {
-        final @Nonnull ICommandSender sender = modifier == null?context.getSender():modifier.apply(command,context);
+    protected void runCommand(@Nonnull final ICommand command,
+                              @Nonnull final InputReader<? extends S> input,
+                              @Nonnull final ExecuteContext<? extends S> context) throws CommandException {
+        final @Nonnull ICommandSender sender = modifier == null?context.source.getSender():modifier.apply(command,context);
 
-        if(!command.checkPermission(context.getServer(),sender)){
+        if(!command.checkPermission(context.source.getServer(),sender)){
             TextComponentTranslation noPermissionInfo = new TextComponentTranslation("commands.generic.permission");
             noPermissionInfo.getStyle().setColor(TextFormatting.RED);
             sender.sendMessage(noPermissionInfo);
@@ -135,17 +141,19 @@ public class RunCommandNode implements ICommandNode{
 
             for (final @Nonnull Entity entity : list) {
                 rawArgs[usernameIndex] = entity.getCachedUniqueIdString();
-                command.execute(context.getServer(), sender,rawArgs);
+                command.execute(context.source.getServer(), sender,rawArgs);
             }
 
             rawArgs[usernameIndex] = rawSelector;
         } else {
-            command.execute(context.getServer(),sender,rawArgs);
+            command.execute(context.source.getServer(),sender,rawArgs);
         }
     }
 
     @Nonnull
-    protected static String[] postGeoCommandEvent(@Nonnull final ICommand command,@Nonnull final ExecuteContext context,@Nonnull final String[] rawArgs){
+    protected static String[] postGeoCommandEvent(@Nonnull final ICommand command,
+                                                  @Nonnull final ExecuteContext<? extends McServerCommandSource> context,
+                                                  @Nonnull final String[] rawArgs){
         final @Nonnull NickelCommandEvent event = new NickelCommandEvent(command,context, rawArgs);
         if (MinecraftForge.EVENT_BUS.post(event) && event.getException() != null) {
             Throwables.throwIfUnchecked(event.getException());
@@ -155,17 +163,22 @@ public class RunCommandNode implements ICommandNode{
     }
 
     @Nullable
-    protected static Suggestion getCommandSuggest(@Nonnull final ICommand command, @Nonnull final InputReader input, @Nonnull final SuggestContext context) throws NickelException {
+    protected static Suggestion getCommandSuggest(@Nonnull final ICommand command,
+                                                  @Nonnull final InputReader<? extends McServerCommandSource> input,
+                                                  @Nonnull final SuggestContext<? extends McServerCommandSource,
+                                                          ? extends McSuggestionBackground> context) throws NickelException {
         if(command instanceof ICommandNode){
             return ((ICommandNode)command).suggest(input,context);
         }else {
-            return new Suggestion(null,command.getTabCompletions(context.getServer(),context.getSender(),input.getInput().split(" "),context.getTargetPos()));
+            return new Suggestion(null,
+                    command.getTabCompletions(context.source.getServer(),context.source.getSender(),input.getInput().split(" "),context.background.getTargetPos()));
         }
     }
 
     @Nonnull
-    protected static ICommand getCommand(@Nonnull final String name, @Nonnull final CommandContext context) throws CommandNotFoundException {
-        final ICommand command = context.getServer().getCommandManager().getCommands().get(name);
+    protected static ICommand getCommand(@Nonnull final String name,
+                                         @Nonnull final CommandContext<? extends McServerCommandSource> context) throws CommandNotFoundException {
+        final ICommand command = context.source.getServer().getCommandManager().getCommands().get(name);
         if (command == null) throw new CommandNotFoundException();
         return command;
     }

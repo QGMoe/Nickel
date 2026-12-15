@@ -29,7 +29,7 @@ package moe.qingu.nickel.command.node.parameter.generic;
 
 import moe.qingu.nickel.I18nKeys;
 import moe.qingu.nickel.command.exception.NickelException;
-import moe.qingu.nickel.command.exception.NickelSyntaxException;
+import moe.qingu.nickel.command.exception.syntax.NickelSyntaxException;
 import moe.qingu.nickel.command.node.parameter.TokenizeParameterNode;
 import moe.qingu.nickel.command.suggestor.SerialiseSuggestor;
 import moe.qingu.nickel.text.builder.TextBuilder;
@@ -45,9 +45,9 @@ import static moe.qingu.nickel.text.Texts.translation;
 /**
  * @author QiguaiAAAA
  */
-public class UUIDNode extends TokenizeParameterNode.Single<UUID> {
-    public static final DefaultParser<UUID> DEFAULT_PARSER = (node, context) -> UUID.randomUUID();
-    public static final SerialiseSuggestor<UUID> DEFAULT_SUGGESTOR =
+public class UUIDNode<S,B> extends TokenizeParameterNode.Single<UUID,S,B> {
+    public static final DefaultParser<UUID,Object> DEFAULT_PARSER = (node, context) -> UUID.randomUUID();
+    public static final SerialiseSuggestor<UUID, Object, Object> DEFAULT_SUGGESTOR =
             (args, context) -> Collections.singletonList(UUID.randomUUID());
 
     public UUIDNode(@Nonnull String name) {
@@ -57,7 +57,7 @@ public class UUIDNode extends TokenizeParameterNode.Single<UUID> {
     }
 
     @Override
-    public UUID parse(@Nonnull final String token, @Nonnull final CommandContext context) throws NickelException {
+    public UUID parse(@Nonnull final String token, @Nonnull final CommandContext<? extends S> context) throws NickelException {
         try {
             return UUID.fromString(token);
         }catch (final @Nonnull IllegalArgumentException e){

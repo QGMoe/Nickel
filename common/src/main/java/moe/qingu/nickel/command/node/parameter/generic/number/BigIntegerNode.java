@@ -27,7 +27,7 @@
 
 package moe.qingu.nickel.command.node.parameter.generic.number;
 
-import moe.qingu.nickel.command.exception.NickelNumberException;
+import moe.qingu.nickel.command.exception.syntax.NickelNumberException;
 
 import javax.annotation.Nonnull;
 import java.math.BigInteger;
@@ -35,8 +35,9 @@ import java.math.BigInteger;
 /**
  * @author QiguaiAAAA
  */
-public class BigIntegerNode extends NumberNode<BigInteger> {
-    public static final DefaultParser<BigInteger> DEFAULT_PARSER = (node, context) -> new BigInteger("0");
+public class BigIntegerNode<S,B> extends NumberNode<BigInteger,S,B> {
+    public static final DefaultParser<BigInteger,Object> DEFAULT_PARSER =
+            (node, context) -> new BigInteger("0");
 
     public BigIntegerNode(@Nonnull String name) {
         super(name);

@@ -37,9 +37,9 @@ import java.util.function.Predicate;
  * @author QGMoe
  */
 @FunctionalInterface
-public interface Claimer extends Predicate<InputReader> {
+public interface Claimer<S> extends Predicate<InputReader<? extends S>> {
     @Override
-    default boolean test(@Nonnull final InputReader inputReader){
+    default boolean test(@Nonnull final InputReader<? extends S> inputReader){
         final int cur = inputReader.getCursor();
         try {
             return match(inputReader);
@@ -48,33 +48,33 @@ public interface Claimer extends Predicate<InputReader> {
         }
     }
 
-    default @Nonnull Claimer and(final @Nonnull Claimer other) {
+    default @Nonnull Claimer<S> and(final @Nonnull Claimer<? super S> other) {
         Objects.requireNonNull(other);
         return input -> test(input) && other.test(input);
     }
 
-    default @Nonnull Claimer or(final @Nonnull Claimer other) {
+    default @Nonnull Claimer<S> or(final @Nonnull Claimer<? super S> other) {
         Objects.requireNonNull(other);
         return input -> test(input) || other.test(input);
     }
 
     @Nonnull
     @Override
-    default Claimer and(final @Nonnull Predicate<? super InputReader> other) {
+    default Claimer<S> and(final @Nonnull Predicate<? super InputReader<? extends S>> other) {
         return and(other::test);
     }
 
     @Nonnull
     @Override
-    default Claimer negate() {
+    default Claimer<S> negate() {
         return t -> !this.test(t);
     }
 
     @Nonnull
     @Override
-    default Predicate<InputReader> or(final @Nonnull Predicate<? super InputReader> other) {
+    default Predicate<InputReader<? extends S>> or(final @Nonnull Predicate<? super InputReader<? extends S>> other) {
         return or(other::test);
     }
 
-    boolean match(@Nonnull final InputReader input);
+    boolean match(@Nonnull final InputReader<? extends S> input);
 }

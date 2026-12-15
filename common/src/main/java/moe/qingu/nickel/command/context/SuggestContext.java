@@ -31,11 +31,6 @@ import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.node.ICommandNode;
 import moe.qingu.nickel.reader.InputReader;
 import moe.qingu.nickel.command.suggestor.Suggestion;
-import net.minecraft.command.CommandException;
-import net.minecraft.command.ICommand;
-import net.minecraft.command.ICommandSender;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.util.math.BlockPos;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -43,23 +38,23 @@ import javax.annotation.Nullable;
 /**
  * @author QiguaiAAAA
  */
-public final class SuggestContext extends CommandContext{
-    @Nullable
-    private BlockPos targetPos;
+public final class SuggestContext<S,B> extends CommandContext<S>{
+    public final @Nonnull B background;
+    final @Nonnull ContextStack<ICommandNode<? super S,? super B>> nodeContext = new ContextStack<>();
 
-    public SuggestContext(@Nonnull final InputReader context,
-                          @Nonnull final ICommand command,
-                          @Nonnull final MinecraftServer server,
-                          @Nonnull final ICommandSender sender) {
-        super(context,command, server, sender);
-    }
-
-    public void setTargetPos(@Nullable final BlockPos targetPos) {
-        this.targetPos = targetPos;
+    public SuggestContext(@Nonnull final InputReader<S> context, @Nonnull final S source, @Nonnull final B background) {
+        super(context, source);
+        this.background = background;
     }
 
     @Nullable
-    public Suggestion enter(final @Nonnull ICommandNode node) throws NickelException {
+    @Override
+    public ICommandNode<? super S, ? super B> getCurrentNode() {
+        return nodeContext.isEmpty()? null:nodeContext.context.peek();
+    }
+
+    @Nullable
+    public Suggestion enter(final @Nonnull ICommandNode<? super S,? super B> node) throws NickelException {
         this.nodeContext.context.push(node);
         final int begin = input.getCursor();
         try(@Nonnull final ContextStack<?> ignored = this.nodeContext){
@@ -67,10 +62,5 @@ public final class SuggestContext extends CommandContext{
         }finally {
             input.setCursor(begin);
         }
-    }
-
-    @Nullable
-    public BlockPos getTargetPos() {
-        return targetPos;
     }
 }

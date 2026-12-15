@@ -39,8 +39,9 @@ import javax.annotation.Nonnull;
 /**
  * @author QiguaiAAAA
  */
-public class BooleanNode extends ParameterNode<Boolean> {
-    public static final DefaultParser<Boolean> DEFAULT_PARSER = (node, context) -> Boolean.FALSE;
+public class BooleanNode<S,B> extends ParameterNode<Boolean,S,B> {
+    public static final DefaultParser<Boolean,Object> DEFAULT_PARSER =
+            (node, context) -> Boolean.FALSE;
     public static final Claimer DEFAULT_CLAIMER = input -> {
         try {
             input.readBoolean();
@@ -72,18 +73,18 @@ public class BooleanNode extends ParameterNode<Boolean> {
     }
 
     @Override
-    public Boolean parse(@Nonnull final InputReader input) throws NickelException {
+    public Boolean parse(@Nonnull final InputReader<? extends S> input) throws NickelException {
         return input.readBoolean();
     }
 
     @Override
-    public void scan(@Nonnull final InputReader input) {
+    public void scan(@Nonnull final InputReader<? extends S> input) {
         input.skipWhitespaces();
         input.skipContents();
     }
 
     @Override
-    public boolean accepts(@Nonnull final InputReader input) throws NickelException {
+    public boolean accepts(@Nonnull final InputReader<? extends S> input) throws NickelException {
         if(!Acceptor.REQUIRE_ONE_TOKEN.check(this,input)) return false;
         input.readBoolean();
         return true;

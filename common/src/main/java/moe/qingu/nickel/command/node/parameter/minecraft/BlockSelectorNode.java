@@ -29,7 +29,7 @@ package moe.qingu.nickel.command.node.parameter.minecraft;
 
 import moe.qingu.nickel.command.context.CommandContext;
 import moe.qingu.nickel.command.exception.NickelException;
-import moe.qingu.nickel.command.exception.NickelSyntaxException;
+import moe.qingu.nickel.command.exception.syntax.NickelSyntaxException;
 import moe.qingu.nickel.command.node.IDocumentaryNode;
 import moe.qingu.nickel.command.suggestor.DirectSuggestor;
 import moe.qingu.nickel.command.utils.CommandBranch;

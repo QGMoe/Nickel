@@ -37,34 +37,36 @@ import javax.annotation.Nonnull;
 /**
  * @author QiguaiAAAA
  */
-public abstract class ExecuteNodeBuilder<N extends ExecuteNode,S extends ExecuteNodeBuilder<N,S>> implements INodeBuilder<N> {
-    public static final CommandExecutor DO_NOTHING = ctx -> {};
-    protected CommandExecutor funcExecute = DO_NOTHING;
+public abstract class ExecuteNodeBuilder<SOURCE, BACKGROUND,
+        N extends ExecuteNode<SOURCE,BACKGROUND>,
+        SELF extends ExecuteNodeBuilder<SOURCE,BACKGROUND,N, SELF>> implements INodeBuilder<SOURCE,BACKGROUND,N> {
+    public static final CommandExecutor<Object> DO_NOTHING = ctx -> {};
+    protected CommandExecutor<? super SOURCE> funcExecute = DO_NOTHING;
 
     protected boolean doKeepArguments = false;
 
     @Nonnull
     @SuppressWarnings("unchecked")
-    public S run(@Nonnull final CommandExecutor runFunc) {
+    public SELF run(@Nonnull final CommandExecutor<? super SOURCE> runFunc) {
         this.funcExecute = runFunc;
-        return (S) this;
+        return (SELF) this;
     }
 
     @Nonnull
     @SuppressWarnings("unchecked")
-    public S keepArguments(final boolean doKeep){
+    public SELF keepArguments(final boolean doKeep){
         this.doKeepArguments = doKeep;
-        return (S) this;
+        return (SELF) this;
     }
 
-    public static class Impl extends ExecuteNodeBuilder<ExecuteNode,Impl>{
+    public static class Impl<S,B> extends ExecuteNodeBuilder<S,B,ExecuteNode<S,B>,Impl<S,B>>{
         @Nonnull
         @Override
-        public ExecuteNode build() {
-            return new ExecuteNode() {
+        public ExecuteNode<S,B> build() {
+            return new ExecuteNode<S,B>() {
 
                 @Override
-                public void run(@Nonnull final ExecuteContext context) throws NickelException {
+                public void run(@Nonnull final ExecuteContext<? extends S> context) throws NickelException {
                     funcExecute.run(context);
                 }
 

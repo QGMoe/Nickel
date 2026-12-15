@@ -29,7 +29,7 @@ package moe.qingu.nickel.command.node.parameter.minecraft;
 
 import moe.qingu.nickel.command.context.CommandContext;
 import moe.qingu.nickel.command.exception.NickelException;
-import moe.qingu.nickel.command.exception.NickelSyntaxException;
+import moe.qingu.nickel.command.exception.syntax.NickelSyntaxException;
 import moe.qingu.nickel.command.node.IDocumentaryNode;
 import moe.qingu.nickel.command.suggestor.DirectSuggestor;
 import moe.qingu.nickel.command.utils.CommandBranch;
@@ -48,9 +48,9 @@ import static moe.qingu.nickel.text.Texts.translation;
 /**
  * @author QiguaiAAAA
  */
-public class ItemSelectorNode extends ForgeRegistryEntryNode<Item> {
+public class ItemSelectorNode<S,B> extends ForgeRegistryEntryNode<Item, S, B> {
 
-    public static final DefaultParser<Item> DEFAULT_PARSER = (node, context) -> Items.AIR;
+    public static final DefaultParser<Item, Object> DEFAULT_PARSER = (node, context) -> Items.AIR;
     public static final DirectSuggestor.Static<Item> DEFAULT_SUGGESTOR = createSuggestProviderFromRegistry(Item.REGISTRY);
     public ItemSelectorNode(@Nonnull String name) {
         super(name);
@@ -59,13 +59,13 @@ public class ItemSelectorNode extends ForgeRegistryEntryNode<Item> {
     }
 
     @Override
-    public Item parse(@Nonnull final String token, @Nonnull final CommandContext context) throws NickelException {
+    public Item parse(@Nonnull final String token, @Nonnull final CommandContext<? extends S> context) throws NickelException {
         return getItemFromToken(currentBranch, this, token);
     }
 
     @Nonnull
     public static Item getItemFromToken(final @Nonnull CommandBranch branch,
-                                        final @Nonnull IDocumentaryNode node,
+                                        final @Nonnull IDocumentaryNode<?,?> node,
                                         final @Nonnull String token) throws NickelSyntaxException {
         final @Nonnull ResourceLocation id = new ResourceLocation(token);
 

@@ -39,14 +39,14 @@ import java.util.List;
  * 智能节点，可以实现智能分支。
  * @author QiguaiAAAA
  */
-public interface ISmartNode extends ICommandNode{
+public interface ISmartNode<S,B> extends ICommandNode<S,B>{
     /**
      * 当前提供的参数是否与该节点匹配，如果匹配则会走当前节点。
      * @implSpec  不应当有副作用。
      * @param input 当前命令的输入。
      * @return 是否匹配。
      */
-    boolean claims(@Nonnull final InputReader input);
+    boolean claims(@Nonnull final InputReader<? extends S> input);
 
     /**
      * 设置匹配器，用于自定义节点匹配。
@@ -54,5 +54,5 @@ public interface ISmartNode extends ICommandNode{
      * @param checker 一个匹配器，是一个传入了{@link List<String>}和{@link CommandContext}并返回{@link Boolean}的函数，相当于一个{@link #claims(InputReader)}函数。
      * @throws UnsupportedOperationException 若不支持设置自定义的匹配器则抛出。
      */
-    void setClaimer(@Nullable final Claimer checker);
+    void setClaimer(@Nullable final Claimer<? super S> checker);
 }

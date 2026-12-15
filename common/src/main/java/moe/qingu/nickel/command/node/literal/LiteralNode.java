@@ -28,12 +28,11 @@
 package moe.qingu.nickel.command.node.literal;
 
 import moe.qingu.nickel.command.exception.NickelException;
-import moe.qingu.nickel.command.exception.NickelRawMCException;
+import moe.qingu.nickel.command.exception.NickelPermissionException;
 import moe.qingu.nickel.reader.InputReader;
 import moe.qingu.nickel.command.suggestor.Suggestion;
 import moe.qingu.nickel.command.utils.Claimer;
 import moe.qingu.nickel.text.builder.TextBuilder;
-import net.minecraft.command.CommandException;
 import moe.qingu.nickel.command.context.ExecuteContext;
 import moe.qingu.nickel.command.context.SuggestContext;
 import moe.qingu.nickel.command.node.IDocumentaryNode;
@@ -55,7 +54,7 @@ import static moe.qingu.nickel.text.Texts.translation;
  * @see LiteralsNode
  * @author QiguaiAAAA
  */
-public class LiteralNode extends PermitNode implements ISmartNode, IDocumentaryNode {
+public class LiteralNode<S,B> extends PermitNode<S,B> implements ISmartNode<S,B>, IDocumentaryNode<S,B> {
 
     protected final @Nonnull String literal;
 
@@ -73,7 +72,7 @@ public class LiteralNode extends PermitNode implements ISmartNode, IDocumentaryN
     }
 
     @Override
-    public boolean claims(@Nonnull final InputReader input) {
+    public boolean claims(@Nonnull final InputReader<? extends S> input) {
         if(claimer !=null) return claimer.test(input);
         if(!input.isRemainingEmpty()) return literal.equals(input.readToken());
         else return false;
@@ -85,8 +84,9 @@ public class LiteralNode extends PermitNode implements ISmartNode, IDocumentaryN
     }
 
     @Override
-    public void execute(@Nonnull final InputReader input, @Nonnull final ExecuteContext context) throws NickelException {
-        if(!checkPermission(context)) throw new NickelRawMCException(new CommandException("nickel.command.functional.permit.denied"));
+    public void execute(@Nonnull final InputReader<? extends S> input,
+                        @Nonnull final ExecuteContext<? extends S> context) throws NickelException {
+        if(!checkPermission(context)) throw new NickelPermissionException();
         final @Nonnull String token = input.readToken();
         if(!literal.equals(token)) input.panic(translation("nickel.command.functional.literal.non_match").arg(this.literal,token));
         if(childNode != null) context.enter(childNode);
@@ -94,7 +94,8 @@ public class LiteralNode extends PermitNode implements ISmartNode, IDocumentaryN
 
     @Nullable
     @Override
-    public Suggestion suggest(@Nonnull final InputReader input, @Nonnull final SuggestContext context) throws NickelException {
+    public Suggestion suggest(@Nonnull final InputReader<? extends S> input,
+                              @Nonnull final SuggestContext<? extends S,? extends B> context) throws NickelException {
         if(!input.isRemainingEmpty()){
             final @Nonnull String token = input.readToken();
             if(!input.canRead()) return literal.startsWith(token)? new Suggestion(this,Collections.singletonList(literal)):null;

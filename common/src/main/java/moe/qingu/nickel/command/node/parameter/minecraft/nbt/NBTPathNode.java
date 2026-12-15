@@ -41,24 +41,24 @@ import javax.annotation.Nonnull;
 /**
  * @author QGMoe
  */
-public class NBTPathNode extends ParameterNode<NBTPath> {
+public class NBTPathNode<S,B> extends ParameterNode<NBTPath,S,B> {
     public NBTPathNode(@Nonnull final String name) {
         super(name);
     }
 
     @Override
-    public boolean accepts(@Nonnull final InputReader input) throws NickelException {
+    public boolean accepts(@Nonnull final InputReader<? extends S> input) throws NickelException {
         return Acceptor.REQUIRE_ONE_TOKEN.check(this,input);
     }
 
     @Override
-    public NBTPath parse(@Nonnull final InputReader input) throws NickelException {
+    public NBTPath parse(@Nonnull final InputReader<? extends S> input) throws NickelException {
         input.skipWhitespaces();
         return NBTPathReader.readPathFromInput(input);
     }
 
     @Override
-    public void scan(@Nonnull final InputReader input) throws NickelException, NickelScanEOFSignal {
+    public void scan(@Nonnull final InputReader<? extends S> input) throws NickelException, NickelScanEOFSignal {
         input.skipWhitespaces();
         NBTPathScanner.scanPathFromInput(input);
     }

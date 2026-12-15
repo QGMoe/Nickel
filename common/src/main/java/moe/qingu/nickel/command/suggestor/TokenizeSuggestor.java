@@ -40,29 +40,34 @@ import java.util.function.BiFunction;
 /**
  * @author QGMoe
  */
-public final class TokenizeSuggestor<P> implements Suggestor<P> {
+public final class TokenizeSuggestor<P,S,B> implements Suggestor<P,S,B> {
 
     private final int counts;
-    private final @Nonnull BiFunction<String[], SuggestContext, List<String>> provider;
+    private final @Nonnull BiFunction<String[],? super SuggestContext<? extends S,? extends B>, List<String>> provider;
 
-    private TokenizeSuggestor(final int counts, @Nonnull BiFunction<String[], SuggestContext, List<String>> provider) {
+    private TokenizeSuggestor(final int counts,
+                              @Nonnull BiFunction<String[],? super SuggestContext<? extends S,? extends B>, List<String>> provider) {
         this.counts = counts;
         this.provider = provider;
     }
 
     @Nonnull
-    public static <P> TokenizeSuggestor<P> of(final int counts, final @Nonnull BiFunction<String[], SuggestContext, List<String>> provider) {
+    public static <P,S,B> TokenizeSuggestor<P,S,B> of(final int counts,
+                                                      final @Nonnull BiFunction<String[],? super SuggestContext<? extends S,? extends B>, List<String>> provider) {
         return new TokenizeSuggestor<>(counts, provider);
     }
 
     @Nonnull
-    public static <P> TokenizeSuggestor<P> of(final @Nonnull BiFunction<String, SuggestContext, List<String>> provider) {
+    public static <P,S,B> TokenizeSuggestor<P,S,B> of(final @Nonnull BiFunction<String,? super SuggestContext<? extends S,? extends B>, List<String>> provider) {
         return new TokenizeSuggestor<>(1, (tokens, context) -> provider.apply(tokens[0], context));
     }
 
     @Nonnull
     @Override
-    public List<String> provide(final @Nonnull ParameterNode<P> node, @Nonnull final InputReader inputReader, final int beginIndex, @Nonnull final SuggestContext suggestContext) {
+    public List<String> provide(final @Nonnull ParameterNode<P,?,?> node,
+                                @Nonnull final InputReader<? extends S> inputReader,
+                                final int beginIndex,
+                                @Nonnull final SuggestContext<? extends S,? extends B> suggestContext) {
         try {
             inputReader.setCursor(beginIndex);
             final ArrayList<String> tokens = new ArrayList<>();

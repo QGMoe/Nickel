@@ -42,7 +42,7 @@ import static moe.qingu.nickel.text.Texts.translation;
 /**
  * @author QiguaiAAAA
  */
-public class FluidSelectorNode extends TokenizeParameterNode.Single<Fluid> {
+public class FluidSelectorNode<S, B> extends TokenizeParameterNode.Single<Fluid, S, B> {
 
     public static final Suggestor<Fluid> DEFAULT_SUGGESTOR = DirectSuggestor.of(FluidRegistry.getRegisteredFluids().keySet());
 
@@ -52,7 +52,7 @@ public class FluidSelectorNode extends TokenizeParameterNode.Single<Fluid> {
     }
 
     @Override
-    public Fluid parse(@Nonnull final String token, @Nonnull final CommandContext context) throws NickelException {
+    public Fluid parse(@Nonnull final String token, @Nonnull final CommandContext<? extends S> context) throws NickelException {
         final Fluid fluid = FluidRegistry.getFluid(token);
         if(fluid == null) return context.input.panic(translation("nickel.command.parameter.fluid.invalid",token));
         return fluid;

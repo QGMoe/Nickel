@@ -40,12 +40,15 @@ import java.util.stream.Stream;
  * @author QGMoe
  */
 @FunctionalInterface
-public interface Suggestor<P> {
+public interface Suggestor<P,S,B> {
     @Nonnull
-    List<String> provide(final @Nonnull ParameterNode<P> node, final @Nonnull InputReader inputReader, final int beginIndex, final @Nonnull SuggestContext suggestContext);
+    List<String> provide(final @Nonnull ParameterNode<P,?,?> node,
+                         final @Nonnull InputReader<? extends S> inputReader,
+                         final int beginIndex,
+                         final @Nonnull SuggestContext<? extends S,? extends B> suggestContext);
 
     @Nonnull
-    default Suggestor<P> with(final @Nonnull Suggestor<P> suggestor){
+    default Suggestor<P,S,B> with(final @Nonnull Suggestor<P,? super S,? super B> suggestor){
         return ((node, inputReader, beginIndex, suggestContext) ->
                 Stream.concat(this.provide(node,inputReader,beginIndex,suggestContext).stream(),
                         suggestor.provide(node,inputReader,beginIndex,suggestContext).stream())
@@ -55,7 +58,9 @@ public interface Suggestor<P> {
     }
 
     @Nonnull
-    static List<String> cleanup(final @Nonnull Stream<String> suggestions,final @Nonnull InputReader input,final int beginIndex){
+    static List<String> cleanup(final @Nonnull Stream<String> suggestions,
+                                final @Nonnull InputReader<?> input,
+                                final int beginIndex){
         final @Nonnull String subInput = input.getSubInput(beginIndex).replaceAll("\\s+"," ");
         final int lastTokenBegin = subInput.lastIndexOf(' ')+1;
         return suggestions.map(String::trim)

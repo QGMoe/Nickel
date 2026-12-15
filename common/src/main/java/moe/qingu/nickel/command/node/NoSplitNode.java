@@ -34,10 +34,10 @@ import javax.annotation.Nonnull;
 /**
  * @author QiguaiAAAA
  */
-public abstract class NoSplitNode implements ICommandNode {
-    protected ICommandNode childNode;
+public abstract class NoSplitNode<S,B> implements ICommandNode<S,B> {
+    protected ICommandNode<? super S,? super B> childNode;
 
-    public void setChildNode(final ICommandNode child){
+    public void setChildNode(final ICommandNode<? super S,? super B> child){
         childNode = child;
     }
 

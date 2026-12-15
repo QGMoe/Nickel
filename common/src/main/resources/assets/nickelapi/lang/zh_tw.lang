@@ -130,8 +130,6 @@ nickel.command.nbt.path.node.method=路徑方法節點
 nickel.command.functional.permit.denied=因您的權限不足，該命令無法執行
 nickel.command.functional.literal.non_match=命令預期的字面量是 %s ，但是您輸入了 %s
 
-nickel.command.execute.argument_not_empty=多餘的輸入：%s
-
 nickel.command.context.get.non_entity=沒有匹配到任何符合條件的實體
 nickel.command.context.get.unknown_argument.entity=嘗試從執行上下文獲取一個實體時出現了一個意外的錯誤：未知的物件類型 %s
 nickel.command.context.get.unknown_argument.entities=嘗試從執行上下文獲取實體們時出現了一個意外的錯誤：未知的物件類型 %s

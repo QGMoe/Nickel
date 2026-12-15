@@ -44,7 +44,7 @@ import static moe.qingu.nickel.util.StringUtils.stringOf;
 /**
  * @author QGMoe
  */
-public class NBTCompoundNode extends ParameterNode<NBTTagCompound> {
+public class NBTCompoundNode<S,B> extends ParameterNode<NBTTagCompound,S,B> {
     public NBTCompoundNode(@Nonnull final String name) {
         super(name);
     }
@@ -62,7 +62,7 @@ public class NBTCompoundNode extends ParameterNode<NBTTagCompound> {
     }
 
     @Override
-    public boolean accepts(@Nonnull final InputReader input) throws NickelException {
+    public boolean accepts(@Nonnull final InputReader<? extends S> input) throws NickelException {
         if(Acceptor.REQUIRE_ONE_TOKEN.check(this, input)){
             final int begin = input.getCursor();
             final String token = input.readToken();
@@ -73,13 +73,13 @@ public class NBTCompoundNode extends ParameterNode<NBTTagCompound> {
     }
 
     @Override
-    public NBTTagCompound parse(@Nonnull final InputReader input) throws NickelException {
+    public NBTTagCompound parse(@Nonnull final InputReader<? extends S> input) throws NickelException {
         input.skipWhitespaces();
         return SNBTReader.readSingleNBTFromInput(input);
     }
 
     @Override
-    public void scan(@Nonnull final InputReader input) throws NickelException, NickelScanEOFSignal {
+    public void scan(@Nonnull final InputReader<? extends S> input) throws NickelException, NickelScanEOFSignal {
         input.skipWhitespaces();
         SNBTScanner.scanSingleNBTFromInput(input);
     }

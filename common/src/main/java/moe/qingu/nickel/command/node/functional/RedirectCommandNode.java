@@ -30,6 +30,8 @@ package moe.qingu.nickel.command.node.functional;
 import com.google.common.annotations.Beta;
 import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.exception.NickelRawMCException;
+import moe.qingu.nickel.command.source.McServerCommandSource;
+import moe.qingu.nickel.command.source.McSuggestionBackground;
 import moe.qingu.nickel.reader.InputReader;
 import moe.qingu.nickel.command.suggestor.Suggestion;
 import net.minecraft.command.CommandException;
@@ -44,7 +46,7 @@ import javax.annotation.Nullable;
  * @author QiguaiAAAA
  */
 @Beta
-public class RedirectCommandNode extends RunCommandNode{
+public class RedirectCommandNode<S extends McServerCommandSource,B extends McSuggestionBackground> extends RunCommandNode<S,B>{
 
     protected final String targetCommandName;
 
@@ -53,7 +55,8 @@ public class RedirectCommandNode extends RunCommandNode{
     }
 
     @Override
-    public void execute(@Nonnull final InputReader input, @Nonnull final ExecuteContext context) throws NickelException {
+    public void execute(@Nonnull final InputReader<? extends S> input,
+                        @Nonnull final ExecuteContext<? extends S> context) throws NickelException {
         try {
             final ICommand icommand = getCommand(targetCommandName,context);
             runCommand(icommand,input,context);
@@ -64,8 +67,9 @@ public class RedirectCommandNode extends RunCommandNode{
 
     @Nullable
     @Override
-    public Suggestion suggest(@Nonnull final InputReader input, @Nonnull final SuggestContext context) throws NickelException {
-        final ICommand icommand = context.getServer().getCommandManager().getCommands().get(targetCommandName);
+    public Suggestion suggest(@Nonnull final InputReader<? extends S> input,
+                              @Nonnull final SuggestContext<? extends S,? extends B> context) throws NickelException {
+        final ICommand icommand = context.source.getServer().getCommandManager().getCommands().get(targetCommandName);
         if(icommand == null) return null;
         return getCommandSuggest(icommand,input,context);
     }

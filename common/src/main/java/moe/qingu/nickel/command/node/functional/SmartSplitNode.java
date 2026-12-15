@@ -35,7 +35,7 @@ import moe.qingu.nickel.text.ImmutableText;
 import moe.qingu.nickel.text.builder.TextBuilder;
 import moe.qingu.nickel.command.context.ExecuteContext;
 import moe.qingu.nickel.command.context.SuggestContext;
-import moe.qingu.nickel.command.exception.NickelSyntaxException;
+import moe.qingu.nickel.command.exception.syntax.NickelSyntaxException;
 import moe.qingu.nickel.command.node.ICommandNode;
 import moe.qingu.nickel.command.node.IDocumentaryNode;
 import moe.qingu.nickel.command.node.ISmartNode;
@@ -57,9 +57,9 @@ import static moe.qingu.nickel.text.Texts.plain;
  * @see ISmartNode
  * @author QiguaiAAAA
  */
-public class SmartSplitNode extends NoSplitNode implements IDocumentaryNode {
-    protected final List<ISmartNode> nodeList = new ArrayList<>();
-    protected final Map<ICommandNode,CommandBranch> branchMap = new HashMap<>();
+public class SmartSplitNode<S,B> extends NoSplitNode<S,B> implements IDocumentaryNode<S,B> {
+    protected final List<ISmartNode<? super S,? super B>> nodeList = new ArrayList<>();
+    protected final Map<ICommandNode<? super S,? super B>,CommandBranch> branchMap = new HashMap<>();
     protected SplitCommandBranch curBranch;
     protected TextBuilder<?> document;
 
@@ -68,13 +68,13 @@ public class SmartSplitNode extends NoSplitNode implements IDocumentaryNode {
      * @param node 智能节点
      * @throws NullPointerException 当传入的智能节点参数为 null 时
      */
-    public void addSmartNode(@Nonnull final ISmartNode node){
+    public void addSmartNode(@Nonnull final ISmartNode<? super S,? super B> node){
         nodeList.add(Objects.requireNonNull(node));
     }
 
     @Nullable
-    protected ICommandNode findNextNode(@Nonnull final InputReader input){
-        for(final @Nonnull ISmartNode node:nodeList){
+    protected ICommandNode<? super S,? super B> findNextNode(@Nonnull final InputReader<? extends S> input){
+        for(final @Nonnull ISmartNode<? super S,? super B> node:nodeList){
             final int cur = input.getCursor();
             try {
                 if(node.claims(input)){
@@ -88,8 +88,9 @@ public class SmartSplitNode extends NoSplitNode implements IDocumentaryNode {
     }
 
     @Override
-    public void execute(@Nonnull final InputReader input, @Nonnull final ExecuteContext context) throws NickelException {
-        final ICommandNode node = findNextNode(input);
+    public void execute(@Nonnull final InputReader<? extends S> input,
+                        @Nonnull final ExecuteContext<? extends S> context) throws NickelException {
+        final ICommandNode<? super S,? super B> node = findNextNode(input);
         if(node == null) throw new NickelSyntaxException(curBranch,this);
         final CommandBranch branch = branchMap.get(node);
         if(branch == null || branch == curBranch) context.enter(node);
@@ -101,9 +102,10 @@ public class SmartSplitNode extends NoSplitNode implements IDocumentaryNode {
 
     @Nullable
     @Override
-    public Suggestion suggest(@Nonnull final InputReader input, @Nonnull final SuggestContext context) throws NickelException {
+    public Suggestion suggest(@Nonnull final InputReader<? extends S> input,
+                              @Nonnull final SuggestContext<? extends S,? extends B> context) throws NickelException {
         if(!input.isRemainingEmpty()){ //Smart 的位置不需要建议
-            final ICommandNode node = findNextNode(input);
+            final ICommandNode<? super S,? super B> node = findNextNode(input);
             if (node == null) return null;
             final CommandBranch branch = branchMap.get(node);
             if(branch == null || branch == curBranch) return context.enter(node);

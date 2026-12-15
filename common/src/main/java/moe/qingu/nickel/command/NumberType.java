@@ -52,14 +52,15 @@ public final class NumberType<N extends Number> {
     public static final NumberType<BigInteger> BIG_INTEGER = new NumberType<>(s -> new ComparableNumberNodeBuilder<>(s, BigIntegerNode::new));
     public static final NumberType<BigDecimal> BIG_DECIMAL = new NumberType<>(s -> new ComparableNumberNodeBuilder<>(s, BigDecimalNode::new));
 
-    private final Function<String, NumberNodeBuilder<N, NumberNode<N>>> factory;
+    private final Function<String, NumberNodeBuilder<Object,Object,N, NumberNode<N,Object,Object>>> factory;
 
-    public NumberType(@Nonnull Function<String, NumberNodeBuilder<N,NumberNode<N>>> factory) {
+    public NumberType(@Nonnull Function<String, NumberNodeBuilder<Object,Object,N,NumberNode<N,Object,Object>>> factory) {
         this.factory = factory;
     }
 
     @Nonnull
-    public NumberNodeBuilder<N,NumberNode<N>> create(@Nonnull String name){
-        return factory.apply(name);
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public <S,B> NumberNodeBuilder<S,B,N,NumberNode<N,S,B>> create(@Nonnull String name){
+        return (NumberNodeBuilder<S, B, N, NumberNode<N,S,B>>) (NumberNodeBuilder) factory.apply(name);
     }
 }

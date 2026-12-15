@@ -29,7 +29,7 @@ package moe.qingu.nickel.command.node.parameter.generic;
 
 import moe.qingu.nickel.command.context.CommandContext;
 import moe.qingu.nickel.command.exception.NickelException;
-import moe.qingu.nickel.command.exception.NickelSyntaxException;
+import moe.qingu.nickel.command.exception.syntax.NickelSyntaxException;
 import moe.qingu.nickel.command.node.parameter.TokenizeParameterNode;
 
 import javax.annotation.Nonnull;
@@ -37,7 +37,7 @@ import javax.annotation.Nonnull;
 /**
  * @author QGMoe
  */
-public class EnumNode<T extends Enum<T>> extends TokenizeParameterNode.Single<T> {
+public class EnumNode<T extends Enum<T>,S,B> extends TokenizeParameterNode.Single<T,S,B> {
     protected final Class<T> t;
     protected String typeTranslationKey;
 
@@ -51,7 +51,7 @@ public class EnumNode<T extends Enum<T>> extends TokenizeParameterNode.Single<T>
     }
 
     @Override
-    public T parse(@Nonnull final String token, @Nonnull final CommandContext context) throws NickelException {
+    public T parse(@Nonnull final String token, @Nonnull final CommandContext<? extends S> context) throws NickelException {
         try {
             return Enum.valueOf(t,token);
         }catch (final @Nonnull IllegalArgumentException ignored){

@@ -35,7 +35,7 @@ import javax.annotation.Nullable;
 /**
  * @author QGMoe
  */
-public class EnumNodeBuilder<E extends Enum<E>> extends ParameterNodeBuilder<E, EnumNode<E>,EnumNodeBuilder<E>>{
+public class EnumNodeBuilder<S,B,E extends Enum<E>> extends ParameterNodeBuilder<S,B,E, EnumNode<E,S,B>,EnumNodeBuilder<S,B,E>>{
     protected final @Nonnull Class<E> cls;
     protected String typeTranslationKey;
 
@@ -50,15 +50,15 @@ public class EnumNodeBuilder<E extends Enum<E>> extends ParameterNodeBuilder<E, 
     }
 
     @Nonnull
-    public EnumNodeBuilder<E> translateType(final @Nullable String typeTranslationKey){
+    public EnumNodeBuilder<S,B,E> translateType(final @Nullable String typeTranslationKey){
         this.typeTranslationKey = typeTranslationKey;
         return this;
     }
 
     @Nonnull
     @Override
-    protected EnumNode<E> buildInstance() {
-        final @Nonnull EnumNode<E> node = new EnumNode<>(name,cls);
+    protected EnumNode<E,S,B> buildInstance() {
+        final @Nonnull EnumNode<E,S,B> node = new EnumNode<>(name,cls);
         if(typeTranslationKey != null) node.setTypeTranslationKey(typeTranslationKey);
         return node;
     }

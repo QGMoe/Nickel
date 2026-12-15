@@ -28,16 +28,10 @@
 package moe.qingu.nickel.command.context;
 
 import moe.qingu.nickel.command.exception.NickelException;
-import moe.qingu.nickel.command.exception.NickelRuntimeException;
 import moe.qingu.nickel.command.node.ICommandNode;
 import moe.qingu.nickel.reader.InputReader;
-import net.minecraft.command.CommandBase;
 import net.minecraft.command.CommandException;
-import net.minecraft.command.ICommand;
-import net.minecraft.command.ICommandSender;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.player.EntityPlayerMP;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.math.BlockPos;
 import moe.qingu.nickel.command.node.parameter.ParameterNode;
 
@@ -53,26 +47,28 @@ import java.util.Optional;
 import java.util.Queue;
 import java.util.function.Function;
 
-import static moe.qingu.nickel.text.Texts.translation;
-
 /**
  * @author QiguaiAAAA
  */
-public final class ExecuteContext extends CommandContext{
+public final class ExecuteContext<S> extends CommandContext<S>{
     private static final Function<String,String> OnNoContextFound = k->{
         throw new IllegalArgumentException("Context "+k+" doesn't exist!");
     };
 
+    final @Nonnull ContextStack<ICommandNode<? super S,?>> nodeContext = new ContextStack<>();
     private final Map<String,Object> contexts = new HashMap<>();
 
-    public ExecuteContext(@Nonnull final InputReader context,
-                          @Nonnull final ICommand command,
-                          @Nonnull final MinecraftServer server,
-                          @Nonnull final ICommandSender sender) {
-        super(context,command, server, sender);
+    public ExecuteContext(@Nonnull final InputReader<S> context, @Nonnull final S source) {
+        super(context, source);
     }
 
-    public void enter(final @Nonnull ICommandNode node) throws NickelException {
+    @Nullable
+    @Override
+    public ICommandNode<? super S, ?> getCurrentNode() {
+        return nodeContext.isEmpty()? null:nodeContext.context.peek();
+    }
+
+    public void enter(final @Nonnull ICommandNode<? super S,?> node) throws NickelException {
         this.nodeContext.context.push(node);
         try(@Nonnull final ContextStack<?> ignored = this.nodeContext){
             final int begin = input.getCursor();
@@ -195,22 +191,5 @@ public final class ExecuteContext extends CommandContext{
     @Nonnull
     public Map<String, Object> getContexts() {
         return contexts;
-    }
-
-    @Nonnull
-    public EntityPlayerMP getSenderAsPlayer() throws NickelException {
-        if (sender instanceof EntityPlayerMP) {
-            return (EntityPlayerMP)sender;
-        } else {
-            throw new NickelRuntimeException(() -> translation("commands.generic.player.unspecified"));
-        }
-    }
-
-    public void notifyCommandListener(@Nonnull final String translationKey,final Object... translationArgs){
-        CommandBase.notifyCommandListener(sender,command,translationKey,translationArgs);
-    }
-
-    public void notifyCommandListener(final int flags,@Nonnull final String translationKey,final Object... translationArgs){
-        CommandBase.notifyCommandListener(sender,command,flags,translationKey,translationArgs);
     }
 }

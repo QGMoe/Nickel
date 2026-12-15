@@ -35,7 +35,8 @@ import java.util.function.Function;
 /**
  * @author QiguaiAAAA
  */
-public class ComparableNumberNodeBuilder<N extends Number & Comparable<N>, T extends NumberNode<N>> extends NumberNodeBuilder<N,T> {
+public class ComparableNumberNodeBuilder<S,B,N extends Number & Comparable<N>, T extends NumberNode<N,S,B>>
+        extends NumberNodeBuilder<S,B,N,T> {
 
     public ComparableNumberNodeBuilder(@Nonnull final String name, @Nonnull final Function<String, T> builder) {
         super(name, builder);

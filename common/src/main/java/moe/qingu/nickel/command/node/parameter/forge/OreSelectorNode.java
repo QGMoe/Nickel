@@ -43,7 +43,7 @@ import static moe.qingu.nickel.text.Texts.translation;
 /**
  * @author QiguaiAAAA
  */
-public class OreSelectorNode extends TokenizeParameterNode.Single<OreDictionaryEntry> {
+public class OreSelectorNode<S, B> extends TokenizeParameterNode.Single<OreDictionaryEntry, S,B> {
 
     public static final Suggestor<OreDictionaryEntry> DEFAULT_SUGGESTOR = DirectSuggestor.of(OreDictionary.getOreNames());
 
@@ -70,7 +70,8 @@ public class OreSelectorNode extends TokenizeParameterNode.Single<OreDictionaryE
     }
 
     @Override
-    public OreDictionaryEntry parse(@Nonnull final String token, @Nonnull final CommandContext context) throws NickelException {
+    public OreDictionaryEntry parse(@Nonnull final String token,
+                                    @Nonnull final CommandContext<? extends S> context) throws NickelException {
         final OreDictionaryEntry entry = OreDictionaryEntry.get(token);
         if(entry == null) return context.input.panic(translation("nickel.command.parameter.ore_directory.invalid",token));
         return entry;
@@ -80,7 +81,7 @@ public class OreSelectorNode extends TokenizeParameterNode.Single<OreDictionaryE
      * @see OreDictionary#registerOreImpl(String, ItemStack)
      */
     @Override
-    public boolean accepts(@Nonnull final String token, @Nonnull final CommandContext context) throws NickelException {
+    public boolean accepts(@Nonnull final String token, @Nonnull final CommandContext<? extends S> context) throws NickelException {
         if("Unknown".equals(token)) return context.input.panic(translation("nickel.command.parameter.ore_directory.invalid",token));
         return true;
     }

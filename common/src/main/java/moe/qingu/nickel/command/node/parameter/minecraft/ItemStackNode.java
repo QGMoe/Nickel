@@ -47,13 +47,14 @@ import javax.annotation.Nonnull;
 /**
  * @author QiguaiAAAA
  */
-public class ItemStackNode extends ParameterNode<ItemStack> {
-    public static final DefaultParser<ItemStack> DEFAULT_PARSER = (node, context) -> new ItemStack(Items.AIR,1);
+public class ItemStackNode<S,B> extends ParameterNode<ItemStack,S,B> {
+    public static final DefaultParser<ItemStack, Object> DEFAULT_PARSER =
+            (node, context) -> new ItemStack(Items.AIR,1);
     public static final Claimer CLAIMER_WITH_NBT = Claimers.matchOnlyFirstToken(arg->{
         final String[] split = arg.split("\\{",2);
         return split.length == 1 && Claimers.isResourceLocation(arg) || split.length == 2 && Claimers.isResourceLocation(split[0]);
     });
-    public static final DirectSuggestor<ItemStack> DEFAULT_SUGGESTOR = DirectSuggestor.of(ItemSelectorNode.DEFAULT_SUGGESTOR.getData());
+    public static final DirectSuggestor.Static<ItemStack> DEFAULT_SUGGESTOR = DirectSuggestor.of(ItemSelectorNode.DEFAULT_SUGGESTOR.getData());
 
     protected boolean allowNBT = true;
     protected int count = 1;
@@ -91,7 +92,7 @@ public class ItemStackNode extends ParameterNode<ItemStack> {
     }
 
     @Override
-    public ItemStack parse(@Nonnull final InputReader input) throws NickelException {
+    public ItemStack parse(@Nonnull final InputReader<? extends S> input) throws NickelException {
         if(!allowNBT){
             final @Nonnull Item item = ItemSelectorNode.getItemFromToken(currentBranch, this, input.readToken());
             return new ItemStack(item,count,meta);
@@ -100,13 +101,13 @@ public class ItemStackNode extends ParameterNode<ItemStack> {
 
 
     @Override
-    public void scan(@Nonnull final InputReader input) throws NickelException, NickelScanEOFSignal {
+    public void scan(@Nonnull final InputReader<? extends S> input) throws NickelException, NickelScanEOFSignal {
         if(!allowNBT) input.skipContents();
         else scanStackWithNBT(input);
     }
 
     @Nonnull
-    public ItemStack readStackWithNBT(@Nonnull final InputReader input) throws NickelException {
+    public ItemStack readStackWithNBT(@Nonnull final InputReader<? extends S> input) throws NickelException {
         input.skipWhitespaces();
         final int begin = input.getCursor();
         while (input.canRead() && !Character.isWhitespace(input.peek()) && input.peek() != '{') input.skip();
@@ -119,14 +120,14 @@ public class ItemStackNode extends ParameterNode<ItemStack> {
         return stack;
     }
 
-    public static void scanStackWithNBT(@Nonnull final InputReader input) throws NickelException, NickelScanEOFSignal {
+    public static void scanStackWithNBT(@Nonnull final InputReader<?> input) throws NickelException, NickelScanEOFSignal {
         input.skipWhitespaces();
         while (input.canRead() && !Character.isWhitespace(input.peek()) && input.peek() != '{') input.skip();
         if(input.canRead() && !Character.isWhitespace(input.peek())) SNBTScanner.scanSingleNBTFromInput(input);
     }
 
     @Override
-    public boolean accepts(@Nonnull final InputReader input) throws NickelException {
+    public boolean accepts(@Nonnull final InputReader<? extends S> input) throws NickelException {
         return Acceptor.REQUIRE_ONE_TOKEN.check(this, input); //由于具体检查比较复杂，这里就简单检查一下
     }
 }

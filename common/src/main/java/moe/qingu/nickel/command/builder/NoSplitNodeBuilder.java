@@ -36,26 +36,27 @@ import javax.annotation.Nullable;
 /**
  * @author QiguaiAAAA
  */
-public abstract class NoSplitNodeBuilder<N extends NoSplitNode, S extends NoSplitNodeBuilder<N, S>> implements INodeBuilder<N> {
-    protected INodeBuilder<?> childNode;
-    protected ICommandNode bakedChildNode;
+public abstract class NoSplitNodeBuilder<SOURCE,BACKGROUND,N extends NoSplitNode<SOURCE,BACKGROUND>,
+        SELF extends NoSplitNodeBuilder<SOURCE,BACKGROUND,N, SELF>> implements INodeBuilder<SOURCE,BACKGROUND,N> {
+    protected INodeBuilder<? super SOURCE,? super BACKGROUND, ICommandNode<? super SOURCE,? super BACKGROUND>> childNode;
+    protected ICommandNode<? super SOURCE,? super BACKGROUND> bakedChildNode;
 
     @Nonnull
     @SuppressWarnings("unchecked")
-    public S then(@Nonnull final INodeBuilder<?> childNode) {
+    public SELF then(@Nonnull final INodeBuilder<? super SOURCE,? super BACKGROUND, ICommandNode<? super SOURCE, ? super BACKGROUND>> childNode) {
         this.childNode = childNode;
-        return (S) this;
+        return (SELF) this;
     }
 
     @Nonnull
     @SuppressWarnings("unchecked")
-    public S then(@Nonnull final ICommandNode childNode) {
+    public SELF then(@Nonnull final ICommandNode<? super SOURCE,? super BACKGROUND> childNode) {
         this.bakedChildNode = childNode;
-        return (S) this;
+        return (SELF) this;
     }
 
     @Nullable
-    protected final ICommandNode buildChildNode(){
+    protected final ICommandNode<? super SOURCE,? super BACKGROUND> buildChildNode(){
         if(childNode == null && bakedChildNode == null) return null;
         return bakedChildNode != null ? bakedChildNode : childNode.build();
     }

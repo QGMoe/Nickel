@@ -37,16 +37,16 @@ import java.util.List;
  * @author QGMoe
  */
 public final class Suggestion {
-    private final IDocumentaryNode from;
+    private final IDocumentaryNode<?,?> from;
     private final List<String> suggestions;
 
-    public Suggestion(final @Nullable IDocumentaryNode from, @Nonnull List<String> suggestions) {
+    public Suggestion(final @Nullable IDocumentaryNode<?,?> from, @Nonnull List<String> suggestions) {
         this.from = from;
         this.suggestions = suggestions;
     }
 
     @Nullable
-    public IDocumentaryNode getFrom() {
+    public IDocumentaryNode<?,?> getFrom() {
         return from;
     }
 

@@ -41,7 +41,7 @@ import java.util.stream.Stream;
 /**
  * @author QiguaiAAAA
  */
-public class StringNodeBuilder extends ParameterNodeBuilder<String, StringNode,StringNodeBuilder> {
+public class StringNodeBuilder<S,B> extends ParameterNodeBuilder<S,B,String, StringNode<S,B>,StringNodeBuilder<S,B>> {
     protected StringNode.Mode mode = StringNode.Mode.STRING;
     protected Pattern pattern;
     protected Set<String> whitelist;
@@ -56,31 +56,31 @@ public class StringNodeBuilder extends ParameterNodeBuilder<String, StringNode,S
     }
 
     @Nonnull
-    public StringNodeBuilder mode(final @Nonnull StringNode.Mode mode){
+    public StringNodeBuilder<S,B> mode(final @Nonnull StringNode.Mode mode){
         this.mode = Objects.requireNonNull(mode);
         return this;
     }
 
     @Nonnull
-    public StringNodeBuilder pattern(@Nonnull final String regex){
+    public StringNodeBuilder<S,B> pattern(@Nonnull final String regex){
         return this.pattern(Pattern.compile(regex));
     }
 
     @Nonnull
-    public StringNodeBuilder pattern(@Nonnull final Pattern pattern){
+    public StringNodeBuilder<S,B> pattern(@Nonnull final Pattern pattern){
         this.pattern = pattern;
         return this;
     }
 
     @Nonnull
-    public StringNodeBuilder allow(@Nonnull final String value){
+    public StringNodeBuilder<S,B> allow(@Nonnull final String value){
         if(whitelist == null) whitelist = new HashSet<>();
         whitelist.add(Objects.requireNonNull(value));
         return this;
     }
 
     @Nonnull
-    public StringNodeBuilder allow(@Nonnull final String... values){
+    public StringNodeBuilder<S,B> allow(@Nonnull final String... values){
         for (@Nullable String s : values) {
             allow(Objects.requireNonNull(s));
         }
@@ -88,21 +88,21 @@ public class StringNodeBuilder extends ParameterNodeBuilder<String, StringNode,S
     }
 
     @Nonnull
-    public StringNodeBuilder allow(@Nonnull final Collection<String> values){
+    public StringNodeBuilder<S,B> allow(@Nonnull final Collection<String> values){
         if(whitelist == null) whitelist = new HashSet<>();
         whitelist.addAll(Objects.requireNonNull(values));
         return this;
     }
 
     @Nonnull
-    public StringNodeBuilder deny(@Nonnull final String value){
+    public StringNodeBuilder<S,B> deny(@Nonnull final String value){
         if(blacklist == null) blacklist = new HashSet<>();
         blacklist.add(Objects.requireNonNull(value));
         return this;
     }
 
     @Nonnull
-    public StringNodeBuilder deny(@Nonnull final String... values){
+    public StringNodeBuilder<S,B> deny(@Nonnull final String... values){
         for (@Nullable String value : values) {
             deny(Objects.requireNonNull(value));
         }
@@ -110,7 +110,7 @@ public class StringNodeBuilder extends ParameterNodeBuilder<String, StringNode,S
     }
 
     @Nonnull
-    public StringNodeBuilder deny(@Nonnull final Collection<String> value){
+    public StringNodeBuilder<S,B> deny(@Nonnull final Collection<String> value){
         if(blacklist == null) blacklist = new HashSet<>();
         blacklist.addAll(Objects.requireNonNull(value));
         return this;
@@ -118,8 +118,8 @@ public class StringNodeBuilder extends ParameterNodeBuilder<String, StringNode,S
 
     @Nonnull
     @Override
-    protected StringNode buildInstance() {
-        final StringNode node = new StringNode(name);
+    protected StringNode<S,B> buildInstance() {
+        final StringNode<S,B> node = new StringNode<>(name);
         node.setPattern(pattern);
         node.setMode(mode);
         if(whitelist != null) whitelist.forEach(node::addAllowValue);

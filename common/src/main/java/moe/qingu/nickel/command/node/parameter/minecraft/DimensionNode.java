@@ -30,6 +30,7 @@ package moe.qingu.nickel.command.node.parameter.minecraft;
 import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.node.parameter.TokenizeParameterNode;
 import moe.qingu.nickel.command.node.parameter.generic.number.IntegerNode;
+import moe.qingu.nickel.command.source.McCommandSource;
 import moe.qingu.nickel.command.suggestor.DirectSuggestor;
 import moe.qingu.nickel.command.suggestor.SerialiseSuggestor;
 import moe.qingu.nickel.command.suggestor.Suggestor;
@@ -44,9 +45,11 @@ import static moe.qingu.nickel.text.Texts.translation;
 /**
  * @author QiguaiAAAA
  */
-public class DimensionNode extends TokenizeParameterNode.Single<World> {
-    public static final DefaultParser<World> DEFAULT_PARSER = (node, context) -> context.getWorld();
-    public static final Suggestor<World> DEFAULT_SUGGESTOR = SerialiseSuggestor.<World>of(DimensionManager.getWorlds()).with(DirectSuggestor.of("~"));
+public class DimensionNode<S extends McCommandSource,B> extends TokenizeParameterNode.Single<World,S,B> {
+    public static final DefaultParser<World,McCommandSource> DEFAULT_PARSER =
+            (node, context) -> context.source.getWorld();
+    public static final Suggestor<World,Object,Object> DEFAULT_SUGGESTOR =
+            SerialiseSuggestor.<World>of(DimensionManager.getWorlds()).with(DirectSuggestor.of("~"));
 
     public DimensionNode(@Nonnull final String name) {
         super(name);
@@ -55,8 +58,8 @@ public class DimensionNode extends TokenizeParameterNode.Single<World> {
     }
 
     @Override
-    public World parse(@Nonnull final String token, @Nonnull final CommandContext context) throws NickelException {
-        if("~".equalsIgnoreCase(token)) return context.getWorld();
+    public World parse(@Nonnull final String token, @Nonnull final CommandContext<? extends S> context) throws NickelException {
+        if("~".equalsIgnoreCase(token)) return context.source.getWorld();
         final int dimension = IntegerNode.getIntegerFromToken(currentBranch, this, token);
         final World world = DimensionManager.getWorld(dimension);
         if(world == null) return context.input.panic(translation("nickel.command.parameter.dimension.not_found",dimension));
@@ -81,7 +84,7 @@ public class DimensionNode extends TokenizeParameterNode.Single<World> {
     }
 
     @Override
-    public boolean accepts(@Nonnull final String arg, @Nonnull final CommandContext context) throws NickelException {
+    public boolean accepts(@Nonnull final String arg, @Nonnull final CommandContext<? extends S> context) throws NickelException {
         if("~".equalsIgnoreCase(arg)) return true;
         IntegerNode.getIntegerFromToken(currentBranch, this, arg);
         return true;

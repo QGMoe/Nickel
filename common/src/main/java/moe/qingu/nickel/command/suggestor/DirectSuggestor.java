@@ -42,10 +42,10 @@ import java.util.stream.StreamSupport;
  */
 @FunctionalInterface
 public
-interface DirectSuggestor<P> extends Suggestor<P> {
+interface DirectSuggestor<P,S,B> extends Suggestor<P,S,B> {
 
     @Nonnull
-    static <P> DirectSuggestor<P> of(final @Nonnull DirectSuggestor<P> provider) {
+    static <P,S,B> DirectSuggestor<P,S,B> of(final @Nonnull DirectSuggestor<P,S,B> provider) {
         return provider;
     }
 
@@ -76,14 +76,18 @@ interface DirectSuggestor<P> extends Suggestor<P> {
 
     @Nonnull
     @Override
-    default List<String> provide(final @Nonnull ParameterNode<P> node, @Nonnull final InputReader inputReader, final int beginIndex, @Nonnull final SuggestContext suggestContext) {
+    default List<String> provide(final @Nonnull ParameterNode<P,?,?> node,
+                                 @Nonnull final InputReader<? extends S> inputReader,
+                                 final int beginIndex,
+                                 @Nonnull final SuggestContext<? extends S,? extends B> suggestContext) {
         return Suggestor.cleanup(this.provideStr(inputReader, suggestContext).stream(), inputReader, beginIndex);
     }
 
     @Nonnull
-    List<String> provideStr(final @Nonnull InputReader input, final @Nonnull SuggestContext context);
+    List<String> provideStr(final @Nonnull InputReader<? extends S> input,
+                            final @Nonnull SuggestContext<? extends S,? extends B> context);
 
-    final class Static<P> implements DirectSuggestor<P> {
+    final class Static<P> implements DirectSuggestor<P,Object,Object> {
 
         private final @Nonnull List<String> data;
 
@@ -93,7 +97,7 @@ interface DirectSuggestor<P> extends Suggestor<P> {
 
         @Nonnull
         @Override
-        public List<String> provideStr(@Nonnull final InputReader input, @Nonnull final SuggestContext context) {
+        public List<String> provideStr(@Nonnull final InputReader<?> input, @Nonnull final SuggestContext<?,?> context) {
             return data;
         }
 

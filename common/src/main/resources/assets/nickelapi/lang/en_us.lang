@@ -130,8 +130,6 @@ nickel.command.nbt.path.node.method=Path Method Node
 nickel.command.functional.permit.denied=Permission denied.
 nickel.command.functional.literal.non_match=Expect literal %s , but found %s
 
-nickel.command.execute.argument_not_empty=Unexpected excess arguments %s
-
 nickel.command.context.get.non_entity=No Matched Entity Found
 nickel.command.context.get.unknown_argument.entity=An error occurred when trying getting a entity from context: unknown argument class type %s
 nickel.command.context.get.unknown_argument.entities=An error occurred when trying getting a entity from context: unknown argument class type %s
@@ -142,6 +140,7 @@ nickel.command.exception.cursor.loc=Error occurred at location %s
 nickel.command.exception.syntax.node=Syntax Error occurred in command node %s
 nickel.command.exception.syntax.details=Details: %s
 nickel.command.exception.syntax.usage=Usage: %s
+nickel.command.exception.trailing=命令尾部存在多余内容
 nickel.command.exception.base.message=Some problems occurred when the command was running
 nickel.command.exception.base.node=Error occurred in command node %s
 nickel.command.exception.base.node.unknown=Parse error in unknown command node: %s

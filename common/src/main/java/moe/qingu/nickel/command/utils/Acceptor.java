@@ -40,19 +40,20 @@ import static moe.qingu.nickel.text.Texts.translation;
  * @author QiguaiAAAA
  */
 @FunctionalInterface
-public interface Acceptor {
-    Acceptor REQUIRE_ONE_TOKEN = (self, input) -> {
+public interface Acceptor<S> {
+    Acceptor<Object> REQUIRE_ONE_TOKEN = (self, input) -> {
         if(!input.isRemainingEmpty()) return true;
         else if(self.isOptional()) return false;
-        else return input.getContext().input.panic(translation("nickel.command.parameter.smart.checker1"));
+        else return input.panic(translation("nickel.command.parameter.smart.checker1"));
     };
-    Acceptor REQUIRE_TWO_TOKENS = matchMultiTokens(2);
-    Acceptor REQUIRE_THREE_TOKENS = matchMultiTokens(3);
-    Acceptor REQUIRE_FOUR_TOKENS = matchMultiTokens(4);
-    Acceptor REQUIRE_RESOURCE_LOCATION = REQUIRE_ONE_TOKEN.and((self, input) ->
+    Acceptor<Object> REQUIRE_TWO_TOKENS = matchMultiTokens(2);
+    Acceptor<Object> REQUIRE_THREE_TOKENS = matchMultiTokens(3);
+    Acceptor<Object> REQUIRE_FOUR_TOKENS = matchMultiTokens(4);
+    Acceptor<Object> REQUIRE_RESOURCE_LOCATION = REQUIRE_ONE_TOKEN.and((self, input) ->
             matchResourceLocation(input.readToken(),input.getContext()));
 
-    default boolean check(@Nonnull final ParameterNode<?> self, @Nonnull final InputReader input) throws NickelException {
+    default boolean check(@Nonnull final ParameterNode<?,?,?> self,
+                          @Nonnull final InputReader<? extends S> input) throws NickelException {
         final int cur = input.getCursor();
         try{
             return test(self,input);
@@ -61,25 +62,25 @@ public interface Acceptor {
         }
     }
 
-    boolean test(@Nonnull final ParameterNode<?> self, @Nonnull final InputReader input) throws NickelException;
+    boolean test(@Nonnull final ParameterNode<?,?,?> self, @Nonnull final InputReader<? extends S> input) throws NickelException;
 
     @Nonnull
-    default Acceptor and(@Nonnull final Acceptor after) {
+    default Acceptor<S> and(@Nonnull final Acceptor<? super S> after) {
         return (self, input) -> this.check(self, input) && after.check(self, input);
     }
 
     @Nonnull
-    default Acceptor or(@Nonnull final Acceptor condition) {
+    default Acceptor<S> or(@Nonnull final Acceptor<? super S> condition) {
         return (self, input) -> this.check(self, input) || condition.check(self, input);
     }
 
     @Nonnull
-    static Acceptor matchMultiTokens(final int paraNum) {
+    static Acceptor<Object> matchMultiTokens(final int paraNum) {
         if (paraNum < 2) throw new IllegalArgumentException();
         return (self, input) -> matchMultiTokens(self,input,paraNum);
     }
 
-    static boolean matchMultiTokens(final @Nonnull ParameterNode<?> self, final @Nonnull InputReader input, final int paraNum) throws NickelException {
+    static boolean matchMultiTokens(final @Nonnull ParameterNode<?,?,?> self, final @Nonnull InputReader<?> input, final int paraNum) throws NickelException {
         int num = paraNum;
         check:{
             while (num-->0) if(input.readToken().isEmpty()) break check;
@@ -90,7 +91,7 @@ public interface Acceptor {
         else return input.getContext().input.panic(translation("nickel.command.parameter.smart.checkers",paraNum));
     }
 
-    static boolean matchResourceLocation(final @Nonnull String token, final @Nonnull CommandContext context) throws NickelException {
+    static boolean matchResourceLocation(final @Nonnull String token, final @Nonnull CommandContext<?> context) throws NickelException {
         final String[] split = token.split(":");
         if(split.length>2) return context.input.panic(translation("nickel.command.parameter.checker.resource_location.invalid.repeat"));
         else if(split.length==2&&split[0].contains("/"))

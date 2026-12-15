@@ -25,7 +25,7 @@
  * 中文译文来自开放原子开源基金会，非官方译文，如有疑议请以英文原文为准
  */
 
-package moe.qingu.nickel.command.exception;
+package moe.qingu.nickel.command.exception.syntax;
 
 import moe.qingu.nickel.command.node.IDocumentaryNode;
 import moe.qingu.nickel.command.utils.CommandBranch;
@@ -41,7 +41,7 @@ import java.util.function.Function;
 
 import static moe.qingu.nickel.text.Texts.translation;
 
-public class NickelNumberException extends NickelSyntaxException{
+public class NickelNumberException extends NickelSyntaxException {
     protected final @Nonnull String input;
     protected final @Nonnull Type type;
     protected final @Nullable Number para;

@@ -29,15 +29,15 @@ package moe.qingu.nickel.command.node.literal;
 
 import moe.qingu.nickel.command.context.CommandContext;
 import moe.qingu.nickel.command.exception.NickelException;
+import moe.qingu.nickel.command.exception.NickelPermissionException;
 import moe.qingu.nickel.reader.InputReader;
 import moe.qingu.nickel.command.suggestor.Suggestion;
 import moe.qingu.nickel.command.utils.Claimer;
 import moe.qingu.nickel.text.builder.TextBuilder;
-import net.minecraft.command.CommandException;
 import moe.qingu.nickel.command.context.ExecuteContext;
 import moe.qingu.nickel.command.context.SuggestContext;
 import moe.qingu.nickel.command.exception.NickelCommandException;
-import moe.qingu.nickel.command.exception.NickelSyntaxException;
+import moe.qingu.nickel.command.exception.syntax.NickelSyntaxException;
 import moe.qingu.nickel.command.node.ICommandNode;
 import moe.qingu.nickel.command.node.IDocumentaryNode;
 import moe.qingu.nickel.command.node.IOptionalNode;
@@ -68,21 +68,21 @@ import static moe.qingu.nickel.text.Texts.translation;
  * @see LiteralsNodeBuilder
  * @author QGMoe
  */
-public class LiteralsNode extends PermitNode implements IOptionalNode, ISmartNode, IDocumentaryNode {
-    protected final Map<String, ICommandNode> literal2Node = new LinkedHashMap<>();
-    protected final Map<ICommandNode, CommandBranch> literal2Branch = new HashMap<>();
+public class LiteralsNode<S,B> extends PermitNode<S,B> implements IOptionalNode<S,B>, ISmartNode<S,B>, IDocumentaryNode<S,B> {
+    protected final Map<String, ICommandNode<? super S,? super B>> literal2Node = new LinkedHashMap<>();
+    protected final Map<ICommandNode<? super S,? super B>, CommandBranch> literal2Branch = new HashMap<>();
 
     protected boolean optional;
     protected SplitCommandBranch curBranch;
 
-    public void addLiteral(@Nonnull final String literal,@Nonnull final ICommandNode node){
+    public void addLiteral(@Nonnull final String literal,@Nonnull final ICommandNode<? super S,? super B> node){
         literal2Node.put(literal,node);
     }
 
     @Override
-    public void execute(@Nonnull final InputReader input, @Nonnull final ExecuteContext context) throws NickelException {
-        if(!checkPermission(context)) throw new CommandException("nickel.command.functional.permit.denied");
-        final ICommandNode node;
+    public void execute(@Nonnull final InputReader<? extends S> input, @Nonnull final ExecuteContext<? extends S> context) throws NickelException {
+        if(!checkPermission(context)) throw new NickelPermissionException();
+        final ICommandNode<? super S,? super B> node;
         if(!input.isRemainingEmpty()){
             node = literal2Node.get(input.readToken());
         }else if(!isOptional()) throw new NickelSyntaxException(curBranch,this);
@@ -101,7 +101,8 @@ public class LiteralsNode extends PermitNode implements IOptionalNode, ISmartNod
 
     @Nullable
     @Override
-    public Suggestion suggest(@Nonnull final InputReader input, @Nonnull final SuggestContext context) throws NickelException {
+    public Suggestion suggest(@Nonnull final InputReader<? extends S> input,
+                              @Nonnull final SuggestContext<? extends S,? extends B> context) throws NickelException {
         if(!checkPermission(context)) return null;
         if(!input.isRemainingEmpty()){
             final String token = input.readToken();
@@ -110,7 +111,7 @@ public class LiteralsNode extends PermitNode implements IOptionalNode, ISmartNod
                         .filter(literal -> literal.startsWith(token))
                         .collect(Collectors.toList()));
             }else {
-                ICommandNode nextNode = literal2Node.get(token);
+                ICommandNode<? super S,? super B> nextNode = literal2Node.get(token);
                 if(nextNode == null && isOptional()) nextNode = childNode;
                 if(nextNode == null) return null;
                 final CommandBranch branch = literal2Branch.get(nextNode);
@@ -135,7 +136,7 @@ public class LiteralsNode extends PermitNode implements IOptionalNode, ISmartNod
     }
 
     @Override
-    public boolean claims(@Nonnull final InputReader input) {
+    public boolean claims(@Nonnull final InputReader<? extends S> input) {
         if(!input.isRemainingEmpty()) return literal2Node.containsKey(input.readToken());
         else if(isOptional() && childNode != null)
             if(childNode instanceof ISmartNode) return ((ISmartNode) childNode).claims(input);//检查默认节点是否匹配，注意这时候已经没有还未解析的参数了
@@ -167,7 +168,7 @@ public class LiteralsNode extends PermitNode implements IOptionalNode, ISmartNod
 
     @Nonnull
     @Override
-    public TextBuilder<?,?> getDocument() {
+    public TextBuilder<?> getDocument() {
         return plain(IDocumentaryNode.getFormatBegin(isOptional()) +
                         String.join(SPLIT_NODE_SPLIT, literal2Node.keySet()) +
                         IDocumentaryNode.getFormatEnd(isOptional()));

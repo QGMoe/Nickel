@@ -46,26 +46,31 @@ import java.util.stream.Stream;
 /**
  * 参数节点构建器
  * @author QiguaiAAAA
- * @param <P> 参数类型
- * @param <T> 参数类型对应的参数节点类型
- * @param <S> 自身类型，用于 {@link #smart()}
+ * @param <PARA> 参数类型
+ * @param <TYPE> 参数类型对应的参数节点类型
+ * @param <SELF> 自身类型，用于 {@link #smart()}
  */
-public abstract class ParameterNodeBuilder<P, T extends ParameterNode<P>, S extends ParameterNodeBuilder<P,T, S>> extends NoSplitNodeBuilder<T, S> {
-    public static final Suggestor<?> USE_DEFAULT_SUGGESTOR = DirectSuggestor.of("");
-    public static final ParameterNode.DefaultParser<?> USE_DEFAULT_PARSER = (node,context) -> null;
+public abstract class ParameterNodeBuilder<SOURCE,BACKGROUND, PARA, TYPE extends ParameterNode<PARA, SOURCE, BACKGROUND>,
+        SELF extends ParameterNodeBuilder<SOURCE,BACKGROUND,PARA, TYPE, SELF>>
+        extends NoSplitNodeBuilder<SOURCE,BACKGROUND,TYPE, SELF> {
+    public static final DirectSuggestor.Static<?> USE_DEFAULT_SUGGESTOR = DirectSuggestor.of("");
+    public static final ParameterNode.DefaultParser<?,Object> USE_DEFAULT_PARSER =
+            (node,context) -> null;
     @SuppressWarnings("deprecation")
-    protected static final BiConsumer<ParameterNodeBuilder<?,?,?>,SmartSplitNodeBuilder.Inner<ParameterNodeBuilder<?,?,?>>> ON_SMART_DONE =
-            (self,smart) -> self.bakedChildNode = smart.build();
+    protected static final BiConsumer<ParameterNodeBuilder<?,?,?,?,?>,SmartSplitNodeBuilder.Inner<ParameterNodeBuilder<?,?,?,?,?>>>
+            ON_SMART_DONE = (self,smart) ->
+            self.bakedChildNode = smart.build();
     protected final String name;
     protected String langKey;
     protected String commentKey;
     protected boolean optional;
     @SuppressWarnings("unchecked")
-    protected ParameterNode.DefaultParser<P> parser = (ParameterNode.DefaultParser<P>) USE_DEFAULT_PARSER;
+    protected ParameterNode.DefaultParser<PARA,? super SOURCE> parser = (ParameterNode.DefaultParser<PARA, ? super SOURCE>) USE_DEFAULT_PARSER;
     @SuppressWarnings("unchecked")
-    protected Suggestor<P> suggestProvider = (Suggestor<P>) USE_DEFAULT_SUGGESTOR;
-    protected Decorator<P> decorator;
-    protected Claimer claimer;
+    protected Suggestor<PARA,? super SOURCE,? super BACKGROUND> suggestProvider =
+            (Suggestor<PARA,? super SOURCE, ? super BACKGROUND>) USE_DEFAULT_SUGGESTOR;
+    protected Decorator<PARA,? super SOURCE> decorator;
+    protected Claimer<? super SOURCE> claimer;
 
     public ParameterNodeBuilder(@Nonnull final String name) {
         this.name = name;
@@ -77,178 +82,178 @@ public abstract class ParameterNodeBuilder<P, T extends ParameterNode<P>, S exte
 
     @SuppressWarnings("unchecked")
     @Nonnull
-    public S asOptional() {
+    public SELF asOptional() {
         optional = true;
-        return (S) this;
+        return (SELF) this;
     }
 
     @Nonnull
     @SuppressWarnings("unchecked")
-    public S asNecessary(){
+    public SELF asNecessary(){
         optional = false;
-        return (S) this;
+        return (SELF) this;
     }
 
     @SuppressWarnings("unchecked")
     @Nonnull
-    public S defaultAs(@Nonnull final ParameterNode.DefaultParser<P> parser) {
+    public SELF defaultAs(@Nonnull final ParameterNode.DefaultParser<PARA,? super SOURCE> parser) {
         this.parser = parser;
-        return (S) this;
+        return (SELF) this;
     }
 
     @Nonnull
     @SuppressWarnings("unchecked")
-    public S defaultAs(@Nonnull final P defaultValue){
+    public SELF defaultAs(@Nonnull final PARA defaultValue){
         this.parser = (node, context) -> defaultValue;
-        return (S) this;
+        return (SELF) this;
     }
 
     @SuppressWarnings("unchecked")
     @Nonnull
-    public S suggest(final Suggestor<P> suggestProvider) {
+    public SELF suggest(final Suggestor<PARA,? super SOURCE,? super BACKGROUND> suggestProvider) {
         this.suggestProvider = suggestProvider;
-        return (S) this;
+        return (SELF) this;
     }
 
     @SuppressWarnings("unchecked")
     @Nonnull
-    public S suggest(final SerialiseSuggestor<P> suggestProvider) {
+    public SELF suggest(final SerialiseSuggestor<PARA,? super SOURCE,? super BACKGROUND> suggestProvider) {
         this.suggestProvider = suggestProvider;
-        return (S) this;
+        return (SELF) this;
     }
 
     @Nonnull
-    public S suggest(final Function<SuggestContext, List<P>> suggestProvider) {
+    public SELF suggest(final Function<? super SuggestContext<? extends SOURCE,? extends BACKGROUND>, List<PARA>> suggestProvider) {
         return suggest((input,ctx)->suggestProvider.apply(ctx));
     }
 
     @Nonnull
-    public S suggest(final Supplier<List<P>> suggestProvider) {
+    public SELF suggest(final Supplier<List<PARA>> suggestProvider) {
         return suggest((input,ctx)->suggestProvider.get());
     }
 
     @Nonnull
-    public S suggest(final List<P> suggests) {
+    public SELF suggest(final List<PARA> suggests) {
         return suggest(SerialiseSuggestor.of(suggests));
     }
 
     @Nonnull
-    public S suggest(final Stream<P> suggests) {
+    public SELF suggest(final Stream<PARA> suggests) {
         return suggest(SerialiseSuggestor.of(suggests));
     }
 
     @Nonnull
-    public S suggest(final Iterable<P> suggests) {
+    public SELF suggest(final Iterable<PARA> suggests) {
         return suggest(SerialiseSuggestor.of(suggests));
     }
 
     @Nonnull
-    public S suggest(final Iterator<P> suggests) {
+    public SELF suggest(final Iterator<PARA> suggests) {
         return suggest(SerialiseSuggestor.of(suggests));
     }
 
     @SafeVarargs
     @Nonnull
-    public final S suggest(final P... suggests) {
+    public final SELF suggest(final PARA... suggests) {
         return suggest(SerialiseSuggestor.of(suggests));
     }
 
     @SuppressWarnings("unchecked")
     @Nonnull
-    public S suggestRaw(final DirectSuggestor<P> suggestProvider) {
+    public SELF suggestRaw(final DirectSuggestor<PARA,? super SOURCE,? super BACKGROUND> suggestProvider) {
         this.suggestProvider = suggestProvider;
-        return (S) this;
+        return (SELF) this;
     }
 
     @Nonnull
-    public S suggestRaw(final Function<SuggestContext, List<String>> suggestProvider) {
+    public SELF suggestRaw(final Function<? super SuggestContext<? extends SOURCE,? extends BACKGROUND>, List<String>> suggestProvider) {
         return suggestRaw((input,ctx)->suggestProvider.apply(ctx));
     }
 
     @Nonnull
-    public S suggestRaw(final Supplier<List<String>> suggestProvider) {
+    public SELF suggestRaw(final Supplier<List<String>> suggestProvider) {
         return suggestRaw((input,ctx)->suggestProvider.get());
     }
 
     @Nonnull
-    public S suggestRaw(final List<String> suggests) {
+    public SELF suggestRaw(final List<String> suggests) {
         return suggestRaw(DirectSuggestor.of(suggests));
     }
 
     @Nonnull
-    public S suggestRaw(final Stream<String> suggests) {
+    public SELF suggestRaw(final Stream<String> suggests) {
         return suggestRaw(DirectSuggestor.of(suggests));
     }
 
     @Nonnull
-    public S suggestRaw(final Iterable<String> suggests) {
+    public SELF suggestRaw(final Iterable<String> suggests) {
         return suggestRaw(DirectSuggestor.of(suggests));
     }
 
     @Nonnull
-    public S suggestRaw(final Iterator<String> suggests) {
+    public SELF suggestRaw(final Iterator<String> suggests) {
         return suggestRaw(DirectSuggestor.of(suggests));
     }
 
     @Nonnull
-    public S suggestRaw(final String... suggests){
+    public SELF suggestRaw(final String... suggests){
         return suggest(DirectSuggestor.of(suggests));
     }
 
     @Nonnull
     @SuppressWarnings("unchecked")
-    public S translate(@Nonnull final String key){
+    public SELF translate(@Nonnull final String key){
         this.langKey = key;
-        return (S) this;
+        return (SELF) this;
     }
 
     @Nonnull
     @SuppressWarnings("unchecked")
-    public S comment(@Nonnull final String key){
+    public SELF comment(@Nonnull final String key){
         this.commentKey = key;
-        return (S) this;
+        return (SELF) this;
     }
 
     @Nonnull
     @SuppressWarnings("unchecked")
-    public S clearDecorators(){
+    public SELF clearDecorators(){
         this.decorator = null;
-        return (S) this;
+        return (SELF) this;
     }
 
     @Nonnull
     @SuppressWarnings("unchecked")
-    public S decorate(@Nonnull final Decorator<P> decorator){
+    public SELF decorate(@Nonnull final Decorator<PARA,? super SOURCE> decorator){
         if(this.decorator == null) this.decorator = decorator;
-        else this.decorator = this.decorator.andThen(decorator);
-        return (S) this;
+        else this.decorator = Decorator.chain(this.decorator, decorator);
+        return (SELF) this;
     }
 
     @Nonnull
     @SuppressWarnings("unchecked")
-    public S decorate(@Nonnull final Decorator.Simple<P> decorator){
+    public SELF decorate(@Nonnull final Decorator.Simple<PARA> decorator){
         if(this.decorator == null) this.decorator = decorator.toFull();
         else this.decorator = this.decorator.andThen(decorator);
-        return (S) this;
+        return (SELF) this;
     }
 
     @Nonnull
     @SuppressWarnings("unchecked")
-    public S matchIf(@Nonnull final Claimer claimer){
+    public SELF matchIf(@Nonnull final Claimer<? super SOURCE> claimer){
         this.claimer = claimer;
-        return (S) this;
+        return (SELF) this;
     }
 
     @Nonnull
     @SuppressWarnings("unchecked")
-    public SmartSplitNodeBuilder.Inner<S> smart(){
-        return new SmartSplitNodeBuilder.Inner<>((S) this,(BiConsumer<S, SmartSplitNodeBuilder.Inner<S>>) (BiConsumer<?,?>) ON_SMART_DONE);
+    public SmartSplitNodeBuilder.Inner<SELF> smart(){
+        return new SmartSplitNodeBuilder.Inner<>((SELF) this,(BiConsumer<SELF, SmartSplitNodeBuilder.Inner<SELF>>) (BiConsumer<?,?>) ON_SMART_DONE);
     }
 
     @Nonnull
     @Override
-    public T build() {
-        final T instance = buildInstance();
+    public TYPE build() {
+        final TYPE instance = buildInstance();
         instance.setChildNode(buildChildNode());
         if(parser != USE_DEFAULT_PARSER){
             instance.setDefaultParser(parser);
@@ -268,5 +273,5 @@ public abstract class ParameterNodeBuilder<P, T extends ParameterNode<P>, S exte
     }
 
     @Nonnull
-    protected abstract T buildInstance();
+    protected abstract TYPE buildInstance();
 }

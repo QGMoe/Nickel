@@ -138,79 +138,80 @@ public final class Nodes {
     }
 
     @Nonnull
-    public static RelayExecuteNodeBuilder relay(){
-        return new RelayExecuteNodeBuilder();
+    public static <S,B> RelayExecuteNodeBuilder<S,B> relay(){
+        return new RelayExecuteNodeBuilder<>();
     }
 
     @Nonnull
-    public static RelayExecuteNodeBuilder relay(@Nonnull final CommandExecutor func){
-        return relay().run(func);
+    public static <S,B> RelayExecuteNodeBuilder<S,B> relay(@Nonnull final CommandExecutor<? super S> func){
+        return Nodes.<S,B>relay().run(func);
     }
 
     @Nonnull
-    public static RelayExecuteNodeBuilder relay(@Nonnull final CommandExecutor func, @Nonnull final CommandExecutor funcAfter){
-        return relay().run(func).after(funcAfter);
+    public static <S,B> RelayExecuteNodeBuilder<S,B> relay(@Nonnull final CommandExecutor<? super S> func,
+                                                           @Nonnull final CommandExecutor<? super S> funcAfter){
+        return Nodes.<S,B>relay().run(func).after(funcAfter);
     }
 
     @Nonnull
-    public static <N extends Number> NumberNodeBuilder<N,NumberNode<N>> $number(@Nonnull final String name, @Nonnull NumberType<N> type){
+    public static <S,B,N extends Number> NumberNodeBuilder<S,B,N,NumberNode<N,S,B>> $number(@Nonnull final String name, @Nonnull NumberType<N> type){
         return type.create(name);
     }
 
     @Nonnull
-    public static NumberNodeBuilder<Integer,NumberNode<Integer>> $int(@Nonnull final String name){
+    public static <S,B> NumberNodeBuilder<S,B,Integer,NumberNode<Integer,S,B>> $int(@Nonnull final String name){
         return NumberType.INTEGER.create(name);
     }
 
     @Nonnull
-    public static NumberNodeBuilder<BigInteger,NumberNode<BigInteger>> $bigint(@Nonnull final String name){
+    public static <S,B> NumberNodeBuilder<S,B,BigInteger,NumberNode<BigInteger,S,B>> $bigint(@Nonnull final String name){
         return NumberType.BIG_INTEGER.create(name);
     }
 
     @Nonnull
-    public static NumberNodeBuilder<BigDecimal,NumberNode<BigDecimal>> $decimal(@Nonnull final String name){
+    public static <S,B> NumberNodeBuilder<S,B,BigDecimal,NumberNode<BigDecimal,S,B>> $decimal(@Nonnull final String name){
         return NumberType.BIG_DECIMAL.create(name);
     }
 
     @Nonnull
-    public static NumberNodeBuilder<Double,NumberNode<Double>> $double(@Nonnull final String name){
+    public static <S,B> NumberNodeBuilder<S,B,Double,NumberNode<Double,S,B>> $double(@Nonnull final String name){
         return NumberType.DOUBLE.create(name);
     }
 
     @Nonnull
-    public static NumberNodeBuilder<Long,NumberNode<Long>> $long(@Nonnull final String name){
+    public static <S,B> NumberNodeBuilder<S,B,Long,NumberNode<Long,S,B>> $long(@Nonnull final String name){
         return NumberType.LONG.create(name);
     }
 
     @Nonnull
-    public static FastParameterNodeBuilder<Boolean, BooleanNode> $bool(@Nonnull final String name){
+    public static <S,B> FastParameterNodeBuilder<S,B,Boolean, BooleanNode<S,B>> $bool(@Nonnull final String name){
         return new FastParameterNodeBuilder<>(name,BooleanNode::new);
     }
 
     @Nonnull
-    public static StringNodeBuilder $string(@Nonnull final String name){
-        return new StringNodeBuilder(name);
+    public static <S,B> StringNodeBuilder<S,B> $string(@Nonnull final String name){
+        return new StringNodeBuilder<>(name);
     }
 
     @Nonnull
-    public static StringNodeBuilder $token(@Nonnull final String name){
-        return new StringNodeBuilder(name)
+    public static <S,B> StringNodeBuilder<S,B> $token(@Nonnull final String name){
+        return new StringNodeBuilder<S,B>(name)
                 .mode(StringNode.Mode.TOKEN);
     }
 
     @Nonnull
-    public static StringNodeBuilder $greed(@Nonnull final String name){
-        return new StringNodeBuilder(name)
+    public static <S,B> StringNodeBuilder<S,B> $greed(@Nonnull final String name){
+        return new StringNodeBuilder<S,B>(name)
                 .mode(StringNode.Mode.GREED);
     }
 
     @Nonnull
-    public static <E extends Enum<E>> EnumNodeBuilder<E> $enum(@Nonnull final String name, @Nonnull final Class<E> cls){
+    public static <S,B,E extends Enum<E>> EnumNodeBuilder<S,B,E> $enum(@Nonnull final String name, @Nonnull final Class<E> cls){
         return new EnumNodeBuilder<>(name,cls);
     }
 
     @Nonnull
-    public static FastParameterNodeBuilder<UUID, UUIDNode> $uuid(@Nonnull final String name){
+    public static <S,B> FastParameterNodeBuilder<S,B,UUID, UUIDNode<S,B>> $uuid(@Nonnull final String name){
         return new FastParameterNodeBuilder<>(name,UUIDNode::new);
     }
 
