@@ -46,7 +46,7 @@ import static moe.qingu.nickel.text.Texts.wrap;
  */
 public abstract class TextBuilder<S extends TextBuilder<S>> implements IText {
     private final @Nonnull List<TextBuilder<?>> children = new ArrayList<>();
-    protected @Nonnull TextStyle style = TextStyle.ROOT;
+    protected @Nonnull TextStyle style = TextStyle.EMPTY;
 
     @Nonnull
     @SuppressWarnings("unchecked")
@@ -140,6 +140,13 @@ public abstract class TextBuilder<S extends TextBuilder<S>> implements IText {
         return (S) this;
     }
 
+    @Nonnull
+    @Override
+    public final String toShallowString() {
+        return toImmutable().toShallowString();
+    }
+
+    @Nonnull
     @Override
     public final String toString() {
         return toImmutable().toString();

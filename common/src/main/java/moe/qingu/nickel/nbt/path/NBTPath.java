@@ -30,9 +30,9 @@ package moe.qingu.nickel.nbt.path;
 import moe.qingu.nickel.I18nKeys;
 import moe.qingu.nickel.command.exception.NickelRuntimeException;
 import moe.qingu.nickel.nbt.path.node.*;
+import moe.qingu.nickel.text.style.TextColor;
 import net.minecraft.nbt.NBTBase;
 import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.util.text.TextFormatting;
 
 import javax.annotation.Nonnull;
 import java.util.ArrayList;
@@ -89,7 +89,7 @@ public final class NBTPath {
                 }catch (final NickelRuntimeException e){
                     if(!allowMulti) throw e;
                 }
-        else throw new NickelRuntimeException(translation(I18nKeys.NBTPath.SET_UNSUPPORTED,translation(last.getLocalName()).color(TextFormatting.GOLD)));
+        else throw new NickelRuntimeException(translation(I18nKeys.NBTPath.SET_UNSUPPORTED,translation(last.getLocalName()).color(TextColor.GOLD)));
         return res;
     }
 
@@ -107,7 +107,7 @@ public final class NBTPath {
                 }catch (final NickelRuntimeException e){
                     if(!allowMulti) throw e;
                 }
-        else throw new NickelRuntimeException(translation(I18nKeys.NBTPath.INSERT_UNSUPPORTED,translation(last.getLocalName()).color(TextFormatting.GOLD)));
+        else throw new NickelRuntimeException(translation(I18nKeys.NBTPath.INSERT_UNSUPPORTED,translation(last.getLocalName()).color(TextColor.GOLD)));
         return res;
     }
 
@@ -125,7 +125,7 @@ public final class NBTPath {
                 }catch (final NickelRuntimeException e){
                     if(!allowMulti) throw e;
                 }
-        else throw new NickelRuntimeException(translation(I18nKeys.NBTPath.REMOVE_UNSUPPORTED,translation(last.getLocalName()).color(TextFormatting.GOLD)));
+        else throw new NickelRuntimeException(translation(I18nKeys.NBTPath.REMOVE_UNSUPPORTED,translation(last.getLocalName()).color(TextColor.GOLD)));
         return res;
     }
 

@@ -28,13 +28,13 @@
 package moe.qingu.nickel.nbt;
 
 import moe.qingu.nickel.I18nKeys;
+import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.exception.NickelRuntimeException;
 import moe.qingu.nickel.reader.InputReader;
 import moe.qingu.nickel.nbt.operation.SNBTOperation;
 import moe.qingu.nickel.nbt.operation.SNBTOperations;
-import net.minecraft.command.CommandException;
+import moe.qingu.nickel.text.style.HoverEvents;
 import net.minecraft.nbt.*;
-import net.minecraft.util.text.event.HoverEvent;
 import net.minecraftforge.common.util.Constants;
 
 import javax.annotation.Nonnull;
@@ -57,19 +57,19 @@ public strictfp class SNBTReader {
     }
 
     @Nonnull
-    public static NBTTagCompound readNBTFromInput(final @Nonnull InputReader input) throws CommandException {
+    public static NBTTagCompound readNBTFromInput(final @Nonnull InputReader input) throws NickelException {
         return new SNBTReader(input).readCompound();
     }
 
     @Nonnull
-    public static NBTTagCompound readSingleNBTFromInput(final @Nonnull InputReader input) throws CommandException {
+    public static NBTTagCompound readSingleNBTFromInput(final @Nonnull InputReader input) throws NickelException {
         final NBTTagCompound compound =  new SNBTReader(input).readCompound();
         if(input.canRead() && !Character.isWhitespace(input.peek())) return input.panic(input.getCursor(),I18nKeys.Syntax.NO_SPLIT);
         return compound;
     }
 
     @Nonnull
-    public final NBTTagCompound readCompound() throws CommandException {
+    public final NBTTagCompound readCompound() throws NickelException {
         expect('{');
         final NBTTagCompound compound = new NBTTagCompound();
         while (input.canRead() && input.peek() != '}'){
@@ -87,7 +87,7 @@ public strictfp class SNBTReader {
     }
 
     @Nonnull
-    public final NBTBase readListOrArray() throws CommandException {
+    public final NBTBase readListOrArray() throws NickelException {
         expect('[');
         input.skipWhitespaces();
         final int begin = input.getCursor();
@@ -111,7 +111,7 @@ public strictfp class SNBTReader {
     }
 
     @Nonnull
-    private NBTTagList readList() throws CommandException {
+    private NBTTagList readList() throws NickelException {
         int type = -1;
         final @Nonnull NBTTagList list = new NBTTagList();
         while (input.canRead() && input.peek() != ']'){
@@ -131,7 +131,7 @@ public strictfp class SNBTReader {
 
     @Nonnull
     @SuppressWarnings("unchecked")
-    private NBTBase readArray(final char cp) throws CommandException {
+    private NBTBase readArray(final char cp) throws NickelException {
         final int type = getArrayContentTypeByChar(cp);
         final @Nonnull List<Number> array = new ArrayList<>();
         while (input.canRead() && input.peek() != ']'){
@@ -163,7 +163,7 @@ public strictfp class SNBTReader {
     }
 
     @Nonnull
-    public final String readKey() throws CommandException {
+    public final String readKey() throws NickelException {
         input.skipWhitespaces();
         final int begin = input.getCursor();
         final String key;
@@ -183,7 +183,7 @@ public strictfp class SNBTReader {
     }
 
     @Nonnull
-    public NBTBase readValue(final char defaultNumType) throws CommandException {
+    public NBTBase readValue(final char defaultNumType) throws NickelException {
         input.skipWhitespaces();
         if(!input.canRead()) return input.panic(input.getCursor(),translation(I18nKeys.NBT.EXPECT_VALUE));
         switch (input.peek()){
@@ -196,7 +196,7 @@ public strictfp class SNBTReader {
     }
 
     @Nonnull
-    public NBTBase readTypedValue(final char defaultNumType) throws CommandException {
+    public NBTBase readTypedValue(final char defaultNumType) throws NickelException {
         input.skipWhitespaces();
         final int begin = input.getCursor();
         final String raw = readUnquotedString();
@@ -219,7 +219,7 @@ public strictfp class SNBTReader {
                     return parseInt(begin+3,raw.charAt(0) + raw.substring(3),2,false,true,defaultNumType);
                 try {
                     return parseInt(begin,raw,10,true,true,defaultNumType);
-                }catch (final CommandException | NumberFormatException e){
+                }catch (final NickelException | NumberFormatException e){
                     return parseFloat(begin,raw);
                 }
             }catch (final NumberFormatException e){
@@ -229,7 +229,7 @@ public strictfp class SNBTReader {
     }
 
     @Nonnull
-    public NBTBase invokeFunction(final int begin, final @Nonnull String name) throws CommandException {
+    public NBTBase invokeFunction(final int begin, final @Nonnull String name) throws NickelException {
         final List<NBTBase> args = readFunctionArguments();
         final NBTBase[] argsArr = args.toArray(new NBTBase[0]);
         final @Nullable SNBTOperation func = SNBTOperations.resolve(name,argsArr);
@@ -237,14 +237,14 @@ public strictfp class SNBTReader {
         try{
             return func.invoke(argsArr);
         }catch (final NickelRuntimeException e){
-            return input.panic(begin,I18nKeys.NBT.optFailed(func).hoverTo(HoverEvent.Action.SHOW_TEXT).content(e.getInformation()));
+            return input.panic(begin,I18nKeys.NBT.optFailed(func).hoverTo(HoverEvents.SHOW_TEXT).content(e.getInformation()));
         }catch (final Exception e){
-            return input.panic(begin,I18nKeys.NBT.optFailed(func).hoverTo(HoverEvent.Action.SHOW_TEXT).content(e.getLocalizedMessage()));
+            return input.panic(begin,I18nKeys.NBT.optFailed(func).hoverTo(HoverEvents.SHOW_TEXT).content(e.getLocalizedMessage()));
         }
     }
 
     @Nonnull
-    public List<NBTBase> readFunctionArguments() throws CommandException {
+    public List<NBTBase> readFunctionArguments() throws NickelException {
         expect('(');
         final List<NBTBase> args = new ArrayList<>();
         boolean beforeAnyArgs = true;
@@ -265,7 +265,7 @@ public strictfp class SNBTReader {
                             final int radix,
                             final boolean checkZero,
                             final boolean canSign,
-                            final char defaultType) throws CommandException{
+                            final char defaultType) throws NickelException{
         boolean inDigit = false;
         boolean zero = false;
         boolean hasMark = false;
@@ -318,7 +318,7 @@ public strictfp class SNBTReader {
     }
 
     @Nonnull
-    public NBTBase parseFloat(final int begin,final @Nonnull String raw) throws CommandException{
+    public NBTBase parseFloat(final int begin,final @Nonnull String raw) throws NickelException{
         final int last = raw.charAt(raw.length()-1);
         final char type = last >= '0' && last <= '9' || last == '.' ? 'd': getFloatType(begin,raw);
         for(int i=0;i<raw.length();i++) if(raw.charAt(i) == '_') i = checkValid_(begin,raw,10,i);
@@ -346,7 +346,7 @@ public strictfp class SNBTReader {
      * @param loc 一个0所在的位置
      * @return 跳过这个0向前的第一个非0位置的后一位
      */
-    public int checkPreZeroInFloat(final int begin,final @Nonnull String raw, final int radix, final int loc) throws CommandException{
+    public int checkPreZeroInFloat(final int begin,final @Nonnull String raw, final int radix, final int loc) throws NickelException{
         int i=loc-1;
         while (i>=0 && raw.charAt(i) == '0') i--;
         if(i == loc -1 && (loc >= raw.length()-1 || Character.digit(raw.charAt(loc+1),radix) == -1)) return loc; //单个0也在最后，是没问题的，否则0后面接了数字
@@ -355,7 +355,7 @@ public strictfp class SNBTReader {
         else return i+1;
     }
 
-    public int checkValid_(final int begin,final @Nonnull String raw,final int radix,final int loc) throws CommandException{
+    public int checkValid_(final int begin,final @Nonnull String raw,final int radix,final int loc) throws NickelException{
         int i=loc-1;
         int j=loc+1;
         while (i>=0 && raw.charAt(i) == '_') i--;
@@ -364,7 +364,7 @@ public strictfp class SNBTReader {
         else return input.panic(begin+loc,I18nKeys.NBT.INVALID_NUM_SPLIT);
     }
 
-    private char getIntType(final int begin,final char cp) throws CommandException{
+    private char getIntType(final int begin,final char cp) throws NickelException{
         switch (cp){
             case 'b':
             case 'B': return 'b';
@@ -376,7 +376,7 @@ public strictfp class SNBTReader {
         }
     }
 
-    private char getFloatType(final int begin,final @Nonnull String raw) throws CommandException{
+    private char getFloatType(final int begin,final @Nonnull String raw) throws NickelException{
         final char c = raw.charAt(raw.length()-1);
         switch (c){
             case 'f':
@@ -387,7 +387,7 @@ public strictfp class SNBTReader {
         }
     }
 
-    private long validateRange(final int begin,final long num,final long min,final long max) throws CommandException{
+    private long validateRange(final int begin,final long num,final long min,final long max) throws NickelException{
         if(num<min) return input.panic(begin,I18nKeys.NBT.tooMin(num,min));
         if(num>max) return input.panic(begin,I18nKeys.NBT.tooMax(num,max));
         return num;
@@ -402,7 +402,7 @@ public strictfp class SNBTReader {
         }return true;
     }
 
-    public void expect(final int cp) throws CommandException {
+    public void expect(final int cp) throws NickelException {
         if(input.skipIf(cp)) return;
         if(!input.canRead()) input.panic(input.getCursor(), I18nKeys.NBT.EOF);
         else input.panic(input.getCursor(), I18nKeys.Syntax.unexpected(cp,input.peek()));

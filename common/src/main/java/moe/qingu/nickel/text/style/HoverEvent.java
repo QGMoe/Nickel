@@ -28,13 +28,14 @@
 package moe.qingu.nickel.text.style;
 
 import moe.qingu.nickel.text.IText;
+import moe.qingu.nickel.text.ImmutableText;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 public final class HoverEvent {
     public final int actionID;
-    public final @Nonnull IText value;
+    public final @Nonnull ImmutableText value;
 
     public HoverEvent(final int actionID,final @Nonnull IText value) {
         this.actionID = actionID;

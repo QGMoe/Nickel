@@ -62,7 +62,7 @@ public final class PlainText extends Text{
 
     @Nonnull
     @Override
-    protected String toSelfString() {
+    public String toShallowString() {
         return content;
     }
 

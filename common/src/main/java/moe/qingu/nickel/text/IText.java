@@ -43,7 +43,13 @@ public interface IText extends TextProvider {
     List<? extends IText> children();
 
     @Nonnull
-    IText toImmutable();
+    ImmutableText toImmutable();
+
+    @Nonnull
+    String toShallowString();
+
+    @Nonnull
+    String toString();
 
     default void sendTo(final @Nonnull TextReceiver receiver){
         receiver.print(this);

@@ -28,6 +28,7 @@
 package moe.qingu.nickel.text.minecraft;
 
 import moe.qingu.nickel.text.IText;
+import moe.qingu.nickel.text.ImmutableText;
 import moe.qingu.nickel.text.TranslatableText;
 import moe.qingu.nickel.text.style.*;
 import net.minecraft.util.text.*;
@@ -47,7 +48,7 @@ public final class Nickel2MinecraftText {
 
     @Nonnull
     public static ITextComponent toMinecraft(final @Nonnull IText text){
-        final IText immutableText = text.toImmutable();
+        final ImmutableText immutableText = text.toImmutable();
 
         final ITextComponent component;
         if(immutableText instanceof TranslatableText){
@@ -55,7 +56,7 @@ public final class Nickel2MinecraftText {
             component = new TextComponentTranslation(t.key,
                     t.elements == null? ArrayUtils.EMPTY_OBJECT_ARRAY: t.elements.stream().map(Nickel2MinecraftText::toMinecraft).toArray());
         }else{
-            component = new TextComponentString(immutableText.toString());
+            component = new TextComponentString(immutableText.toShallowString());
         }
         component.setStyle(toMinecraft(immutableText.style()));
 

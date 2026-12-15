@@ -28,8 +28,8 @@
 package moe.qingu.nickel.nbt;
 
 import moe.qingu.nickel.text.builder.TextBuilder;
+import moe.qingu.nickel.text.style.TextColor;
 import net.minecraft.nbt.*;
-import net.minecraft.util.text.TextFormatting;
 
 import javax.annotation.Nonnull;
 
@@ -39,136 +39,136 @@ import static moe.qingu.nickel.text.Texts.plain;
  * @author QGMoe
  */
 public final class SNBTFormatter {
-    public static final TextFormatting COLOR_KEY = TextFormatting.AQUA;
-    public static final TextFormatting COLOR_NUMBER = TextFormatting.GOLD;
-    public static final TextFormatting COLOR_STRING = TextFormatting.GREEN;
-    public static final TextFormatting COLOR_SUFFIX = TextFormatting.RED;
+    public static final TextColor COLOR_KEY = TextColor.AQUA;
+    public static final TextColor COLOR_NUMBER = TextColor.GOLD;
+    public static final TextColor COLOR_STRING = TextColor.GREEN;
+    public static final TextColor COLOR_SUFFIX = TextColor.RED;
 
     @Nonnull
-    public static TextBuilder<?,?> formatKey(final String str){
+    public static TextBuilder<?> formatKey(final String str){
         return format(str,COLOR_KEY);
     }
 
     @Nonnull
-    public static TextBuilder<?,?> format(final String str,final TextFormatting contentColor){
+    public static TextBuilder<?> format(final String str,final TextColor contentColor){
         final String escape = NBTUtils.escapeIfQuoted(str);
         if(escape == null) return plain(str).color(contentColor);
-        else return plain("\"").color(TextFormatting.WHITE)
-                .then(plain(escape).color(contentColor))
-                .then(plain("\"").color(TextFormatting.WHITE));
+        else return plain("\"").color(TextColor.WHITE)
+                .append(plain(escape).color(contentColor))
+                .append(plain("\"").color(TextColor.WHITE));
     }
 
     @Nonnull
-    public static TextBuilder<?,?> format(final NBTTagCompound compound){
-        final TextBuilder<?,?> root = plain("{").color(TextFormatting.WHITE);
+    public static TextBuilder<?> format(final NBTTagCompound compound){
+        final TextBuilder<?> root = plain("{").color(TextColor.WHITE);
         boolean first = true;
         for (final @Nonnull String key:compound.getKeySet()){
             if (first) first = false;
-            else root.append(plain(",").color(TextFormatting.WHITE));
+            else root.append(plain(",").color(TextColor.WHITE));
             root.append(format(key,COLOR_KEY))
-                    .append(plain(":").color(TextFormatting.WHITE))
+                    .append(plain(":").color(TextColor.WHITE))
                     .append(format(compound.getTag(key)));
         }
-        return root.append(plain("}").color(TextFormatting.WHITE));
+        return root.append(plain("}").color(TextColor.WHITE));
     }
 
     @Nonnull
-    public static TextBuilder<?,?> format(final NBTTagByte b){
+    public static TextBuilder<?> format(final NBTTagByte b){
         return plain(String.valueOf(b.getByte())).color(COLOR_NUMBER)
-                .then(plain("b").color(COLOR_SUFFIX));
+                .append(plain("b").color(COLOR_SUFFIX));
     }
 
     @Nonnull
-    public static TextBuilder<?,?> format(final NBTTagShort s){
+    public static TextBuilder<?> format(final NBTTagShort s){
         return plain(String.valueOf(s.getShort())).color(COLOR_NUMBER)
-                .then(plain("s").color(COLOR_SUFFIX));
+                .append(plain("s").color(COLOR_SUFFIX));
     }
 
     @Nonnull
-    public static TextBuilder<?,?> format(final NBTTagInt i){
+    public static TextBuilder<?> format(final NBTTagInt i){
         return plain(String.valueOf(i.getInt())).color(COLOR_NUMBER);
     }
 
     @Nonnull
-    public static TextBuilder<?,?> format(final NBTTagLong l){
+    public static TextBuilder<?> format(final NBTTagLong l){
         return plain(String.valueOf(l.getLong())).color(COLOR_NUMBER)
-                .then(plain("L").color(COLOR_SUFFIX));
+                .append(plain("L").color(COLOR_SUFFIX));
     }
 
     @Nonnull
-    public static TextBuilder<?,?> format(final NBTTagFloat f){
+    public static TextBuilder<?> format(final NBTTagFloat f){
         return plain(String.valueOf(f.getFloat())).color(COLOR_NUMBER)
-                .then(plain("f").color(COLOR_SUFFIX));
+                .append(plain("f").color(COLOR_SUFFIX));
     }
 
     @Nonnull
-    public static TextBuilder<?,?> format(final NBTTagDouble d){
+    public static TextBuilder<?> format(final NBTTagDouble d){
         return plain(String.valueOf(d.getDouble())).color(COLOR_NUMBER)
-                .then(plain("d").color(COLOR_SUFFIX));
+                .append(plain("d").color(COLOR_SUFFIX));
     }
 
     @Nonnull
-    public static TextBuilder<?,?> format(final NBTTagString s){
+    public static TextBuilder<?> format(final NBTTagString s){
         return format(s.getString(),COLOR_STRING);
     }
 
     @Nonnull
-    public static TextBuilder<?,?> getArrayPrefix(final @Nonnull String type){
-        return plain("[").color(TextFormatting.WHITE)
-                .then(plain(type).color(COLOR_SUFFIX))
-                .then(plain(";").color(TextFormatting.WHITE));
+    public static TextBuilder<?> getArrayPrefix(final @Nonnull String type){
+        return plain("[").color(TextColor.WHITE)
+                .append(plain(type).color(COLOR_SUFFIX))
+                .append(plain(";").color(TextColor.WHITE));
     }
 
     @Nonnull
-    public static TextBuilder<?,?> format(final NBTTagByteArray arr){
-        final TextBuilder<?,?> root = getArrayPrefix("B");
+    public static TextBuilder<?> format(final NBTTagByteArray arr){
+        final TextBuilder<?> root = getArrayPrefix("B");
         boolean first = true;
         for(final byte b:arr.getByteArray()){
             if(first) first =false;
-            else root.append(plain(",").color(TextFormatting.WHITE));
+            else root.append(plain(",").color(TextColor.WHITE));
             root.append(plain(String.valueOf(b)).color(COLOR_NUMBER));
         }
-        return root.append(plain("]").color(TextFormatting.WHITE));
+        return root.append(plain("]").color(TextColor.WHITE));
     }
 
     @Nonnull
-    public static TextBuilder<?,?> format(final NBTTagIntArray arr){
-        final TextBuilder<?,?> root = getArrayPrefix("I");
+    public static TextBuilder<?> format(final NBTTagIntArray arr){
+        final TextBuilder<?> root = getArrayPrefix("I");
         boolean first = true;
         for(final int i:arr.getIntArray()){
             if(first) first =false;
-            else root.append(plain(",").color(TextFormatting.WHITE));
+            else root.append(plain(",").color(TextColor.WHITE));
             root.append(plain(String.valueOf(i)).color(COLOR_NUMBER));
         }
-        return root.append(plain("]").color(TextFormatting.WHITE));
+        return root.append(plain("]").color(TextColor.WHITE));
     }
 
     @Nonnull
-    public static TextBuilder<?,?> format(final NBTTagLongArray arr){
-        final TextBuilder<?,?> root = getArrayPrefix("L");
+    public static TextBuilder<?> format(final NBTTagLongArray arr){
+        final TextBuilder<?> root = getArrayPrefix("L");
         boolean first = true;
         for(final long l:NBTUtils.streamOf(arr).toArray()){
             if(first) first =false;
-            else root.append(plain(",").color(TextFormatting.WHITE));
+            else root.append(plain(",").color(TextColor.WHITE));
             root.append(plain(String.valueOf(l)).color(COLOR_NUMBER));
         }
-        return root.append(plain("]").color(TextFormatting.WHITE));
+        return root.append(plain("]").color(TextColor.WHITE));
     }
 
     @Nonnull
-    public static TextBuilder<?,?> format(final NBTTagList list){
-        final TextBuilder<?,?> root = plain("[").color(TextFormatting.WHITE);
+    public static TextBuilder<?> format(final NBTTagList list){
+        final TextBuilder<?> root = plain("[").color(TextColor.WHITE);
         boolean first = true;
         for(final NBTBase base:list){
             if(first) first =false;
-            else root.append(plain(",").color(TextFormatting.WHITE));
+            else root.append(plain(",").color(TextColor.WHITE));
             root.append(format(base));
         }
-        return root.append(plain("]").color(TextFormatting.WHITE));
+        return root.append(plain("]").color(TextColor.WHITE));
     }
 
     @Nonnull
-    public static TextBuilder<?,?> format(final NBTBase base){
+    public static TextBuilder<?> format(final NBTBase base){
         if(base instanceof NBTTagCompound) return format((NBTTagCompound) base);
         else if(base instanceof NBTTagList) return format((NBTTagList) base);
         else if(base instanceof NBTTagByte) return format((NBTTagByte) base);

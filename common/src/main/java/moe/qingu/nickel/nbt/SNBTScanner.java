@@ -28,9 +28,9 @@
 package moe.qingu.nickel.nbt;
 
 import moe.qingu.nickel.I18nKeys;
+import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.exception.NickelScanEOFSignal;
 import moe.qingu.nickel.reader.InputReader;
-import net.minecraft.command.CommandException;
 
 import javax.annotation.Nonnull;
 
@@ -42,16 +42,16 @@ public class SNBTScanner extends SNBTReader{
         super(input);
     }
 
-    public static void scanNBTFromInput(final @Nonnull InputReader input) throws CommandException, NickelScanEOFSignal {
+    public static void scanNBTFromInput(final @Nonnull InputReader input) throws NickelException, NickelScanEOFSignal {
         new SNBTScanner(input).scanCompound();
     }
 
-    public static void scanSingleNBTFromInput(final @Nonnull InputReader input) throws CommandException, NickelScanEOFSignal {
+    public static void scanSingleNBTFromInput(final @Nonnull InputReader input) throws NickelException, NickelScanEOFSignal {
         scanNBTFromInput(input);
         if(input.canRead() && !Character.isWhitespace(input.peek())) input.panic(input.getCursor(),I18nKeys.Syntax.NO_SPLIT);
     }
 
-    public final void scanCompound() throws CommandException, NickelScanEOFSignal {
+    public final void scanCompound() throws NickelException, NickelScanEOFSignal {
         expectOrEnd('{');
         while (input.canRead() && input.peek() != '}'){
             this.scanKey();
@@ -63,7 +63,7 @@ public class SNBTScanner extends SNBTReader{
         expectOrEnd('}');
     }
 
-    public final void scanListOrArray() throws CommandException, NickelScanEOFSignal {
+    public final void scanListOrArray() throws NickelException, NickelScanEOFSignal {
         expectOrEnd('[');
         input.skipWhitespaces();
         if(!input.canRead()) throw NickelScanEOFSignal.INSTANCE;
@@ -84,7 +84,7 @@ public class SNBTScanner extends SNBTReader{
         expectOrEnd(']');
     }
 
-    public final void scanKey() throws NickelScanEOFSignal, CommandException {
+    public final void scanKey() throws NickelException, NickelScanEOFSignal {
         input.skipWhitespaces();
         if(!input.canRead()) throw NickelScanEOFSignal.INSTANCE;
         if(input.peek() == '"' || input.peek() == '\'') input.scanString();
@@ -96,7 +96,7 @@ public class SNBTScanner extends SNBTReader{
         while (input.canRead() && isAllowedUnquoted(input.peek())) input.skip();
     }
 
-    public final void scanValue() throws CommandException, NickelScanEOFSignal {
+    public final void scanValue() throws NickelException, NickelScanEOFSignal {
         input.skipWhitespaces();
         if(!input.canRead()) throw NickelScanEOFSignal.INSTANCE;
         switch (input.peek()){
@@ -117,12 +117,12 @@ public class SNBTScanner extends SNBTReader{
         }
     }
 
-    public final void scanTypedValue() throws CommandException, NickelScanEOFSignal {
+    public final void scanTypedValue() throws NickelException, NickelScanEOFSignal {
         this.scanUnquotedString();
         if(input.canRead() && input.peek() == '(') scanFunctionArguments();
     }
 
-    public final void scanFunctionArguments() throws CommandException, NickelScanEOFSignal {
+    public final void scanFunctionArguments() throws NickelException, NickelScanEOFSignal {
         expectOrEnd('(');
         boolean beforeAnyArgs = true;
         while (input.canRead() && input.peek() != ')'){
@@ -135,7 +135,7 @@ public class SNBTScanner extends SNBTReader{
         expectOrEnd(')');
     }
 
-    public final void expectOrEnd(final int cp) throws CommandException, NickelScanEOFSignal{
+    public final void expectOrEnd(final int cp) throws NickelException, NickelScanEOFSignal{
         if(input.canRead()){
             if(input.peek() != cp) input.panic(input.getCursor(), I18nKeys.Syntax.unexpected(cp,input.peek()));
             else input.skip();

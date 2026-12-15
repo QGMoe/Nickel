@@ -34,7 +34,7 @@ import moe.qingu.nickel.command.node.parameter.TokenizeParameterNode;
 import moe.qingu.nickel.command.suggestor.SerialiseSuggestor;
 import moe.qingu.nickel.text.builder.TextBuilder;
 import moe.qingu.nickel.command.context.CommandContext;
-import net.minecraft.util.text.event.HoverEvent;
+import moe.qingu.nickel.text.style.HoverEvents;
 
 import javax.annotation.Nonnull;
 import java.util.Collections;
@@ -78,10 +78,10 @@ public class UUIDNode extends TokenizeParameterNode.Single<UUID> {
     }
 
     @Nonnull
-    public static TextBuilder<?,?> buildUUIDFormatErrorInfo(final @Nonnull IllegalArgumentException e,final @Nonnull String token){
+    public static TextBuilder<?> buildUUIDFormatErrorInfo(final @Nonnull IllegalArgumentException e,final @Nonnull String token){
         return translation("nickel.command.parameter.uuid.invalid")
                 .arg(token)
-                .hoverTo(HoverEvent.Action.SHOW_TEXT)
+                .hoverTo(HoverEvents.SHOW_TEXT)
                 .content(e.getMessage());
     }
 }

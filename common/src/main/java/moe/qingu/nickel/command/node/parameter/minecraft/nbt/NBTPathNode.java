@@ -27,6 +27,7 @@
 
 package moe.qingu.nickel.command.node.parameter.minecraft.nbt;
 
+import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.exception.NickelScanEOFSignal;
 import moe.qingu.nickel.command.node.parameter.ParameterNode;
 import moe.qingu.nickel.reader.InputReader;
@@ -34,7 +35,6 @@ import moe.qingu.nickel.command.utils.Acceptor;
 import moe.qingu.nickel.nbt.path.NBTPathReader;
 import moe.qingu.nickel.nbt.path.NBTPathScanner;
 import moe.qingu.nickel.nbt.path.NBTPath;
-import net.minecraft.command.CommandException;
 
 import javax.annotation.Nonnull;
 
@@ -47,18 +47,18 @@ public class NBTPathNode extends ParameterNode<NBTPath> {
     }
 
     @Override
-    public boolean accepts(@Nonnull final InputReader input) throws CommandException {
+    public boolean accepts(@Nonnull final InputReader input) throws NickelException {
         return Acceptor.REQUIRE_ONE_TOKEN.check(this,input);
     }
 
     @Override
-    public NBTPath parse(@Nonnull final InputReader input) throws CommandException {
+    public NBTPath parse(@Nonnull final InputReader input) throws NickelException {
         input.skipWhitespaces();
         return NBTPathReader.readPathFromInput(input);
     }
 
     @Override
-    public void scan(@Nonnull final InputReader input) throws CommandException, NickelScanEOFSignal {
+    public void scan(@Nonnull final InputReader input) throws NickelException, NickelScanEOFSignal {
         input.skipWhitespaces();
         NBTPathScanner.scanPathFromInput(input);
     }

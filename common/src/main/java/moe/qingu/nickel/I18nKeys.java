@@ -32,8 +32,8 @@ import moe.qingu.nickel.nbt.operation.SNBTOperations;
 import moe.qingu.nickel.nbt.path.method.NBTPathArgsProcessor;
 import moe.qingu.nickel.nbt.path.method.NBTPathMethods;
 import moe.qingu.nickel.text.builder.TextBuilder;
+import moe.qingu.nickel.text.style.TextColor;
 import net.minecraft.nbt.NBTBase;
-import net.minecraft.util.text.TextFormatting;
 
 import javax.annotation.Nonnull;
 
@@ -69,27 +69,27 @@ public final class I18nKeys {
         public static final String INT_INVALID_DIGIT = "nickel.command.syntax.int.invalid_digit";
         public static final String INVALID_BOOLEAN = "commands.generic.boolean.invalid";
 
-        public static @Nonnull TextBuilder<?,?> strNoClose(final int quote){
+        public static @Nonnull TextBuilder<?> strNoClose(final int quote){
             return translation(STR_NO_CLOSE,stringOf(quote));
         }
 
-        public static @Nonnull TextBuilder<?,?> invalidInt(final @Nonnull String raw,final @Nonnull NumberFormatException e){
+        public static @Nonnull TextBuilder<?> invalidInt(final @Nonnull String raw,final @Nonnull NumberFormatException e){
             return translation(NUM_INVALID,translation(INT),raw,e.getMessage());
         }
 
-        public static @Nonnull TextBuilder<?,?> invalidLong(final @Nonnull String raw,final @Nonnull NumberFormatException e){
+        public static @Nonnull TextBuilder<?> invalidLong(final @Nonnull String raw,final @Nonnull NumberFormatException e){
             return translation(NUM_INVALID,translation(LONG),raw,e.getMessage());
         }
 
-        public static @Nonnull TextBuilder<?,?> invalidDouble(final @Nonnull String raw,final @Nonnull NumberFormatException e){
+        public static @Nonnull TextBuilder<?> invalidDouble(final @Nonnull String raw,final @Nonnull NumberFormatException e){
             return translation(NUM_INVALID,translation(DOUBLE),raw,e.getMessage());
         }
 
-        public static @Nonnull TextBuilder<?,?> intInvalidDigit(final int digit,final int radix){
+        public static @Nonnull TextBuilder<?> intInvalidDigit(final int digit,final int radix){
             return translation(INT_INVALID_DIGIT,stringOf(digit),radix);
         }
 
-        public static @Nonnull TextBuilder<?,?> unexpected(final int need, final int fact){
+        public static @Nonnull TextBuilder<?> unexpected(final int need, final int fact){
             return translation(UNEXPECTED,stringOf(need),stringOf(fact));
         }
     }
@@ -122,39 +122,39 @@ public final class I18nKeys {
         public static final String R_CT_LIST = "nickel.command.nbt.runtime.critical.list";
 
 
-        public static @Nonnull TextBuilder<?,?> tooMin(final long num,final long min){
+        public static @Nonnull TextBuilder<?> tooMin(final long num,final long min){
             return translation(TOO_MIN,num,min);
         }
 
-        public static @Nonnull TextBuilder<?,?> tooMax(final long num,final long max){
+        public static @Nonnull TextBuilder<?> tooMax(final long num,final long max){
             return translation(TOO_MAX,num,max);
         }
 
-        public static @Nonnull TextBuilder<?,?> invalidNum(final @Nonnull String raw,final @Nonnull NumberFormatException e){
+        public static @Nonnull TextBuilder<?> invalidNum(final @Nonnull String raw,final @Nonnull NumberFormatException e){
             return translation(INVALID_NUM,raw,e.getMessage());
         }
 
-        public static @Nonnull TextBuilder<?,?> intEscape(final int cursor,final @Nonnull String str){
+        public static @Nonnull TextBuilder<?> intEscape(final int cursor,final @Nonnull String str){
             return translation(INT_ESCAPE,str.substring(cursor));
         }
 
-        public static @Nonnull TextBuilder<?,?> intInvalidChar(final int radix,final char c){
+        public static @Nonnull TextBuilder<?> intInvalidChar(final int radix,final char c){
             return translation(INT_INVALID_CHAR,radix,c);
         }
 
-        public static @Nonnull TextBuilder<?,?> optFailed(final @Nonnull SNBTOperation operation){
+        public static @Nonnull TextBuilder<?> optFailed(final @Nonnull SNBTOperation operation){
             return translation(OPT_FAILED, SNBTOperations.signatureOf(operation));
         }
 
-        public static @Nonnull TextBuilder<?,?> optUndefined(final @Nonnull String name,final @Nonnull List<NBTBase> args){
+        public static @Nonnull TextBuilder<?> optUndefined(final @Nonnull String name,final @Nonnull List<NBTBase> args){
             return translation(OPT_FAILED, translation(OPT_UNDEFINED)
                     .arg(plain(name+'('+ args.stream()
                             .map(NBTBase::toString)
                             .collect(Collectors.joining(",")) +')')
-                            .color(TextFormatting.GOLD)
+                            .color(TextColor.GOLD)
                             .underlined(true))
                     .arg(plain(SNBTOperations.signatureOf(name,args))
-                            .color(TextFormatting.AQUA).underlined(true)));
+                            .color(TextColor.AQUA).underlined(true)));
         }
 
     }
@@ -217,23 +217,23 @@ public final class I18nKeys {
         public static final String REMOVE_NOT_FOUND = "nickel.command.nbt.path.remove.not_found";
         public static final String REMOVE_MULTI_FOUND = "nickel.command.nbt.path.remove.multi_found";
 
-        public static @Nonnull TextBuilder<?,?> compoundMisplace(final int fact){
+        public static @Nonnull TextBuilder<?> compoundMisplace(final int fact){
             return translation(COMPOUND_MISPLACE,translation(NODE_COMPOUND),fact);
         }
 
-        public static @Nonnull TextBuilder<?,?> methodProcessFailed(final @Nonnull NBTPathArgsProcessor processor){
+        public static @Nonnull TextBuilder<?> methodProcessFailed(final @Nonnull NBTPathArgsProcessor processor){
             return translation(METHOD_PROCESS_ERR, NBTPathMethods.signatureOf(processor));
         }
 
-        public static @Nonnull TextBuilder<?,?> methodUndefined(final @Nonnull String name,final @Nonnull List<NBTBase> args){
+        public static @Nonnull TextBuilder<?> methodUndefined(final @Nonnull String name,final @Nonnull List<NBTBase> args){
             return translation(METHOD_UNDEFINED)
                     .arg(plain(name+'('+ args.stream()
                             .map(NBTBase::toString)
                             .collect(Collectors.joining(",")) +')')
-                            .color(TextFormatting.GOLD)
+                            .color(TextColor.GOLD)
                             .underlined(true))
                     .arg(plain(SNBTOperations.signatureOf(name,args))
-                            .color(TextFormatting.AQUA).underlined(true));
+                            .color(TextColor.AQUA).underlined(true));
         }
     }
 

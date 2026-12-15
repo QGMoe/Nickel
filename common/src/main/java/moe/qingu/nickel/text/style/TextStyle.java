@@ -45,6 +45,13 @@ public final class TextStyle {
                             Boolean.FALSE),
                     Boolean.FALSE),
             null, null,null);
+    public static final TextStyle EMPTY = new TextStyle(
+            null,
+            (byte) 0,
+            null,
+            null,
+            null
+    );
 
     public final @Nullable TextColor color;
     public final byte decorations;

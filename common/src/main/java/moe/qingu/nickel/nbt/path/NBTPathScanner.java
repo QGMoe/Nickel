@@ -28,10 +28,10 @@
 package moe.qingu.nickel.nbt.path;
 
 import moe.qingu.nickel.I18nKeys;
+import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.exception.NickelScanEOFSignal;
 import moe.qingu.nickel.reader.InputReader;
 import moe.qingu.nickel.nbt.SNBTScanner;
-import net.minecraft.command.CommandException;
 
 import javax.annotation.Nonnull;
 
@@ -46,11 +46,11 @@ public class NBTPathScanner extends SNBTScanner {
         super(input);
     }
 
-    public static void scanPathFromInput(final @Nonnull InputReader input) throws CommandException, NickelScanEOFSignal {
+    public static void scanPathFromInput(final @Nonnull InputReader input) throws NickelException, NickelScanEOFSignal {
         new NBTPathScanner(input).scanPath();
     }
 
-    public final void scanPath() throws CommandException, NickelScanEOFSignal {
+    public final void scanPath() throws NickelException, NickelScanEOFSignal {
         if(!input.canRead()) throw NickelScanEOFSignal.INSTANCE;
         switch (input.peek()){
             case '{': {
@@ -80,7 +80,7 @@ public class NBTPathScanner extends SNBTScanner {
         }
     }
 
-    public final void scanPathArray() throws CommandException, NickelScanEOFSignal {
+    public final void scanPathArray() throws NickelException, NickelScanEOFSignal {
         expectOrEnd('[');
         input.skipWhitespaces();
         if(!input.canRead()) throw NickelScanEOFSignal.INSTANCE;
@@ -94,7 +94,7 @@ public class NBTPathScanner extends SNBTScanner {
         expectOrEnd(']');
     }
 
-    public final void scanPathTagOrMethod() throws CommandException, NickelScanEOFSignal {
+    public final void scanPathTagOrMethod() throws NickelException, NickelScanEOFSignal {
         input.skipWhitespaces();
         final int begin = input.getCursor();
         if(!input.canRead()) throw NickelScanEOFSignal.INSTANCE;

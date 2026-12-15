@@ -37,7 +37,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 
-public abstract class Text implements IText {
+public abstract class Text implements ImmutableText {
     public final @Nonnull TextStyle style;
     public final @Nullable ImmutableList<Text> children;
 
@@ -56,9 +56,6 @@ public abstract class Text implements IText {
         if(children.length == 0) return null;
         else return ImmutableList.copyOf(children);
     }
-
-    @Nonnull
-    protected abstract String toSelfString();
 
     @Nonnull
     public abstract Text withStyle(final @Nonnull TextStyle style);
@@ -81,10 +78,11 @@ public abstract class Text implements IText {
         }else return false;
     }
 
+    @Nonnull
     @Override
     public final String toString() {
-        if(children == null) return toSelfString();
-        final StringBuilder builder = new StringBuilder(toSelfString());
+        if(children == null) return toShallowString();
+        final StringBuilder builder = new StringBuilder(toShallowString());
         for(final Text t : children) builder.append(t.toString());
         return builder.toString();
     }
@@ -99,11 +97,5 @@ public abstract class Text implements IText {
     @Override
     public final List<Text> children() {
         return children == null? Collections.emptyList(): children;
-    }
-
-    @Nonnull
-    @Override
-    public final IText toImmutable() {
-        return this;
     }
 }

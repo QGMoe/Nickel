@@ -39,7 +39,7 @@ import java.util.Objects;
 
 public final class TranslatableText extends Text {
     public final @Nonnull String key;
-    public final @Nullable ImmutableList<IText> elements;
+    public final @Nullable ImmutableList<ImmutableText> elements;
     public final @Nullable String fallback;
 
     public TranslatableText(@Nonnull final String key,
@@ -54,7 +54,7 @@ public final class TranslatableText extends Text {
     }
 
     private TranslatableText(@Nonnull final String key,
-                             @Nullable final ImmutableList<IText> elements,
+                             @Nullable final ImmutableList<ImmutableText> elements,
                              @Nullable final String fallback,
                              @Nonnull final TextStyle style,
                              @Nullable final ImmutableList<Text> children) {
@@ -65,16 +65,16 @@ public final class TranslatableText extends Text {
     }
 
     @Nullable
-    private static ImmutableList<IText> formaliseElements(final @Nullable Object[] elements){
+    private static ImmutableList<ImmutableText> formaliseElements(final @Nullable Object[] elements){
         return elements == null || elements.length == 0? null:
                 ImmutableList.copyOf(Arrays.stream(elements)
-                        .map(e -> e instanceof IText? ((IText)e).toImmutable() : new PlainText(e.toString(), TextStyle.ROOT))
-                        .toArray(IText[]::new));
+                        .map(e -> e instanceof IText? ((IText)e).toImmutable() : new PlainText(e.toString(), TextStyle.EMPTY))
+                        .toArray(ImmutableText[]::new));
     }
 
     @Nonnull
     @Override
-    protected String toSelfString() {
+    public String toShallowString() {
         final @Nullable I18nProvider provider = I18nProvider.getProvider();
         final @Nullable String res = provider == null? null: provider.format(key, elements == null? ArrayUtils.EMPTY_OBJECT_ARRAY: elements.toArray());
         if(res == null) return fallback == null? String.format(key, elements) : String.format(fallback, elements == null? ArrayUtils.EMPTY_OBJECT_ARRAY: elements.toArray());

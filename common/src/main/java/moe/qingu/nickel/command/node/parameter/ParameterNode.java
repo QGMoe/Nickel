@@ -35,9 +35,7 @@ import moe.qingu.nickel.command.suggestor.Suggestion;
 import moe.qingu.nickel.command.utils.Claimer;
 import moe.qingu.nickel.command.suggestor.Suggestor;
 import moe.qingu.nickel.text.builder.TextBuilder;
-import net.minecraft.command.NumberInvalidException;
-import net.minecraft.command.SyntaxErrorException;
-import net.minecraft.util.text.event.HoverEvent;
+import moe.qingu.nickel.text.style.HoverEvents;
 import moe.qingu.nickel.command.context.ExecuteContext;
 import moe.qingu.nickel.command.context.SuggestContext;
 import moe.qingu.nickel.command.exception.NickelCommandException;
@@ -149,10 +147,9 @@ public abstract class ParameterNode<P> extends NoSplitNode implements IOptionalN
      * 请注意，最好仅检查语法以保证命令的确定性。例如，物品参数应当只检查是否有至少一个参数，至于参数内写的 ID 对应的物品是否存在，应在 {@link #parse(InputReader)} 中检查。
      * @param input 提供的输入（内含上下文）
      * @return 返回 true 表示参数合法，可以解析。返回 false 表示参数非法，但可以使用默认值，仅当 {@link #isOptional()} 为 true 时使用。
-     * @throws SyntaxErrorException 当参数非法，且 {@link #isOptional()} 为 false 时，抛出该错误，以说明命令语法错误。此时命令解析会中断。
+     * @throws NickelException 当参数非法，且 {@link #isOptional()} 为 false 时，抛出该错误，以说明命令语法错误。此时命令解析会中断。
      * 当然如果{@link #isOptional()} 为 true 时也可以使用，例如对于多参数节点，比如对于 {@link BlockPosNode}
      * 如果玩家输入 3 4 却没有输入 Z 坐标，这时候用默认值就不太合适了，应当告诉玩家输错了。
-     * @throws NumberInvalidException 同上
      */
     public abstract boolean accepts(@Nonnull final InputReader input) throws NickelException;
 
@@ -251,13 +248,13 @@ public abstract class ParameterNode<P> extends NoSplitNode implements IOptionalN
 
     @Nonnull
     @Override
-    public final TextBuilder<?,?> getDocument(){
-        final TextBuilder<?,?> text = plain(IDocumentaryNode.getFormatBegin(isOptional()))
+    public final TextBuilder<?> getDocument(){
+        final TextBuilder<?> text = plain(IDocumentaryNode.getFormatBegin(isOptional()))
                 .append(translation(this.getTranslationKey()))
-                .then(FORMAT_SPLIT)
-                .then(translation(this.getTypeTranslationKey()))
-                .then(IDocumentaryNode.getFormatEnd(isOptional()));
-        if(comment != null) text.hoverTo(HoverEvent.Action.SHOW_TEXT).content(translation(comment));
+                .append(FORMAT_SPLIT)
+                .append(translation(this.getTypeTranslationKey()))
+                .append(IDocumentaryNode.getFormatEnd(isOptional()));
+        if(comment != null) text.hoverTo(HoverEvents.SHOW_TEXT).content(translation(comment));
         return text;
     }
 

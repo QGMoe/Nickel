@@ -28,11 +28,11 @@
 package moe.qingu.nickel.nbt.path;
 
 import moe.qingu.nickel.I18nKeys;
+import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.reader.InputReader;
 import moe.qingu.nickel.nbt.SNBTReader;
 import moe.qingu.nickel.nbt.matcher.NBTMatcher;
 import moe.qingu.nickel.nbt.path.node.*;
-import net.minecraft.command.CommandException;
 import net.minecraft.nbt.NBTBase;
 import net.minecraft.nbt.NBTTagCompound;
 
@@ -50,12 +50,12 @@ public class NBTPathReader extends SNBTReader {
         super(input);
     }
 
-    public static NBTPath readPathFromInput(final @Nonnull InputReader input) throws CommandException {
+    public static NBTPath readPathFromInput(final @Nonnull InputReader input) throws NickelException {
         return new NBTPathReader(input).readPath(new NBTPath());
     }
 
     @Nonnull
-    public final NBTPath readPath(final @Nonnull NBTPath path) throws CommandException {
+    public final NBTPath readPath(final @Nonnull NBTPath path) throws NickelException {
         if(!input.canRead()) return input.panic(input.getCursor(), I18nKeys.NBTPath.EOF);
         switch (input.peek()){
             case '{': {
@@ -83,7 +83,7 @@ public class NBTPathReader extends SNBTReader {
         }else return path;
     }
 
-    public final void readPathCompound(final @Nonnull NBTPath path) throws CommandException {
+    public final void readPathCompound(final @Nonnull NBTPath path) throws NickelException {
         expect('{');
         input.unread();
         final int begin = input.getCursor();
@@ -91,7 +91,7 @@ public class NBTPathReader extends SNBTReader {
         if(path.length()>1) input.panic(begin,I18nKeys.NBTPath.compoundMisplace(path.length()));
     }
 
-    public final void readPathArray(final @Nonnull NBTPath path) throws CommandException {
+    public final void readPathArray(final @Nonnull NBTPath path) throws NickelException {
         expect('[');
         input.skipWhitespaces();
         if(!input.canRead()) input.panic(input.getCursor(),I18nKeys.NBTPath.LIST_OR_ARR_NO_CLOSE);
@@ -114,7 +114,7 @@ public class NBTPathReader extends SNBTReader {
         }
     }
 
-    public final void readPathTagOrMethod(final @Nonnull NBTPath path) throws CommandException {
+    public final void readPathTagOrMethod(final @Nonnull NBTPath path) throws NickelException {
         input.skipWhitespaces();
         final int begin = input.getCursor();
         final String key;
@@ -130,7 +130,7 @@ public class NBTPathReader extends SNBTReader {
         else path.append(new NBTPathTag(key,NBTMatcher.toMatcher(readCompound())));
     }
 
-    public final void readPathMethod(final int begin,final String name,final @Nonnull NBTPath path) throws CommandException{
+    public final void readPathMethod(final int begin,final String name,final @Nonnull NBTPath path) throws NickelException{
         if(begin == input.getCursor() || name.isEmpty()) input.panic(begin,translation(I18nKeys.NBTPath.EMPTY_METHOD_NAME));
         final List<NBTBase> args = readFunctionArguments();
         try {

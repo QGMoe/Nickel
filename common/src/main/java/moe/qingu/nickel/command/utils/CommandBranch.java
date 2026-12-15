@@ -27,9 +27,11 @@
 
 package moe.qingu.nickel.command.utils;
 
+import moe.qingu.nickel.text.IText;
+import moe.qingu.nickel.text.ImmutableText;
 import moe.qingu.nickel.text.builder.TextBuilder;
+import moe.qingu.nickel.text.receiver.TextReceiver;
 import net.minecraft.command.ICommand;
-import net.minecraft.command.ICommandSender;
 
 import javax.annotation.Nonnull;
 import java.util.LinkedList;
@@ -43,21 +45,21 @@ import static moe.qingu.nickel.text.Texts.plain;
  */
 public class CommandBranch {
 
-    protected final LinkedList<TextBuilder<?,?>> documents = new LinkedList<>();
+    protected final LinkedList<ImmutableText> documents = new LinkedList<>();
 
-    protected TextBuilder<?,?> document;
+    protected ImmutableText document;
 
-    public void appendDocument(@Nonnull final TextBuilder<?,?> document){
-        this.documents.addFirst(Objects.requireNonNull(document.copy()));
+    public void appendDocument(@Nonnull final IText document){
+        this.documents.addFirst(Objects.requireNonNull(document.toImmutable()));
     }
 
     @Nonnull
-    public List<TextBuilder<?,?>> getDocuments(){
+    public List<ImmutableText> getDocuments(){
         return documents;
     }
 
     @Nonnull
-    public TextBuilder<?,?> getDocument() {
+    public ImmutableText getDocument() {
         return document;
     }
 
@@ -66,13 +68,14 @@ public class CommandBranch {
     }
 
     public void finish(@Nonnull final ICommand command){
-        document = plain("/"+ Objects.requireNonNull(command).getName());
-        for(final @Nonnull TextBuilder<?,?> node:documents){
-            document.append(" ").append(node);
+        final TextBuilder<?> builder = plain("/"+ Objects.requireNonNull(command).getName());
+        for(final @Nonnull ImmutableText node:documents){
+            builder.append(" ").append(node);
         }
+        this.document = builder.toImmutable();
     }
 
-    public void print(@Nonnull final ICommandSender sender){
-        sender.sendMessage(document.done());
+    public void print(@Nonnull final TextReceiver receiver){
+        receiver.print(document);
     }
 }

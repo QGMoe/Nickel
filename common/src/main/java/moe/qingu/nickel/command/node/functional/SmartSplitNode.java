@@ -31,6 +31,7 @@ import moe.qingu.nickel.command.context.CommandContext;
 import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.reader.InputReader;
 import moe.qingu.nickel.command.suggestor.Suggestion;
+import moe.qingu.nickel.text.ImmutableText;
 import moe.qingu.nickel.text.builder.TextBuilder;
 import moe.qingu.nickel.command.context.ExecuteContext;
 import moe.qingu.nickel.command.context.SuggestContext;
@@ -60,7 +61,7 @@ public class SmartSplitNode extends NoSplitNode implements IDocumentaryNode {
     protected final List<ISmartNode> nodeList = new ArrayList<>();
     protected final Map<ICommandNode,CommandBranch> branchMap = new HashMap<>();
     protected SplitCommandBranch curBranch;
-    protected TextBuilder<?,?> document;
+    protected TextBuilder<?> document;
 
     /**
      * 添加下一个智能节点
@@ -132,7 +133,7 @@ public class SmartSplitNode extends NoSplitNode implements IDocumentaryNode {
     @Nonnull
     @Override
     public CommandBranch branch() {
-        final List<TextBuilder<?,?>> choices = new ArrayList<>();
+        final List<ImmutableText> choices = new ArrayList<>();
         final CommandBranch defaultBranch = childNode == null?null:childNode.branch();
         final boolean optional = defaultBranch != null && defaultBranch.isEmpty();
         if(defaultBranch != null && !optional){
@@ -152,7 +153,7 @@ public class SmartSplitNode extends NoSplitNode implements IDocumentaryNode {
         this.curBranch = new SplitCommandBranch(branchMap.values());
         for(int i=0;i<choices.size();i++){
             if(i>0) this.document.append(IDocumentaryNode.SPLIT_NODE_SPLIT);
-            this.document.append(choices.get(i).copy());
+            this.document.append(choices.get(i).toImmutable());
         }
         this.document.append(IDocumentaryNode.getFormatEnd(optional));
         curBranch.setEndDocument(this.document);
@@ -161,7 +162,7 @@ public class SmartSplitNode extends NoSplitNode implements IDocumentaryNode {
 
     @Nonnull
     @Override
-    public TextBuilder<?,?> getDocument() {
+    public TextBuilder<?> getDocument() {
         return document;
     }
 }

@@ -28,14 +28,14 @@
 package moe.qingu.nickel.nbt.path.node;
 
 import moe.qingu.nickel.I18nKeys;
+import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.exception.NickelRuntimeException;
 import moe.qingu.nickel.nbt.path.method.NBTPathArgsProcessor;
 import moe.qingu.nickel.nbt.path.method.NBTPathMethod;
 import moe.qingu.nickel.nbt.path.method.NBTPathMethods;
 import moe.qingu.nickel.reader.InputReader;
-import net.minecraft.command.CommandException;
+import moe.qingu.nickel.text.style.HoverEvents;
 import net.minecraft.nbt.NBTBase;
-import net.minecraft.util.text.event.HoverEvent;
 
 import javax.annotation.Nonnull;
 import java.util.Arrays;
@@ -55,7 +55,7 @@ public class NBTPathMethodNode implements NBTPathNode{
                              final @Nonnull InputReader input,
                              final @Nonnull String name,
                              final @Nonnull NBTBase[] args)
-            throws NoSuchMethodException, CommandException {
+            throws NoSuchMethodException, NickelException {
         this.args = args;
         final NBTPathMethod method = NBTPathMethods.resolveMethod(name,args);
         if(method != null){
@@ -73,10 +73,10 @@ public class NBTPathMethodNode implements NBTPathNode{
             try {
                 handle = processor.process(args);
             } catch (final NickelRuntimeException e){
-                input.panic(begin,I18nKeys.NBTPath.methodProcessFailed(processor).hoverTo(HoverEvent.Action.SHOW_TEXT).content(e.getInformation()));
+                input.panic(begin,I18nKeys.NBTPath.methodProcessFailed(processor).hoverTo(HoverEvents.SHOW_TEXT).content(e.getInformation()));
                 throw new RuntimeException("Impossible",e);
             }catch (final Exception e){
-                input.panic(begin,I18nKeys.NBTPath.methodProcessFailed(processor).hoverTo(HoverEvent.Action.SHOW_TEXT).content(e.getLocalizedMessage()));
+                input.panic(begin,I18nKeys.NBTPath.methodProcessFailed(processor).hoverTo(HoverEvents.SHOW_TEXT).content(e.getLocalizedMessage()));
                 throw new RuntimeException("Impossible",e);
             }
             this.obj = processor;

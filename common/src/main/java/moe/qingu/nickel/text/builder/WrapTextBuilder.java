@@ -48,7 +48,7 @@ public final class WrapTextBuilder extends TextBuilder<WrapTextBuilder>{
         final IText immutableText = text.toImmutable();
         if(immutableText instanceof Text) return  (Text) immutableText;
 
-        return new PlainText(text.toString(), text.style(), text.children().stream().map(WrapTextBuilder::toText).toArray(Text[]::new));
+        return new PlainText(text.toShallowString(), text.style(), text.children().stream().map(WrapTextBuilder::toText).toArray(Text[]::new));
     }
 
     @Nonnull

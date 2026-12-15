@@ -27,9 +27,11 @@
 
 package moe.qingu.nickel.command.utils;
 
+import moe.qingu.nickel.text.IText;
+import moe.qingu.nickel.text.ImmutableText;
 import moe.qingu.nickel.text.builder.TextBuilder;
+import moe.qingu.nickel.text.receiver.TextReceiver;
 import net.minecraft.command.ICommand;
-import net.minecraft.command.ICommandSender;
 
 import javax.annotation.Nonnull;
 import java.util.Collection;
@@ -41,13 +43,15 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
+import static moe.qingu.nickel.text.Texts.wrap;
+
 /**
  * @author QiguaiAAAA
  */
 public class SplitCommandBranch extends CommandBranch{
 
     protected final Set<CommandBranch> branches;
-    protected final Map<CommandBranch,TextBuilder<?,?>> splitLocations = new HashMap<>();
+    protected final Map<CommandBranch, ImmutableText> splitLocations = new HashMap<>();
 
     public SplitCommandBranch(final @Nonnull Collection<CommandBranch> subBranches){
         branches = new HashSet<>(Objects.requireNonNull(subBranches));
@@ -56,25 +60,26 @@ public class SplitCommandBranch extends CommandBranch{
         }
     }
 
-    public void setEndDocument(@Nonnull final TextBuilder<?,?> document){
+    public void setEndDocument(@Nonnull final IText document){
         super.appendDocument(document);
     }
 
     @Override
-    public void appendDocument(@Nonnull final TextBuilder<?,?> document) {
+    public void appendDocument(@Nonnull final IText document) {
         super.appendDocument(document);
         for(final @Nonnull CommandBranch branch:branches){
-            branch.appendDocument(document.copy());
+            branch.appendDocument(document.toImmutable());
         }
     }
 
     @Override
     public void finish(@Nonnull final ICommand command) {
         super.finish(command);
-        List<TextBuilder<?,?>> subNodes = null;
+        final TextBuilder<?> builder = wrap(this.document);
+        List<ImmutableText> subNodes = null;
         int lengthMax = 0;
         for(final @Nonnull CommandBranch branch:branches){
-            final List<TextBuilder<?,?>> subDocument = branch.getDocuments();
+            final List<ImmutableText> subDocument = branch.getDocuments();
             final int splitIndex = getSplitIndexOf(branch);
             final int splitSize = subDocument.size()-splitIndex;// 相当于从分支点开始（包含）到末尾的长度
             lengthMax = Math.max(splitSize,lengthMax);
@@ -84,25 +89,26 @@ public class SplitCommandBranch extends CommandBranch{
             }
             if(subNodes.isEmpty()) break;  //这意味着一定与其他节点不存在共有节点
             for(int i=0;i<subNodes.size();i++){
-                if(i+1<splitSize && subNodes.get(i).done().equals(subDocument.get(splitIndex+i+1).done())) continue; //相同，可以保留
+                if(i+1<splitSize && subNodes.get(i).equals(subDocument.get(splitIndex+i+1))) continue; //相同，可以保留
                 subNodes = subNodes.subList(0,i); //不相同，或者超过该分支最大长度，截取相同部分
             }
         }
         if(subNodes == null) subNodes = Collections.emptyList();
-        for(final TextBuilder<?,?> text:subNodes){
-            this.document.append(" ").append(text.copy());
+        for(final ImmutableText text:subNodes){
+            builder.append(" ").append(text);
         }
-        if(subNodes.size()+1 < lengthMax) document.append(" ..."); //存在省略部分
+        if(subNodes.size()+1 < lengthMax) builder.append(" ..."); //存在省略部分
         for (final @Nonnull CommandBranch branch : branches) {
             branch.finish(command);
         }
+        this.document = builder.toImmutable();
     }
 
     @Override
-    public void print(@Nonnull final ICommandSender sender){
-        super.print(sender);
+    public void print(@Nonnull final TextReceiver receiver){
+        super.print(receiver);
         for(final @Nonnull CommandBranch branch:branches){
-            branch.print(sender);
+            branch.print(receiver);
         }
     }
 
