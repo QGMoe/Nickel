@@ -44,23 +44,25 @@ import java.util.stream.StreamSupport;
 /**
  * @author QiguaiAAAA
  */
-public class ForEachNodeBuilder<FROM extends Iterable<TO>,TO> extends NoSplitNodeBuilder<ForEachNode<FROM,TO>,ForEachNodeBuilder<FROM,TO>> {
+public class ForEachNodeBuilder<S,B,FROM extends Iterable<TO>,TO>
+        extends NoSplitNodeBuilder<S,B,ForEachNode<FROM,TO,S,B>,ForEachNodeBuilder<S,B,FROM,TO>> {
 
     protected final String key;
-    protected BiFunction<FROM,ExecuteContext,Iterable<TO>> transformer;
+    protected BiFunction<FROM,? super ExecuteContext<? extends S>,Iterable<TO>> transformer;
 
     public ForEachNodeBuilder(@Nonnull final String nameToForEach){
         this.key = nameToForEach;
     }
 
     @Nonnull
-    public ForEachNodeBuilder<FROM,TO> transform(@Nonnull final BiFunction<FROM,ExecuteContext,Iterable<TO>> transformer){
+    public ForEachNodeBuilder<S,B,FROM,TO> transform(
+            @Nonnull final BiFunction<FROM,? super ExecuteContext<? extends S>,Iterable<TO>> transformer){
         this.transformer = transformer;
         return this;
     }
 
     @Nonnull
-    public ForEachNodeBuilder<FROM,TO> stream(@Nonnull final Function<Stream<TO>,Stream<TO>> streamFunc){
+    public ForEachNodeBuilder<S,B,FROM,TO> stream(@Nonnull final Function<Stream<TO>,Stream<TO>> streamFunc){
         Objects.requireNonNull(streamFunc);
         transformer = (from, context) ->
                 streamFunc.apply(StreamSupport.stream(
@@ -71,8 +73,8 @@ public class ForEachNodeBuilder<FROM extends Iterable<TO>,TO> extends NoSplitNod
 
     @Nonnull
     @Override
-    public ForEachNode<FROM, TO> build() {
-        final ForEachNode<FROM,TO> instance = new ForEachNode<>(key);
+    public ForEachNode<FROM, TO,S,B> build() {
+        final ForEachNode<FROM,TO,S,B> instance = new ForEachNode<>(key);
         instance.setChildNode(buildChildNode());
         if(transformer != null) instance.setTransformer(transformer);
         return instance;

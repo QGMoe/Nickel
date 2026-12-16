@@ -55,4 +55,13 @@ public interface CommandExecutor<S> {
             func.accept(ctx);
         };
     }
+
+    static <S> CommandExecutor<S> combine(@Nonnull final CommandExecutor<? super S> a,
+                                          @Nonnull final CommandExecutor<? super S> b){
+        return ctx ->{
+            a.run(ctx);
+            b.run(ctx);
+        };
+    }
+
 }

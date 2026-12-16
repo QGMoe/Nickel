@@ -37,8 +37,9 @@ import java.util.function.Predicate;
 /**
  * @author QiguaiAAAA
  */
-public abstract class PermitNodeBuilder<N extends PermitNode,S extends PermitNodeBuilder<N,S>> extends NoSplitNodeBuilder<N,S> {
-    protected Predicate<CommandContext> funcCheckPermission = PermitNode.REJECT_ALL;
+public abstract class PermitNodeBuilder<SOURCE,BACKGROUND,N extends PermitNode<SOURCE,BACKGROUND>,
+        SELF extends PermitNodeBuilder<SOURCE,BACKGROUND,N, SELF>> extends NoSplitNodeBuilder<SOURCE,BACKGROUND,N, SELF> {
+    protected Predicate<? super CommandContext<? extends SOURCE>> funcCheckPermission = PermitNode.REJECT_ALL;
 
     /**
      * 配置当前节点能够被使用的权限条件
@@ -48,16 +49,16 @@ public abstract class PermitNodeBuilder<N extends PermitNode,S extends PermitNod
      */
     @Nonnull
     @SuppressWarnings("unchecked")
-    public S passIf(@Nonnull final Predicate<CommandContext> funcCheckPermission) {
+    public SELF passIf(@Nonnull final Predicate<? super CommandContext<? extends SOURCE>> funcCheckPermission) {
         this.funcCheckPermission = funcCheckPermission;
-        return (S) this;
+        return (SELF) this;
     }
 
-    public static class Impl extends PermitNodeBuilder<PermitNode,Impl>{
+    public static class Impl<S,B> extends PermitNodeBuilder<S,B,PermitNode<S,B>,Impl<S,B>>{
         @Nonnull
         @Override
-        public PermitNode build() {
-            final PermitNode node = new PermitNode();
+        public PermitNode<S,B> build() {
+            final PermitNode<S,B> node = new PermitNode<>();
             node.setChecker(funcCheckPermission);
             node.setChildNode(buildChildNode());
             return node;

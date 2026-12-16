@@ -27,6 +27,8 @@
 
 package moe.qingu.nickel.command.builder.functional;
 
+import moe.qingu.nickel.command.source.McServerCommandSource;
+import moe.qingu.nickel.command.source.McSuggestionBackground;
 import net.minecraft.command.ICommand;
 import net.minecraft.command.ICommandSender;
 import moe.qingu.nickel.command.builder.INodeBuilder;
@@ -41,30 +43,31 @@ import java.util.function.Function;
 /**
  * @author QiguaiAAAA
  */
-public class RunCommandNodeBuilder implements INodeBuilder<RunCommandNode> {
-    protected BiFunction<ICommand, ExecuteContext, ICommandSender> modifier;
+public class RunCommandNodeBuilder<S extends McServerCommandSource,
+        B extends McSuggestionBackground> implements INodeBuilder<S,B,RunCommandNode<S,B>> {
+    protected BiFunction<ICommand, ? super ExecuteContext<? extends S>, ICommandSender> modifier;
 
     @Nonnull
-    public RunCommandNodeBuilder modify(final @Nonnull BiFunction<ICommand, ExecuteContext, ICommandSender> modifier){
+    public RunCommandNodeBuilder<S,B> modify(final @Nonnull BiFunction<ICommand,? super ExecuteContext<? extends S>, ICommandSender> modifier){
         this.modifier = modifier;
         return this;
     }
 
     @Nonnull
-    public RunCommandNodeBuilder modify(final @Nonnull Function<ExecuteContext, ICommandSender> modifier){
+    public RunCommandNodeBuilder<S,B> modify(final @Nonnull Function<? super ExecuteContext<? extends S>, ICommandSender> modifier){
         this.modifier = (command,context) -> modifier.apply(context);
         return this;
     }
 
     @Nonnull
     @Override
-    public RunCommandNode build() {
-        final @Nonnull RunCommandNode node = new RunCommandNode();
+    public RunCommandNode<S,B> build() {
+        final @Nonnull RunCommandNode<S,B> node = new RunCommandNode<>();
         node.setModifier(modifier);
         return node;
     }
 
-    public static class Redirect extends RunCommandNodeBuilder{
+    public static class Redirect<S extends McServerCommandSource,B extends McSuggestionBackground> extends RunCommandNodeBuilder<S,B>{
         protected final String name;
 
         public Redirect(@Nonnull final String name) {
@@ -73,8 +76,8 @@ public class RunCommandNodeBuilder implements INodeBuilder<RunCommandNode> {
 
         @Nonnull
         @Override
-        public RunCommandNode build() {
-            final @Nonnull RedirectCommandNode node = new RedirectCommandNode(name);
+        public RunCommandNode<S,B> build() {
+            final @Nonnull RedirectCommandNode<S,B> node = new RedirectCommandNode<>(name);
             node.setModifier(modifier);
             return node;
         }

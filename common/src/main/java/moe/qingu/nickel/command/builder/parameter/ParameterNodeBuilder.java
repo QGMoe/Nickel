@@ -57,7 +57,8 @@ public abstract class ParameterNodeBuilder<SOURCE,BACKGROUND, PARA, TYPE extends
     public static final ParameterNode.DefaultParser<?,Object> USE_DEFAULT_PARSER =
             (node,context) -> null;
     @SuppressWarnings("deprecation")
-    protected static final BiConsumer<ParameterNodeBuilder<?,?,?,?,?>,SmartSplitNodeBuilder.Inner<ParameterNodeBuilder<?,?,?,?,?>>>
+    protected static final BiConsumer<ParameterNodeBuilder<?,?,?,?,?>,
+            SmartSplitNodeBuilder.Inner<Object,Object,ParameterNodeBuilder<?,?,?,?,?>>>
             ON_SMART_DONE = (self,smart) ->
             self.bakedChildNode = smart.build();
     protected final String name;
@@ -246,8 +247,9 @@ public abstract class ParameterNodeBuilder<SOURCE,BACKGROUND, PARA, TYPE extends
 
     @Nonnull
     @SuppressWarnings("unchecked")
-    public SmartSplitNodeBuilder.Inner<SELF> smart(){
-        return new SmartSplitNodeBuilder.Inner<>((SELF) this,(BiConsumer<SELF, SmartSplitNodeBuilder.Inner<SELF>>) (BiConsumer<?,?>) ON_SMART_DONE);
+    public SmartSplitNodeBuilder.Inner<SOURCE,BACKGROUND,SELF> smart(){
+        return new SmartSplitNodeBuilder.Inner<>((SELF) this,
+                (BiConsumer<SELF, SmartSplitNodeBuilder.Inner<SOURCE,BACKGROUND,SELF>>) (BiConsumer<?,?>) ON_SMART_DONE);
     }
 
     @Nonnull

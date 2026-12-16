@@ -27,13 +27,18 @@
 
 package moe.qingu.nickel.command.source;
 
+import moe.qingu.nickel.command.exception.NickelException;
+import moe.qingu.nickel.command.exception.NickelRuntimeException;
 import net.minecraft.command.CommandBase;
 import net.minecraft.command.ICommand;
 import net.minecraft.command.ICommandSender;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 import javax.annotation.Nonnull;
+
+import static moe.qingu.nickel.text.Texts.translation;
 
 public class McCommandSource {
     protected final @Nonnull ICommandSender sender;
@@ -63,6 +68,15 @@ public class McCommandSource {
     @Nonnull
     public final ICommandSender getSender() {
         return sender;
+    }
+
+    @Nonnull
+    public EntityPlayer getSenderAsPlayer() throws NickelException {
+        if (sender instanceof EntityPlayer) {
+            return (EntityPlayer) sender;
+        } else {
+            throw new NickelRuntimeException(() -> translation("commands.generic.player.unspecified"));
+        }
     }
 
     public final void notifyCommandListener(@Nonnull final String translationKey,final Object... translationArgs){

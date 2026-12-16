@@ -31,13 +31,17 @@ import moe.qingu.nickel.command.builder.parameter.ParameterNodeBuilder;
 import moe.qingu.nickel.command.node.parameter.minecraft.BlockPosNode;
 import moe.qingu.nickel.command.node.parameter.minecraft.MinecraftVec3Node;
 import moe.qingu.nickel.command.node.parameter.minecraft.Vec3dNode;
+import moe.qingu.nickel.command.source.McCommandSource;
+import moe.qingu.nickel.command.source.McSuggestionBackground;
 
 import javax.annotation.Nonnull;
 
 /**
  * @author QiguaiAAAA
  */
-public abstract class MinecraftVec3NodeBuilder<T,N extends MinecraftVec3Node<T>> extends ParameterNodeBuilder<T,N, MinecraftVec3NodeBuilder<T,N>> {
+public abstract class MinecraftVec3NodeBuilder<S extends McCommandSource,
+        B extends McSuggestionBackground, T, N extends MinecraftVec3Node<T,S,B>>
+        extends ParameterNodeBuilder<S,B,T,N, MinecraftVec3NodeBuilder<S,B,T,N>> {
     protected boolean doCenter = false;
 
     public MinecraftVec3NodeBuilder(@Nonnull final String name) {
@@ -49,7 +53,7 @@ public abstract class MinecraftVec3NodeBuilder<T,N extends MinecraftVec3Node<T>>
     }
 
     @Nonnull
-    public MinecraftVec3NodeBuilder<T,N> center(final boolean doCenterBlock){
+    public MinecraftVec3NodeBuilder<S,B,T,N> center(final boolean doCenterBlock){
         this.doCenter = doCenterBlock;
         return this;
     }
@@ -62,7 +66,8 @@ public abstract class MinecraftVec3NodeBuilder<T,N extends MinecraftVec3Node<T>>
         return node;
     }
 
-    public static class BlockPos extends MinecraftVec3NodeBuilder<net.minecraft.util.math.BlockPos, BlockPosNode>{
+    public static class BlockPos<S extends McCommandSource,B extends McSuggestionBackground>
+            extends MinecraftVec3NodeBuilder<S,B,net.minecraft.util.math.BlockPos, BlockPosNode<S,B>>{
 
         public BlockPos(@Nonnull final String name) {
             super(name);
@@ -74,12 +79,13 @@ public abstract class MinecraftVec3NodeBuilder<T,N extends MinecraftVec3Node<T>>
 
         @Nonnull
         @Override
-        protected BlockPosNode buildInstance() {
-            return new BlockPosNode(name);
+        protected BlockPosNode<S,B> buildInstance() {
+            return new BlockPosNode<>(name);
         }
     }
 
-    public static class Vec3d extends MinecraftVec3NodeBuilder<net.minecraft.util.math.Vec3d, Vec3dNode>{
+    public static class Vec3d<S extends McCommandSource,B extends McSuggestionBackground>
+            extends MinecraftVec3NodeBuilder<S,B,net.minecraft.util.math.Vec3d, Vec3dNode<S,B>>{
 
         public Vec3d(@Nonnull final String name) {
             super(name);
@@ -91,8 +97,8 @@ public abstract class MinecraftVec3NodeBuilder<T,N extends MinecraftVec3Node<T>>
 
         @Nonnull
         @Override
-        protected Vec3dNode buildInstance() {
-            return new Vec3dNode(name);
+        protected Vec3dNode<S,B> buildInstance() {
+            return new Vec3dNode<>(name);
         }
     }
 

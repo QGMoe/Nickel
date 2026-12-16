@@ -54,6 +54,7 @@ public class McServerCommandSource extends McCommandSource{
     }
 
     @Nonnull
+    @Override
     public final EntityPlayerMP getSenderAsPlayer() throws NickelException {
         if (sender instanceof EntityPlayerMP) {
             return (EntityPlayerMP)sender;

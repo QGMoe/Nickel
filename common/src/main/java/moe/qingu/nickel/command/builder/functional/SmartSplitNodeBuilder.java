@@ -117,8 +117,8 @@ public abstract class SmartSplitNodeBuilder<SOURCE, BACKGROUND, SELF extends Sma
      */
     @Nonnull
     @SuppressWarnings("unchecked")
-    public SELF execute(@Nonnull final CommandExecutor func){
-        defaultBuilder = Nodes.execute(DEFAULT_EXECUTE_FUNC_CHECKER.then(func));
+    public SELF execute(@Nonnull final CommandExecutor<? super SOURCE> func){
+        defaultBuilder = Nodes.execute(CommandExecutor.combine(DEFAULT_EXECUTE_FUNC_CHECKER, func));
         return (SELF) this;
     }
 
@@ -130,7 +130,7 @@ public abstract class SmartSplitNodeBuilder<SOURCE, BACKGROUND, SELF extends Sma
      */
     @Nonnull
     @SuppressWarnings("unchecked")
-    public SELF defaultAs(@Nonnull final ICommandNode node){
+    public SELF defaultAs(@Nonnull final ICommandNode<? super SOURCE,? super BACKGROUND> node){
         bakedDefault = node;
         return (SELF) this;
     }
@@ -143,27 +143,28 @@ public abstract class SmartSplitNodeBuilder<SOURCE, BACKGROUND, SELF extends Sma
      */
     @Nonnull
     @SuppressWarnings("unchecked")
-    public SELF defaultAs(@Nonnull final INodeBuilder<?> node){
+    public SELF defaultAs(
+            @Nonnull final INodeBuilder<? super SOURCE,? super BACKGROUND, ICommandNode<? super SOURCE,? super BACKGROUND>> node){
         defaultBuilder = node;
         return (SELF) this;
     }
 
     @Nonnull
-    public SmartSplitNode build() {
-        final SmartSplitNode node = new SmartSplitNode();
+    public SmartSplitNode<SOURCE,BACKGROUND> build() {
+        final SmartSplitNode<SOURCE,BACKGROUND> node = new SmartSplitNode<>();
         smarts.forEach(builder -> node.addSmartNode(builder.build()));
         if(bakedDefault != null) node.setChildNode(bakedDefault);
         else if(defaultBuilder != null) node.setChildNode(defaultBuilder.build());
         return node;
     }
 
-    public class SmartNodeInnerBuilder<T extends ISmartNode>{
-        final INodeBuilder<? extends T> child;
+    public class SmartNodeInnerBuilder<T extends ISmartNode<? super SOURCE,? super BACKGROUND>>{
+        final INodeBuilder<? super SOURCE,? super BACKGROUND,? extends T> child;
         final T bakedChild;
 
-        Claimer checker;
+        Claimer<? super SOURCE> checker;
 
-        SmartNodeInnerBuilder(@Nonnull final INodeBuilder<? extends T> nodeBuilder){
+        SmartNodeInnerBuilder(@Nonnull final INodeBuilder<? super SOURCE,? super BACKGROUND,? extends T> nodeBuilder){
             this.child = nodeBuilder;
             this.bakedChild = null;
         }
@@ -180,7 +181,7 @@ public abstract class SmartSplitNodeBuilder<SOURCE, BACKGROUND, SELF extends Sma
          * @return {@link SmartNodeInnerBuilder} 自身
          */
         @Nonnull
-        public SmartNodeInnerBuilder<T> matchIf(@Nonnull final Claimer checker){
+        public SmartNodeInnerBuilder<T> matchIf(@Nonnull final Claimer<? super SOURCE> checker){
             this.checker = checker;
             return this;
         }
@@ -205,17 +206,18 @@ public abstract class SmartSplitNodeBuilder<SOURCE, BACKGROUND, SELF extends Sma
         }
     }
 
-    public class LiteralNodeInnerBuilder extends SmartNodeInnerBuilder<LiteralNode> {
+    public class LiteralNodeInnerBuilder extends SmartNodeInnerBuilder<LiteralNode<? super SOURCE,? super BACKGROUND>> {
 
-        protected final LiteralNodeBuilder literalBuilder;
+        protected final LiteralNodeBuilder<? super SOURCE,? super BACKGROUND> literalBuilder;
 
         LiteralNodeInnerBuilder(@Nonnull final String name) {
-            super(new LiteralNodeBuilder(name));
-            literalBuilder = (LiteralNodeBuilder) super.child;
+            super(new LiteralNodeBuilder<>(name));
+            literalBuilder = (LiteralNodeBuilder<? super SOURCE,? super BACKGROUND>) super.child;
         }
 
         @Nonnull
-        public LiteralNodeInnerBuilder then(@Nonnull final INodeBuilder<?> childNode) {
+        public LiteralNodeInnerBuilder then(
+                @Nonnull final INodeBuilder<? super SOURCE,? super BACKGROUND, ICommandNode<? super SOURCE,? super BACKGROUND>> childNode) {
             literalBuilder.then(childNode);
             return this;
         }
@@ -311,19 +313,20 @@ public abstract class SmartSplitNodeBuilder<SOURCE, BACKGROUND, SELF extends Sma
         }
     }
 
-    public static class Outer extends SmartSplitNodeBuilder<Outer> implements INodeBuilder<SmartSplitNode>{}
+    public static class Outer<S,B> extends SmartSplitNodeBuilder<S,B,Outer<S,B>> implements INodeBuilder<S,B,SmartSplitNode<S,B>>{}
 
-    public static class Inner<Parent> extends SmartSplitNodeBuilder<Inner<Parent>>{
+    public static class Inner<S,B,Parent> extends SmartSplitNodeBuilder<S,B,Inner<S,B,Parent>>{
 
         protected final Parent parentBuilder;
-        protected final BiConsumer<Parent, Inner<Parent>> onDone;
+        protected final BiConsumer<Parent,? super Inner<S,B,Parent>> onDone;
 
         public Inner(@Nonnull final Parent parentBuilder) {
             this.parentBuilder = parentBuilder;
             onDone=null;
         }
 
-        public Inner(@Nonnull final Parent parentBuilder,@Nonnull final BiConsumer<Parent,SmartSplitNodeBuilder.Inner<Parent>> onDoneFunc){
+        public Inner(@Nonnull final Parent parentBuilder,
+                     @Nonnull final BiConsumer<Parent,? super Inner<S,B,Parent>> onDoneFunc){
             this.parentBuilder = parentBuilder;
             this.onDone = onDoneFunc;
         }
@@ -337,7 +340,7 @@ public abstract class SmartSplitNodeBuilder<SOURCE, BACKGROUND, SELF extends Sma
         @Deprecated
         @Nonnull
         @Override
-        public SmartSplitNode build() {
+        public SmartSplitNode<S,B> build() {
             return super.build();
         }
     }

@@ -28,6 +28,7 @@
 package moe.qingu.nickel.command.builder.parameter.minecraft;
 
 import moe.qingu.nickel.command.builder.parameter.ParameterNodeBuilder;
+import moe.qingu.nickel.command.source.McServerCommandSource;
 import net.minecraft.entity.Entity;
 import moe.qingu.nickel.command.node.parameter.minecraft.EntitySelectorNode;
 
@@ -37,7 +38,8 @@ import java.util.List;
 /**
  * @author QiguaiAAAA
  */
-public class EntitySelectorNodeBuilder extends ParameterNodeBuilder<List<Entity>,EntitySelectorNode,EntitySelectorNodeBuilder> {
+public class EntitySelectorNodeBuilder<S extends McServerCommandSource,B>
+        extends ParameterNodeBuilder<S,B,List<Entity>,EntitySelectorNode<S,B>,EntitySelectorNodeBuilder<S,B>> {
 
     protected boolean single = false;
     protected boolean allowPlayerName = true;
@@ -53,33 +55,33 @@ public class EntitySelectorNodeBuilder extends ParameterNodeBuilder<List<Entity>
     }
 
     @Nonnull
-    public EntitySelectorNodeBuilder target(final @Nonnull Class<? extends Entity> targetClass){
+    public EntitySelectorNodeBuilder<S,B> target(final @Nonnull Class<? extends Entity> targetClass){
         target = targetClass;
         return this;
     }
 
     @Nonnull
-    public EntitySelectorNodeBuilder asSingle(){
+    public EntitySelectorNodeBuilder<S,B> asSingle(){
         single = true;
         return this;
     }
 
     @Nonnull
-    public EntitySelectorNodeBuilder allowPlayerName(final boolean allowed){
+    public EntitySelectorNodeBuilder<S,B> allowPlayerName(final boolean allowed){
         allowPlayerName = allowed;
         return this;
     }
 
     @Nonnull
-    public EntitySelectorNodeBuilder allowUUID(final boolean allowed){
+    public EntitySelectorNodeBuilder<S,B> allowUUID(final boolean allowed){
         allowUUID = allowed;
         return this;
     }
 
     @Nonnull
     @Override
-    protected EntitySelectorNode buildInstance() {
-        final EntitySelectorNode node = new EntitySelectorNode(name);
+    protected EntitySelectorNode<S,B> buildInstance() {
+        final EntitySelectorNode<S,B> node = new EntitySelectorNode<>(name);
         node.setAllowUUID(allowUUID);
         node.setMatchTarget(target);
         node.setRequireSingleEntity(single);

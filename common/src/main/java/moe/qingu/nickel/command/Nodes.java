@@ -33,6 +33,8 @@ import moe.qingu.nickel.command.node.parameter.minecraft.*;
 import moe.qingu.nickel.command.node.parameter.minecraft.nbt.NBTCompoundNode;
 import moe.qingu.nickel.command.node.parameter.minecraft.nbt.NBTPathNode;
 import moe.qingu.nickel.command.node.parameter.minecraft.nbt.NBTTagNode;
+import moe.qingu.nickel.command.source.McServerCommandSource;
+import moe.qingu.nickel.command.source.McSuggestionBackground;
 import moe.qingu.nickel.nbt.path.NBTPath;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
@@ -82,59 +84,60 @@ public final class Nodes {
     private Nodes(){}
 
     @Nonnull
-    public static <FROM extends Iterable<TO>,TO> ForEachNodeBuilder<FROM,TO> forEach(@Nonnull final String contextToForEach){
+    public static <S,B,FROM extends Iterable<TO>,TO> ForEachNodeBuilder<S,B,FROM,TO> forEach(@Nonnull final String contextToForEach){
         return new ForEachNodeBuilder<>(contextToForEach);
     }
 
     @Nonnull
-    public static <FROM extends Iterable<TO>,TO> ForEachNodeBuilder<FROM,TO> forEach(@Nonnull final String contextToForEach,
-                                                                                     @Nonnull final Class<? extends ParameterNode<FROM>> nodeClass){
+    public static <S,B,FROM extends Iterable<TO>,TO> ForEachNodeBuilder<S,B,FROM,TO> forEach(@Nonnull final String contextToForEach,
+                                                                                             @Nonnull final Class<? extends ParameterNode<FROM,? super S,? super B>> nodeClass){
         return new ForEachNodeBuilder<>(contextToForEach);
     }
 
     @Nonnull
-    public static SmartSplitNodeBuilder.Outer smart(){
-        return new SmartSplitNodeBuilder.Outer();
+    public static <S,B> SmartSplitNodeBuilder.Outer<S,B> smart(){
+        return new SmartSplitNodeBuilder.Outer<>();
     }
 
     @Nonnull
-    public static PermitNodeBuilder.Impl permit(){
-        return new PermitNodeBuilder.Impl();
+    public static <S,B> PermitNodeBuilder.Impl<S,B> permit(){
+        return new PermitNodeBuilder.Impl<>();
     }
 
     @Nonnull
-    public static LiteralsNodeBuilder literals(){
-        return new LiteralsNodeBuilder();
+    public static <S,B> LiteralsNodeBuilder<S,B> literals(){
+        return new LiteralsNodeBuilder<>();
     }
 
     @Nonnull
-    public static LiteralsNodeBuilder.LiteralsChoiceInnerBuilder literals(@Nonnull final String... names){
-        return new LiteralsNodeBuilder().when(names);
+    public static <S,B> LiteralsNodeBuilder<S,B>.LiteralsChoiceInnerBuilder literals(@Nonnull final String... names){
+        return new LiteralsNodeBuilder<S,B>().when(names);
     }
 
     @Nonnull
-    public static LiteralNodeBuilder literal(@Nonnull String name){
-        return new LiteralNodeBuilder(name);
+    public static <S,B> LiteralNodeBuilder<S,B> literal(@Nonnull String name){
+        return new LiteralNodeBuilder<>(name);
     }
 
     @Nonnull
-    public static ExecuteNodeBuilder.Impl execute(){
-        return new ExecuteNodeBuilder.Impl();
+    public static <S,B> ExecuteNodeBuilder.Impl<S,B> execute(){
+        return new ExecuteNodeBuilder.Impl<>();
     }
 
     @Nonnull
-    public static ExecuteNodeBuilder.Impl execute(@Nonnull final CommandExecutor func){
-        return execute().run(func);
+    public static <S,B> ExecuteNodeBuilder.Impl<S,B> execute(@Nonnull final CommandExecutor<? super S> func){
+        return Nodes.<S,B>execute().run(func);
     }
 
     @Nonnull
-    public static RunCommandNodeBuilder.Redirect runCommand(@Nonnull final String commandName){
-        return new RunCommandNodeBuilder.Redirect(commandName);
+    public static <S extends McServerCommandSource,B extends McSuggestionBackground> RunCommandNodeBuilder.Redirect<S,B>
+    runCommand(@Nonnull final String commandName){
+        return new RunCommandNodeBuilder.Redirect<S,B>(commandName);
     }
 
     @Nonnull
-    public static RunCommandNodeBuilder runCommands(){
-        return new RunCommandNodeBuilder();
+    public static <S extends McServerCommandSource, B extends McSuggestionBackground> RunCommandNodeBuilder<S,B> runCommands(){
+        return new RunCommandNodeBuilder<>();
     }
 
     @Nonnull

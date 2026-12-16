@@ -27,6 +27,8 @@
 
 package moe.qingu.nickel.command.builder;
 
+import moe.qingu.nickel.command.source.McServerCommandSource;
+import moe.qingu.nickel.command.source.McSuggestionBackground;
 import net.minecraft.command.ICommandSender;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.server.MinecraftServer;
@@ -49,14 +51,16 @@ import java.util.stream.Collectors;
  * @since 0.2.0
  * @author QiguaiAAAA
  */
-public class CommandBuilder extends NoSplitNodeBuilder<CommandNode,CommandBuilder> {
+public class CommandBuilder extends NoSplitNodeBuilder<McServerCommandSource, McSuggestionBackground, CommandNode, CommandBuilder> {
     public static final BiPredicate<MinecraftServer,ICommandSender> PERMIT_ALL = (server, sender) -> true;
     public static final BiPredicate<MinecraftServer,ICommandSender> REJECT_ALL = (server, sender) -> false;
     public static final BiPredicate<MinecraftServer,ICommandSender> PASS_IF_NOT_PLAYER = (server, sender) -> !(sender instanceof EntityPlayer);
     public static final BiPredicate<MinecraftServer,ICommandSender> PASS_IF_PLAYER = (server, sender) -> sender instanceof EntityPlayer;
     @SuppressWarnings("deprecation")
-    protected static final BiConsumer<CommandBuilder,SmartSplitNodeBuilder.Inner<CommandBuilder>> ON_SMART_DONE =
-            (self,smart) -> self.bakedChildNode = smart.build();
+    protected static final BiConsumer<CommandBuilder,
+            SmartSplitNodeBuilder.Inner<McServerCommandSource,McSuggestionBackground,CommandBuilder>> ON_SMART_DONE =
+            (self,smart) ->
+                    self.bakedChildNode = smart.build();
 
     protected final String name;
     protected final @Nonnull List<String> aliases = new ArrayList<>();
@@ -73,7 +77,7 @@ public class CommandBuilder extends NoSplitNodeBuilder<CommandNode,CommandBuilde
     }
 
     @Nonnull
-    public SmartSplitNodeBuilder.Inner<CommandBuilder> smart(){
+    public SmartSplitNodeBuilder.Inner<McServerCommandSource,McSuggestionBackground,CommandBuilder> smart(){
         ensureFirstChild();
         return new SmartSplitNodeBuilder.Inner<>(this,ON_SMART_DONE);
     }

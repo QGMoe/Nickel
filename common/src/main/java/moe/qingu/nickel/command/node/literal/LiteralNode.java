@@ -58,7 +58,7 @@ public class LiteralNode<S,B> extends PermitNode<S,B> implements ISmartNode<S,B>
 
     protected final @Nonnull String literal;
 
-    protected @Nullable Claimer claimer;
+    protected @Nullable Claimer<? super S> claimer;
 
     protected CommandBranch currentBranch;
 
@@ -79,7 +79,7 @@ public class LiteralNode<S,B> extends PermitNode<S,B> implements ISmartNode<S,B>
     }
 
     @Override
-    public void setClaimer(@Nullable final Claimer checker) {
+    public void setClaimer(@Nullable final Claimer<? super S> checker) {
         this.claimer = checker;
     }
 

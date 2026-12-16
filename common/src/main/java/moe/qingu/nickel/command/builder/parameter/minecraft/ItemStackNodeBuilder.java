@@ -37,7 +37,7 @@ import javax.annotation.Nonnull;
 /**
  * @author QiguaiAAAA
  */
-public class ItemStackNodeBuilder extends ParameterNodeBuilder<ItemStack,ItemStackNode,ItemStackNodeBuilder> {
+public class ItemStackNodeBuilder<S,B> extends ParameterNodeBuilder<S,B,ItemStack,ItemStackNode<S,B>,ItemStackNodeBuilder<S,B>> {
     protected boolean allowNBT = true;
     protected int count = 1;
     protected short meta = 0;
@@ -47,27 +47,27 @@ public class ItemStackNodeBuilder extends ParameterNodeBuilder<ItemStack,ItemSta
     }
 
     @Nonnull
-    public ItemStackNodeBuilder allowNBT(final boolean doAllow){
+    public ItemStackNodeBuilder<S,B> allowNBT(final boolean doAllow){
         this.allowNBT = doAllow;
         return this;
     }
 
     @Nonnull
-    public ItemStackNodeBuilder count(final int count){
+    public ItemStackNodeBuilder<S,B> count(final int count){
         this.count = count;
         return this;
     }
 
     @Nonnull
-    public ItemStackNodeBuilder meta(final short meta){
+    public ItemStackNodeBuilder<S,B> meta(final short meta){
         this.meta = meta;
         return this;
     }
 
     @Nonnull
     @Override
-    protected ItemStackNode buildInstance() {
-        final ItemStackNode node = new ItemStackNode(name);
+    protected ItemStackNode<S,B> buildInstance() {
+        final ItemStackNode<S,B> node = new ItemStackNode<>(name);
         if(!allowNBT) node.setClaimer(Claimers.RESOURCE_LOCATION); //Smart 的 build() 可以覆盖
         node.setAllowNBT(allowNBT);
         node.setCount(count);
