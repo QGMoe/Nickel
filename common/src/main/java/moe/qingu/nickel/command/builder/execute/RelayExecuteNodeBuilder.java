@@ -42,7 +42,7 @@ public class RelayExecuteNodeBuilder<S,B> extends ExecuteNodeBuilder<S,B,RelayEx
     protected INodeBuilder<? super S,? super B, ICommandNode<? super S,? super B>> childNode;
     protected ICommandNode<? super S,? super B> bakedChildNode;
 
-    protected CommandExecutor<? super S> funcOnFinal = DO_NOTHING;
+    protected CommandLogic<? super S> funcOnFinal = DO_NOTHING;
 
     public RelayExecuteNodeBuilder(){
         this.doKeepArguments = true;
@@ -61,7 +61,7 @@ public class RelayExecuteNodeBuilder<S,B> extends ExecuteNodeBuilder<S,B,RelayEx
     }
 
     @Nonnull
-    public RelayExecuteNodeBuilder<S,B> after(@Nonnull final CommandExecutor<? super S> runFunc) {
+    public RelayExecuteNodeBuilder<S,B> after(@Nonnull final CommandLogic<? super S> runFunc) {
         this.funcOnFinal = runFunc;
         return this;
     }

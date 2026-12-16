@@ -44,7 +44,7 @@ import static moe.qingu.nickel.text.Texts.translation;
  */
 public class FluidSelectorNode<S, B> extends TokenizeParameterNode.Single<Fluid, S, B> {
 
-    public static final Suggestor<Fluid> DEFAULT_SUGGESTOR = DirectSuggestor.of(FluidRegistry.getRegisteredFluids().keySet());
+    public static final Suggestor<Fluid,Object,Object> DEFAULT_SUGGESTOR = DirectSuggestor.of(FluidRegistry.getRegisteredFluids().keySet());
 
     public FluidSelectorNode(@Nonnull final String name) {
         super(name);

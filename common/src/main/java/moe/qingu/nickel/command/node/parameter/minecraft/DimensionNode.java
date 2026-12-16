@@ -30,7 +30,7 @@ package moe.qingu.nickel.command.node.parameter.minecraft;
 import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.node.parameter.TokenizeParameterNode;
 import moe.qingu.nickel.command.node.parameter.generic.number.IntegerNode;
-import moe.qingu.nickel.command.source.McCommandSource;
+import moe.qingu.nickel.command.source.McServerCommandSource;
 import moe.qingu.nickel.command.suggestor.DirectSuggestor;
 import moe.qingu.nickel.command.suggestor.SerialiseSuggestor;
 import moe.qingu.nickel.command.suggestor.Suggestor;
@@ -45,8 +45,8 @@ import static moe.qingu.nickel.text.Texts.translation;
 /**
  * @author QiguaiAAAA
  */
-public class DimensionNode<S extends McCommandSource,B> extends TokenizeParameterNode.Single<World,S,B> {
-    public static final DefaultParser<World,McCommandSource> DEFAULT_PARSER =
+public class DimensionNode<S extends McServerCommandSource,B> extends TokenizeParameterNode.Single<World,S,B> {
+    public static final DefaultParser<World,McServerCommandSource> DEFAULT_PARSER =
             (node, context) -> context.source.getWorld();
     public static final Suggestor<World,Object,Object> DEFAULT_SUGGESTOR =
             SerialiseSuggestor.<World>of(DimensionManager.getWorlds()).with(DirectSuggestor.of("~"));

@@ -28,12 +28,13 @@
 package moe.qingu.nickel.command.context;
 
 import moe.qingu.nickel.command.exception.NickelException;
+import moe.qingu.nickel.command.exception.NickelRuntimeException;
 import moe.qingu.nickel.command.node.ICommandNode;
+import moe.qingu.nickel.command.utils.Argument;
+import moe.qingu.nickel.command.utils.ArgumentTypeDefinition;
 import moe.qingu.nickel.reader.InputReader;
-import net.minecraft.command.CommandException;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.math.BlockPos;
-import moe.qingu.nickel.command.node.parameter.ParameterNode;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -91,9 +92,14 @@ public final class ExecuteContext<S> extends CommandContext<S>{
         return (T) contexts.computeIfAbsent(key, OnNoContextFound);
     }
 
-    @SuppressWarnings("unchecked")
-    public <T> T get(@Nonnull final String key, @Nonnull final Class<? extends ParameterNode<T>> paraType){
+    @SuppressWarnings({"unchecked", "unused"})
+    public <T> T get(@Nonnull final String key, @Nonnull final Function<String, ArgumentTypeDefinition<T>> paraType){
         return (T) contexts.computeIfAbsent(key, OnNoContextFound);
+    }
+
+    @SuppressWarnings("unchecked")
+    public <T> T get(@Nonnull final Argument<T> arg){
+        return (T) contexts.computeIfAbsent(arg.id, OnNoContextFound);
     }
 
     public float getFloat(@Nonnull String key){
@@ -109,24 +115,24 @@ public final class ExecuteContext<S> extends CommandContext<S>{
     }
 
     @Nonnull
-    public Entity getEntity(@Nonnull final String key) throws CommandException {
+    public Entity getEntity(@Nonnull final String key) throws NickelException {
         final Object context = contexts.get(key);
-        if(context == null) throw new CommandException("nickel.command.context.get.non_entity");
+        if(context == null) throw new NickelRuntimeException("nickel.command.context.get.non_entity");
         if(context instanceof Collection<?>){
             return getEntityInCollection((Collection<?>) context);
         }else if(context instanceof Entity){
             return (Entity) context;
         }else if(context instanceof Optional<?>){
             final Optional<?> optional = (Optional<?>) context;
-            if(!optional.isPresent()) throw new CommandException("nickel.command.context.get.non_entity");
+            if(!optional.isPresent()) throw new NickelRuntimeException("nickel.command.context.get.non_entity");
             throwIfInvalidEntityClass(optional.get());
             return (Entity) optional.get();
-        }else throw new CommandException("nickel.command.context.get.unknown_argument.entity",context.getClass());
+        }else throw new NickelRuntimeException("nickel.command.context.get.unknown_argument.entity",context.getClass());
     }
 
     @Nonnull
-    private Entity getEntityInCollection(@Nonnull final Collection<?> collection) throws CommandException {
-        if(collection.isEmpty()) throw new CommandException("nickel.command.context.get.non_entity");
+    private Entity getEntityInCollection(@Nonnull final Collection<?> collection) throws NickelException {
+        if(collection.isEmpty()) throw new NickelRuntimeException("nickel.command.context.get.non_entity");
         if(collection instanceof List<?>){
             final List<?> list = (List<?>) collection;
             throwIfInvalidEntityClass(list.get(0));
@@ -134,7 +140,7 @@ public final class ExecuteContext<S> extends CommandContext<S>{
         }else if(collection instanceof Queue<?>){
             final Queue<?> queue = (Queue<?>) collection;
             final Object ele = queue.peek();
-            if(ele == null) throw new CommandException("nickel.command.context.get.non_entity");
+            if(ele == null) throw new NickelRuntimeException("nickel.command.context.get.non_entity");
             throwIfInvalidEntityClass(ele);
             return (Entity) ele;
         }
@@ -144,25 +150,25 @@ public final class ExecuteContext<S> extends CommandContext<S>{
     }
 
     @Nonnull
-    public List<Entity> getEntities(@Nonnull final String key) throws CommandException{
+    public List<Entity> getEntities(@Nonnull final String key) throws NickelException{
         final Object context = contexts.get(key);
-        if(context == null) throw new CommandException("nickel.command.context.get.non_entity");
+        if(context == null) throw new NickelRuntimeException("nickel.command.context.get.non_entity");
         if(context instanceof Collection<?>){
             return getEntitiesInCollection((Collection<?>) context);
         }else if(context instanceof Entity){
             return Collections.singletonList((Entity) context);
         }else if(context instanceof Optional<?>){
             final Optional<?> optional = (Optional<?>) context;
-            if(!optional.isPresent()) throw new CommandException("nickel.command.context.get.non_entity");
+            if(!optional.isPresent()) throw new NickelRuntimeException("nickel.command.context.get.non_entity");
             throwIfInvalidEntitiesClass(optional.get());
             return Collections.singletonList((Entity) optional.get());
-        }else throw new CommandException("nickel.command.context.get.unknown_argument.entities", context.getClass());
+        }else throw new NickelRuntimeException("nickel.command.context.get.unknown_argument.entities", context.getClass());
     }
 
     @Nonnull
     @SuppressWarnings("unchecked")
-    private List<Entity> getEntitiesInCollection(@Nonnull final Collection<?> collection) throws CommandException{
-        if(collection.isEmpty()) throw new CommandException("nickel.command.context.get.non_entity");
+    private List<Entity> getEntitiesInCollection(@Nonnull final Collection<?> collection) throws NickelException{
+        if(collection.isEmpty()) throw new NickelRuntimeException("nickel.command.context.get.non_entity");
         if(collection instanceof List<?>){
             final List<?> list = (List<?>) collection;
             throwIfInvalidEntitiesClass(list.get(0));
@@ -176,12 +182,14 @@ public final class ExecuteContext<S> extends CommandContext<S>{
         return new ArrayList<>((Collection<? extends Entity>) collection);
     }
 
-    private void throwIfInvalidEntityClass(@Nullable final Object ele) throws CommandException {
-        if(!(ele instanceof Entity)) throw new CommandException("nickel.command.context.get.unknown_argument.entity",ele==null?"NULL":ele.getClass());
+    private void throwIfInvalidEntityClass(@Nullable final Object ele) throws NickelException {
+        if(!(ele instanceof Entity))
+            throw new NickelRuntimeException("nickel.command.context.get.unknown_argument.entity",ele==null?"NULL":ele.getClass());
     }
 
-    private void throwIfInvalidEntitiesClass(@Nullable final Object ele) throws CommandException {
-        if(!(ele instanceof Entity)) throw new CommandException("nickel.command.context.get.unknown_argument.entities",ele==null?"NULL":ele.getClass());
+    private void throwIfInvalidEntitiesClass(@Nullable final Object ele) throws NickelException {
+        if(!(ele instanceof Entity))
+            throw new NickelRuntimeException("nickel.command.context.get.unknown_argument.entities",ele==null?"NULL":ele.getClass());
     }
 
     public BlockPos getBlockPos(@Nonnull String key){

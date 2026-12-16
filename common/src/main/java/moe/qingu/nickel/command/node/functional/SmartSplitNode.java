@@ -29,6 +29,7 @@ package moe.qingu.nickel.command.node.functional;
 
 import moe.qingu.nickel.command.context.CommandContext;
 import moe.qingu.nickel.command.exception.NickelException;
+import moe.qingu.nickel.command.utils.Claimer;
 import moe.qingu.nickel.reader.InputReader;
 import moe.qingu.nickel.command.suggestor.Suggestion;
 import moe.qingu.nickel.text.ImmutableText;
@@ -58,7 +59,7 @@ import static moe.qingu.nickel.text.Texts.plain;
  * @author QiguaiAAAA
  */
 public class SmartSplitNode<S,B> extends NoSplitNode<S,B> implements IDocumentaryNode<S,B> {
-    protected final List<ISmartNode<? super S,? super B>> nodeList = new ArrayList<>();
+    protected final List<Pair<ISmartNode<? super S,? super B>, Claimer<? super S>>> nodeList = new ArrayList<>();
     protected final Map<ICommandNode<? super S,? super B>,CommandBranch> branchMap = new HashMap<>();
     protected SplitCommandBranch curBranch;
     protected TextBuilder<?> document;
@@ -68,17 +69,20 @@ public class SmartSplitNode<S,B> extends NoSplitNode<S,B> implements IDocumentar
      * @param node 智能节点
      * @throws NullPointerException 当传入的智能节点参数为 null 时
      */
-    public void addSmartNode(@Nonnull final ISmartNode<? super S,? super B> node){
-        nodeList.add(Objects.requireNonNull(node));
+    public void addSmartNode(@Nonnull final ISmartNode<? super S,? super B> node,
+                             @Nullable final Claimer<? super S> claimer){
+        nodeList.add(Pair.of(Objects.requireNonNull(node), claimer));
     }
 
     @Nullable
     protected ICommandNode<? super S,? super B> findNextNode(@Nonnull final InputReader<? extends S> input){
-        for(final @Nonnull ISmartNode<? super S,? super B> node:nodeList){
+        for(final @Nonnull Pair<ISmartNode<? super S,? super B>, Claimer<? super S>> node:nodeList){
             final int cur = input.getCursor();
+            final @Nullable Claimer<? super S> claimer = node.getRight();
+            final @Nonnull ISmartNode<? super S,? super B> n = node.getLeft();
             try {
-                if(node.claims(input)){
-                    return node;
+                if(claimer == null && n.claims(input) || claimer != null && claimer.test(input)){
+                    return n;
                 }
             }finally {
                 input.setCursor(cur);
@@ -114,8 +118,11 @@ public class SmartSplitNode<S,B> extends NoSplitNode<S,B> implements IDocumentar
             }
         }
 
-        return new Suggestion(this,(childNode==null?nodeList.stream():Stream.concat(nodeList.stream(),Stream.of(childNode)))
-                .map(node ->{
+        final @Nonnull Stream<ICommandNode<? super S,? super B>> nodes =
+                (childNode==null?nodeList.stream().map(Pair::getLeft):
+                        Stream.concat(nodeList.stream().map(Pair::getLeft),Stream.of(childNode)));
+
+        return new Suggestion(this, nodes.map(node ->{
                     try{
                         return context.enter(node);
                     } catch (final NickelException e) {
@@ -143,7 +150,7 @@ public class SmartSplitNode<S,B> extends NoSplitNode<S,B> implements IDocumentar
             choices.add(defaultBranch.getDocuments().get(0));
         }
         nodeList.stream()
-                .map(node -> Pair.of(node,node.branch()))
+                .map(node -> Pair.of(node.getLeft(),node.getLeft().branch()))
                 .filter(pair -> !pair.getValue().isEmpty())
                 .forEach(pair -> {
                     choices.add(pair.getValue().getDocuments().get(0));

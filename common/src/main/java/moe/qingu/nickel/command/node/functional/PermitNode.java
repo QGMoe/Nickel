@@ -29,12 +29,8 @@ package moe.qingu.nickel.command.node.functional;
 
 import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.exception.NickelPermissionException;
-import moe.qingu.nickel.command.source.McCommandSource;
-import moe.qingu.nickel.command.source.McServerCommandSource;
 import moe.qingu.nickel.reader.InputReader;
 import moe.qingu.nickel.command.suggestor.Suggestion;
-import net.minecraft.command.CommandException;
-import net.minecraft.entity.player.EntityPlayer;
 import moe.qingu.nickel.command.context.CommandContext;
 import moe.qingu.nickel.command.context.ExecuteContext;
 import moe.qingu.nickel.command.context.SuggestContext;
@@ -51,10 +47,7 @@ import java.util.function.Predicate;
 public class PermitNode<S,B> extends NoSplitNode<S,B> {
     public static final Predicate<CommandContext<?>> PERMIT_ALL = context -> true;
     public static final Predicate<CommandContext<?>> REJECT_ALL = context -> false;
-    public static final Predicate<CommandContext<? extends McCommandSource>> PASS_IF_NOT_PLAYER =
-            ctx -> !(ctx.source.getSender() instanceof EntityPlayer);
-    public static final Predicate<CommandContext<? extends McCommandSource>> PASS_IF_PLAYER =
-            ctx -> ctx.source.getSender() instanceof EntityPlayer;
+
     protected @Nonnull Predicate<? super CommandContext<? extends S>> checker = REJECT_ALL;
 
     public void setChecker(@Nonnull final Predicate<? super CommandContext<? extends S>> predicate) {

@@ -45,6 +45,14 @@ public class NickelRuntimeException extends NickelException{
         this.information = information;
     }
 
+    public NickelRuntimeException(final @Nonnull String key) {
+        this.information = () -> translation(key);
+    }
+
+    public NickelRuntimeException(final @Nonnull String key, final @Nonnull Object... args) {
+        this.information = () -> translation(key).arg(args);
+    }
+
     @Nonnull
     public NickelRuntimeException withCause(final @Nonnull Throwable e){
         this.initCause(e);

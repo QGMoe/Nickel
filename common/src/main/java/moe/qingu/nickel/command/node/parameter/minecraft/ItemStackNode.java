@@ -50,7 +50,7 @@ import javax.annotation.Nonnull;
 public class ItemStackNode<S,B> extends ParameterNode<ItemStack,S,B> {
     public static final DefaultParser<ItemStack, Object> DEFAULT_PARSER =
             (node, context) -> new ItemStack(Items.AIR,1);
-    public static final Claimer CLAIMER_WITH_NBT = Claimers.matchOnlyFirstToken(arg->{
+    public static final Claimer<Object> CLAIMER_WITH_NBT = Claimers.matchOnlyFirstToken(arg->{
         final String[] split = arg.split("\\{",2);
         return split.length == 1 && Claimers.isResourceLocation(arg) || split.length == 2 && Claimers.isResourceLocation(split[0]);
     });
@@ -64,7 +64,6 @@ public class ItemStackNode<S,B> extends ParameterNode<ItemStack,S,B> {
         super(name);
         setDefaultParser(DEFAULT_PARSER);
         setSuggestProvider(DEFAULT_SUGGESTOR);
-        setClaimer(CLAIMER_WITH_NBT);
     }
 
     public void setAllowNBT(final boolean allowNBT) {
@@ -129,5 +128,10 @@ public class ItemStackNode<S,B> extends ParameterNode<ItemStack,S,B> {
     @Override
     public boolean accepts(@Nonnull final InputReader<? extends S> input) throws NickelException {
         return Acceptor.REQUIRE_ONE_TOKEN.check(this, input); //由于具体检查比较复杂，这里就简单检查一下
+    }
+
+    @Override
+    public boolean claims(@Nonnull final InputReader<? extends S> input) {
+        return CLAIMER_WITH_NBT.test(input);
     }
 }

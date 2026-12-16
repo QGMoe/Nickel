@@ -31,7 +31,6 @@ import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.exception.NickelPermissionException;
 import moe.qingu.nickel.reader.InputReader;
 import moe.qingu.nickel.command.suggestor.Suggestion;
-import moe.qingu.nickel.command.utils.Claimer;
 import moe.qingu.nickel.text.builder.TextBuilder;
 import moe.qingu.nickel.command.context.ExecuteContext;
 import moe.qingu.nickel.command.context.SuggestContext;
@@ -50,15 +49,12 @@ import static moe.qingu.nickel.text.Texts.translation;
 
 /**
  * 单字面量节点，可以通过匹配对应的字面量来确定下一步的执行节点，该节点不是一个可选节点。
- * 其作为智能节点时，可以通过 {@link #setClaimer(Claimer)} 设置自己的匹配逻辑。其默认逻辑就是检查传入的参数长度是否大于 0，且第一个参数是否等于字面量。
  * @see LiteralsNode
  * @author QiguaiAAAA
  */
 public class LiteralNode<S,B> extends PermitNode<S,B> implements ISmartNode<S,B>, IDocumentaryNode<S,B> {
 
     protected final @Nonnull String literal;
-
-    protected @Nullable Claimer<? super S> claimer;
 
     protected CommandBranch currentBranch;
 
@@ -73,14 +69,8 @@ public class LiteralNode<S,B> extends PermitNode<S,B> implements ISmartNode<S,B>
 
     @Override
     public boolean claims(@Nonnull final InputReader<? extends S> input) {
-        if(claimer !=null) return claimer.test(input);
         if(!input.isRemainingEmpty()) return literal.equals(input.readToken());
         else return false;
-    }
-
-    @Override
-    public void setClaimer(@Nullable final Claimer<? super S> checker) {
-        this.claimer = checker;
     }
 
     @Override

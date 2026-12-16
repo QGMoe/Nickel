@@ -37,17 +37,17 @@ import javax.annotation.Nonnull;
 /**
  * @author QiguaiAAAA
  */
-public abstract class ExecuteNodeBuilder<SOURCE, BACKGROUND,
-        N extends ExecuteNode<SOURCE,BACKGROUND>,
-        SELF extends ExecuteNodeBuilder<SOURCE,BACKGROUND,N, SELF>> implements INodeBuilder<SOURCE,BACKGROUND,N> {
-    public static final CommandExecutor<Object> DO_NOTHING = ctx -> {};
-    protected CommandExecutor<? super SOURCE> funcExecute = DO_NOTHING;
+public abstract class ExecuteNodeBuilder<
+        SOURCE, BACKGROUND, NODE extends ExecuteNode<SOURCE,BACKGROUND>,
+        SELF extends ExecuteNodeBuilder<SOURCE,BACKGROUND, NODE, SELF>> implements INodeBuilder<SOURCE,BACKGROUND, NODE> {
+    public static final CommandLogic<Object> DO_NOTHING = ctx -> {};
+    protected CommandLogic<? super SOURCE> funcExecute = DO_NOTHING;
 
     protected boolean doKeepArguments = false;
 
     @Nonnull
     @SuppressWarnings("unchecked")
-    public SELF run(@Nonnull final CommandExecutor<? super SOURCE> runFunc) {
+    public SELF run(@Nonnull final CommandLogic<? super SOURCE> runFunc) {
         this.funcExecute = runFunc;
         return (SELF) this;
     }

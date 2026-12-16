@@ -45,7 +45,8 @@ import static moe.qingu.nickel.text.Texts.translation;
  * @author QiguaiAAAA
  */
 public class EntityEntrySelectorNode<S,B> extends ForgeRegistryEntryNode<EntityEntry, S, B> {
-    public static final Suggestor<EntityEntry> DEFAULT_SUGGESTOR = createSuggestProviderFromRegistry(ForgeRegistries.ENTITIES);
+    public static final Suggestor<EntityEntry,Object,Object> DEFAULT_SUGGESTOR =
+            createSuggestProviderFromRegistry(ForgeRegistries.ENTITIES);
 
     public EntityEntrySelectorNode(@Nonnull final String name) {
         super(name);

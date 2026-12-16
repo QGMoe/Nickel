@@ -27,6 +27,7 @@
 
 package moe.qingu.nickel.command.builder.functional;
 
+import com.google.common.annotations.Beta;
 import moe.qingu.nickel.command.source.McServerCommandSource;
 import moe.qingu.nickel.command.source.McSuggestionBackground;
 import net.minecraft.command.ICommand;
@@ -43,26 +44,28 @@ import java.util.function.Function;
 /**
  * @author QiguaiAAAA
  */
-public class RunCommandNodeBuilder<S extends McServerCommandSource,
-        B extends McSuggestionBackground> implements INodeBuilder<S,B,RunCommandNode<S,B>> {
-    protected BiFunction<ICommand, ? super ExecuteContext<? extends S>, ICommandSender> modifier;
+@Beta
+public class RunCommandNodeBuilder<
+        SOURCE extends McServerCommandSource,
+        BACKGROUND extends McSuggestionBackground> implements INodeBuilder<SOURCE, BACKGROUND, RunCommandNode<SOURCE, BACKGROUND>> {
+    protected BiFunction<ICommand, ? super ExecuteContext<? extends SOURCE>, ICommandSender> modifier;
 
     @Nonnull
-    public RunCommandNodeBuilder<S,B> modify(final @Nonnull BiFunction<ICommand,? super ExecuteContext<? extends S>, ICommandSender> modifier){
+    public RunCommandNodeBuilder<SOURCE, BACKGROUND> modify(final @Nonnull BiFunction<ICommand,? super ExecuteContext<? extends SOURCE>, ICommandSender> modifier){
         this.modifier = modifier;
         return this;
     }
 
     @Nonnull
-    public RunCommandNodeBuilder<S,B> modify(final @Nonnull Function<? super ExecuteContext<? extends S>, ICommandSender> modifier){
+    public RunCommandNodeBuilder<SOURCE, BACKGROUND> modify(final @Nonnull Function<? super ExecuteContext<? extends SOURCE>, ICommandSender> modifier){
         this.modifier = (command,context) -> modifier.apply(context);
         return this;
     }
 
     @Nonnull
     @Override
-    public RunCommandNode<S,B> build() {
-        final @Nonnull RunCommandNode<S,B> node = new RunCommandNode<>();
+    public RunCommandNode<SOURCE, BACKGROUND> build() {
+        final @Nonnull RunCommandNode<SOURCE, BACKGROUND> node = new RunCommandNode<>();
         node.setModifier(modifier);
         return node;
     }

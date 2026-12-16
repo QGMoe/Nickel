@@ -42,7 +42,7 @@ import javax.annotation.Nonnull;
 public class BooleanNode<S,B> extends ParameterNode<Boolean,S,B> {
     public static final DefaultParser<Boolean,Object> DEFAULT_PARSER =
             (node, context) -> Boolean.FALSE;
-    public static final Claimer DEFAULT_CLAIMER = input -> {
+    public static final Claimer<Object> DEFAULT_CLAIMER = input -> {
         try {
             input.readBoolean();
             return true;
@@ -51,13 +51,12 @@ public class BooleanNode<S,B> extends ParameterNode<Boolean,S,B> {
         }
     };
 
-    public static final SerialiseSuggestor<Boolean> DEFAULT_SUGGESTOR = SerialiseSuggestor.of(true,false);
+    public static final SerialiseSuggestor<Boolean,Object,Object> DEFAULT_SUGGESTOR = SerialiseSuggestor.of(true,false);
 
     public BooleanNode(@Nonnull final String name) {
         super(name);
         setDefaultParser(DEFAULT_PARSER);
         setSuggestProvider(DEFAULT_SUGGESTOR);
-        setClaimer(DEFAULT_CLAIMER);
     }
 
     @Nonnull
@@ -88,5 +87,10 @@ public class BooleanNode<S,B> extends ParameterNode<Boolean,S,B> {
         if(!Acceptor.REQUIRE_ONE_TOKEN.check(this,input)) return false;
         input.readBoolean();
         return true;
+    }
+
+    @Override
+    public boolean claims(@Nonnull final InputReader<? extends S> input) {
+        return DEFAULT_CLAIMER.test(input);
     }
 }

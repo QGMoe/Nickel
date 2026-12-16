@@ -36,14 +36,16 @@ import javax.annotation.Nullable;
 /**
  * @author QiguaiAAAA
  */
-public abstract class NoSplitNodeBuilder<SOURCE,BACKGROUND,N extends NoSplitNode<SOURCE,BACKGROUND>,
-        SELF extends NoSplitNodeBuilder<SOURCE,BACKGROUND,N, SELF>> implements INodeBuilder<SOURCE,BACKGROUND,N> {
-    protected INodeBuilder<? super SOURCE,? super BACKGROUND, ICommandNode<? super SOURCE,? super BACKGROUND>> childNode;
+public abstract class NoSplitNodeBuilder<SOURCE, BACKGROUND,
+        NODE extends NoSplitNode<SOURCE, BACKGROUND>,
+        SELF extends NoSplitNodeBuilder<SOURCE, BACKGROUND, NODE, SELF>> implements INodeBuilder<SOURCE, BACKGROUND, NODE> {
+    protected INodeBuilder<? super SOURCE,? super BACKGROUND, ? extends ICommandNode<? super SOURCE,? super BACKGROUND>> childNode;
     protected ICommandNode<? super SOURCE,? super BACKGROUND> bakedChildNode;
 
     @Nonnull
     @SuppressWarnings("unchecked")
-    public SELF then(@Nonnull final INodeBuilder<? super SOURCE,? super BACKGROUND, ICommandNode<? super SOURCE, ? super BACKGROUND>> childNode) {
+    public SELF then(@Nonnull final INodeBuilder<? super SOURCE,? super BACKGROUND,
+            ? extends ICommandNode<? super SOURCE,? super BACKGROUND>> childNode) {
         this.childNode = childNode;
         return (SELF) this;
     }

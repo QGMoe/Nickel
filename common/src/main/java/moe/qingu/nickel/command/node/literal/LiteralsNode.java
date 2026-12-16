@@ -32,7 +32,6 @@ import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.exception.NickelPermissionException;
 import moe.qingu.nickel.reader.InputReader;
 import moe.qingu.nickel.command.suggestor.Suggestion;
-import moe.qingu.nickel.command.utils.Claimer;
 import moe.qingu.nickel.text.builder.TextBuilder;
 import moe.qingu.nickel.command.context.ExecuteContext;
 import moe.qingu.nickel.command.context.SuggestContext;
@@ -57,7 +56,6 @@ import static moe.qingu.nickel.text.Texts.translation;
 
 /**
  * 多字面量节点，可以通过不同的字面量做到不同的分支。<br/>
- * 其作为智能节点时，不可以自定义{@link #claims(InputReader)}，使用{@link #setClaimer(Claimer)}会抛出{@link UnsupportedOperationException}。
  * 当提供的参数（args的首个 String）满足以下条件时，匹配会成功：<br/>
  * - 提供的参数是该节点的字面量之一<br/>
  * - 没有提供参数，且当前节点可选<br/>
@@ -142,11 +140,6 @@ public class LiteralsNode<S,B> extends PermitNode<S,B> implements IOptionalNode<
             if(childNode instanceof ISmartNode) return ((ISmartNode) childNode).claims(input);//检查默认节点是否匹配，注意这时候已经没有还未解析的参数了
             else return true;//否则认为始终匹配
         else return false;
-    }
-
-    @Override
-    public void setClaimer(@Nullable final Claimer checker) {
-        throw new UnsupportedOperationException();
     }
 
     @Nonnull

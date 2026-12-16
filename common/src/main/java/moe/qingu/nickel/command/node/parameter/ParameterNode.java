@@ -29,10 +29,10 @@ package moe.qingu.nickel.command.node.parameter;
 
 import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.exception.NickelScanEOFSignal;
+import moe.qingu.nickel.command.utils.ArgumentTypeDefinition;
 import moe.qingu.nickel.reader.InputReader;
 import moe.qingu.nickel.command.node.ISmartNode;
 import moe.qingu.nickel.command.suggestor.Suggestion;
-import moe.qingu.nickel.command.utils.Claimer;
 import moe.qingu.nickel.command.suggestor.Suggestor;
 import moe.qingu.nickel.text.builder.TextBuilder;
 import moe.qingu.nickel.text.style.HoverEvents;
@@ -62,7 +62,8 @@ import static moe.qingu.nickel.text.Texts.translation;
  * 所以非必要，应确保可选参数之后都是可选的参数，以避免混淆。
  * @author QiguaiAAAA
  */
-public abstract class ParameterNode<P,S,B> extends NoSplitNode<S,B> implements IOptionalNode<S,B>, IDocumentaryNode<S,B>, ISmartNode<S,B> {
+public abstract class ParameterNode<P,S,B> extends NoSplitNode<S,B>
+        implements IOptionalNode<S,B>, IDocumentaryNode<S,B>, ISmartNode<S,B>, ArgumentTypeDefinition<P> {
     public static final String PARAMETER_INNER_NAME_SPLIT = "￥";
     protected final String name;
     protected @Nullable String localizedName = null;
@@ -72,7 +73,6 @@ public abstract class ParameterNode<P,S,B> extends NoSplitNode<S,B> implements I
     protected @Nullable DefaultParser<P,? super S> defaultParser;
     protected @Nullable Suggestor<P,? super S,? super B> suggestProvider;
     protected @Nullable Decorator<P,? super S> decorator;
-    protected @Nullable Claimer<? super S> claimer;
 
     protected CommandBranch currentBranch;
 
@@ -274,19 +274,12 @@ public abstract class ParameterNode<P,S,B> extends NoSplitNode<S,B> implements I
      */
 
     @Override
-    public void setClaimer(@Nullable final Claimer<? super S> claimer) {
-        this.claimer = claimer;
-    }
-
-    @Override
     public boolean claims(@Nonnull final InputReader<? extends S> input) {
-        if(claimer ==null){
-            try {
-                return accepts(input);
-            }catch (final NickelException ignore){
-                return false;
-            }
-        }else return claimer.test(input);
+        try {
+            return accepts(input);
+        }catch (final NickelException ignore){
+            return false;
+        }
     }
 
     @FunctionalInterface

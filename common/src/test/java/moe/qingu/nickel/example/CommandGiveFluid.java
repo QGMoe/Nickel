@@ -22,7 +22,6 @@ package moe.qingu.nickel.example;
 
 import moe.qingu.nickel.command.builder.CommandBuilder;
 import moe.qingu.nickel.command.exception.NickelRuntimeException;
-import moe.qingu.nickel.command.node.parameter.forge.FluidSelectorNode;
 import net.minecraft.command.ICommand;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
@@ -36,7 +35,7 @@ import net.minecraftforge.server.permission.DefaultPermissionLevel;
 
 import javax.annotation.Nonnull;
 
-import static moe.qingu.nickel.command.Nodes.*;
+import static moe.qingu.nickel.command.MinecraftNodes.Server.N;
 import static moe.qingu.nickel.text.Texts.translation;
 
 @SuppressWarnings("unused")
@@ -48,24 +47,24 @@ public final class CommandGiveFluid {
                 .require(2)
                 .require("command.givefluid").allow(DefaultPermissionLevel.OP).register() // 对接 Forge 权限 API
 //              .usage("不需要，可以自动生成")
-                .then($fluid("fluid")
+                .then(N.$fluid("fluid")
                         .translate("nickel.example.givefluid.fluid.name") // 节点名称国际化
-                        .then($players("target")
+                        .then(N.$players("target")
                                 .comment("nickel.example.givefluid.target.comment") // 给参数添加注释
                                 .translate("nickel.example.givefluid.target.name")
                                 .asOptional() // 省略时默认为执行者自己
-                                .then($NBT("tag")
+                                .then(N.$NBT("tag")
                                         .translate("nickel.example.givefluid.tag.name")
                                         .asOptional()
                                         .defaultAs((node, ctx) -> new NBTTagCompound())
-                                        .then(execute(ctx -> {
-                                            final Fluid fluid = ctx.get("fluid", FluidSelectorNode.class); // 可选传入参数节点类对象，以保证返回类型正确
+                                        .then(N.execute(ctx -> {
+                                            final Fluid fluid = ctx.get("fluid", N::$fluid); // 可选传入参数节点类对象，以保证返回类型正确
                                             final ItemStack bucket = FluidUtil.getFilledBucket(
                                                     new FluidStack(fluid, Fluid.BUCKET_VOLUME, ctx.get("tag")));
                                             if (bucket.isEmpty()) throw new NickelRuntimeException(translation("nickel.example.givefluid.no_bucket", fluid.getName())); // 富文本构建便捷方法和专门异常类
                                             for (final Entity player : ctx.getEntities("target"))
                                                 ItemHandlerHelper.giveItemToPlayer((EntityPlayer) player, bucket.copy());
-                                            ctx.notifyCommandListener("nickel.example.givefluid.success", fluid.getLocalizedName(null));
+                                            ctx.source.notifyCommandListener("nickel.example.givefluid.success", fluid.getLocalizedName(null));
                                         })))))
                 .build();
     }

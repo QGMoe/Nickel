@@ -35,7 +35,7 @@ import moe.qingu.nickel.command.node.parameter.ParameterNode;
 import moe.qingu.nickel.command.suggestor.DirectSuggestor;
 import moe.qingu.nickel.command.suggestor.SerialiseSuggestor;
 import moe.qingu.nickel.command.suggestor.Suggestor;
-import moe.qingu.nickel.command.utils.Claimer;
+import moe.qingu.nickel.command.utils.ArgumentTypeDefinition;
 
 import javax.annotation.Nonnull;
 import java.util.Iterator;
@@ -50,9 +50,10 @@ import java.util.stream.Stream;
  * @param <TYPE> 参数类型对应的参数节点类型
  * @param <SELF> 自身类型，用于 {@link #smart()}
  */
-public abstract class ParameterNodeBuilder<SOURCE,BACKGROUND, PARA, TYPE extends ParameterNode<PARA, SOURCE, BACKGROUND>,
-        SELF extends ParameterNodeBuilder<SOURCE,BACKGROUND,PARA, TYPE, SELF>>
-        extends NoSplitNodeBuilder<SOURCE,BACKGROUND,TYPE, SELF> {
+public abstract class ParameterNodeBuilder<SOURCE, BACKGROUND, PARA,
+        TYPE extends ParameterNode<PARA, SOURCE, BACKGROUND>,
+        SELF extends ParameterNodeBuilder<SOURCE, BACKGROUND, PARA, TYPE, SELF>>
+        extends NoSplitNodeBuilder<SOURCE,BACKGROUND,TYPE, SELF> implements ArgumentTypeDefinition<PARA> {
     public static final DirectSuggestor.Static<?> USE_DEFAULT_SUGGESTOR = DirectSuggestor.of("");
     public static final ParameterNode.DefaultParser<?,Object> USE_DEFAULT_PARSER =
             (node,context) -> null;
@@ -61,6 +62,7 @@ public abstract class ParameterNodeBuilder<SOURCE,BACKGROUND, PARA, TYPE extends
             SmartSplitNodeBuilder.Inner<Object,Object,ParameterNodeBuilder<?,?,?,?,?>>>
             ON_SMART_DONE = (self,smart) ->
             self.bakedChildNode = smart.build();
+
     protected final String name;
     protected String langKey;
     protected String commentKey;
@@ -71,7 +73,6 @@ public abstract class ParameterNodeBuilder<SOURCE,BACKGROUND, PARA, TYPE extends
     protected Suggestor<PARA,? super SOURCE,? super BACKGROUND> suggestProvider =
             (Suggestor<PARA,? super SOURCE, ? super BACKGROUND>) USE_DEFAULT_SUGGESTOR;
     protected Decorator<PARA,? super SOURCE> decorator;
-    protected Claimer<? super SOURCE> claimer;
 
     public ParameterNodeBuilder(@Nonnull final String name) {
         this.name = name;
@@ -235,13 +236,6 @@ public abstract class ParameterNodeBuilder<SOURCE,BACKGROUND, PARA, TYPE extends
     public SELF decorate(@Nonnull final Decorator.Simple<PARA> decorator){
         if(this.decorator == null) this.decorator = decorator.toFull();
         else this.decorator = this.decorator.andThen(decorator);
-        return (SELF) this;
-    }
-
-    @Nonnull
-    @SuppressWarnings("unchecked")
-    public SELF matchIf(@Nonnull final Claimer<? super SOURCE> claimer){
-        this.claimer = claimer;
         return (SELF) this;
     }
 

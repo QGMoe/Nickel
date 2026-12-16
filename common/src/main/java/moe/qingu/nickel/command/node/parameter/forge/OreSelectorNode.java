@@ -45,7 +45,7 @@ import static moe.qingu.nickel.text.Texts.translation;
  */
 public class OreSelectorNode<S, B> extends TokenizeParameterNode.Single<OreDictionaryEntry, S,B> {
 
-    public static final Suggestor<OreDictionaryEntry> DEFAULT_SUGGESTOR = DirectSuggestor.of(OreDictionary.getOreNames());
+    public static final Suggestor<OreDictionaryEntry,Object,Object> DEFAULT_SUGGESTOR = DirectSuggestor.of(OreDictionary.getOreNames());
 
     public OreSelectorNode(@Nonnull final String name) {
         super(name);

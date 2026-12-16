@@ -27,48 +27,25 @@
 
 package moe.qingu.nickel.command;
 
+import com.google.common.annotations.Beta;
 import moe.qingu.nickel.command.builder.parameter.EnumNodeBuilder;
 import moe.qingu.nickel.command.node.parameter.generic.StringNode;
 import moe.qingu.nickel.command.node.parameter.minecraft.*;
-import moe.qingu.nickel.command.node.parameter.minecraft.nbt.NBTCompoundNode;
-import moe.qingu.nickel.command.node.parameter.minecraft.nbt.NBTPathNode;
-import moe.qingu.nickel.command.node.parameter.minecraft.nbt.NBTTagNode;
-import moe.qingu.nickel.command.source.McServerCommandSource;
-import moe.qingu.nickel.command.source.McSuggestionBackground;
-import moe.qingu.nickel.nbt.path.NBTPath;
-import net.minecraft.block.Block;
-import net.minecraft.block.state.IBlockState;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.item.Item;
-import net.minecraft.nbt.NBTBase;
-import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.world.World;
-import net.minecraftforge.fluids.Fluid;
-import net.minecraftforge.fml.common.registry.EntityEntry;
-import moe.qingu.nickel.command.builder.execute.CommandExecutor;
+import moe.qingu.nickel.command.builder.execute.CommandLogic;
 import moe.qingu.nickel.command.builder.execute.ExecuteNodeBuilder;
 import moe.qingu.nickel.command.builder.execute.RelayExecuteNodeBuilder;
 import moe.qingu.nickel.command.builder.functional.ForEachNodeBuilder;
 import moe.qingu.nickel.command.builder.functional.PermitNodeBuilder;
-import moe.qingu.nickel.command.builder.functional.RunCommandNodeBuilder;
 import moe.qingu.nickel.command.builder.functional.SmartSplitNodeBuilder;
 import moe.qingu.nickel.command.builder.literal.LiteralNodeBuilder;
 import moe.qingu.nickel.command.builder.literal.LiteralsNodeBuilder;
 import moe.qingu.nickel.command.builder.parameter.FastParameterNodeBuilder;
 import moe.qingu.nickel.command.builder.parameter.StringNodeBuilder;
-import moe.qingu.nickel.command.builder.parameter.minecraft.EntitySelectorNodeBuilder;
-import moe.qingu.nickel.command.builder.parameter.minecraft.ItemStackNodeBuilder;
-import moe.qingu.nickel.command.builder.parameter.minecraft.MinecraftVec3NodeBuilder;
 import moe.qingu.nickel.command.builder.parameter.num.NumberNodeBuilder;
 import moe.qingu.nickel.command.node.parameter.ParameterNode;
-import moe.qingu.nickel.command.node.parameter.forge.EntityEntrySelectorNode;
-import moe.qingu.nickel.command.node.parameter.forge.FluidSelectorNode;
-import moe.qingu.nickel.command.node.parameter.forge.OreSelectorNode;
 import moe.qingu.nickel.command.node.parameter.generic.BooleanNode;
 import moe.qingu.nickel.command.node.parameter.generic.UUIDNode;
 import moe.qingu.nickel.command.node.parameter.generic.number.NumberNode;
-import moe.qingu.nickel.util.oredict.OreDictionaryEntry;
 
 import javax.annotation.Nonnull;
 import java.math.BigDecimal;
@@ -79,267 +56,148 @@ import java.util.UUID;
  * @author QiguaiAAAA
  */
 @SuppressWarnings("unused")
-public final class Nodes {
+public class Nodes<SOURCE, BACKGROUND> {
 
-    private Nodes(){}
+    public static final Nodes<Object, Object> N = new Nodes<>();
 
     @Nonnull
-    public static <S,B,FROM extends Iterable<TO>,TO> ForEachNodeBuilder<S,B,FROM,TO> forEach(@Nonnull final String contextToForEach){
+    @Beta
+    public <S extends SOURCE, B extends BACKGROUND, FROM extends Iterable<TO>, TO>
+    ForEachNodeBuilder<S, B, FROM, TO> forEach(@Nonnull final String contextToForEach){
         return new ForEachNodeBuilder<>(contextToForEach);
     }
 
     @Nonnull
-    public static <S,B,FROM extends Iterable<TO>,TO> ForEachNodeBuilder<S,B,FROM,TO> forEach(@Nonnull final String contextToForEach,
-                                                                                             @Nonnull final Class<? extends ParameterNode<FROM,? super S,? super B>> nodeClass){
+    @Beta
+    public <S extends SOURCE, B extends BACKGROUND, FROM extends Iterable<TO>, TO>
+    ForEachNodeBuilder<S, B, FROM, TO> forEach(@Nonnull final String contextToForEach,
+                                               @Nonnull final Class<? extends ParameterNode<FROM,? super S,? super B>> nodeClass){
         return new ForEachNodeBuilder<>(contextToForEach);
     }
 
     @Nonnull
-    public static <S,B> SmartSplitNodeBuilder.Outer<S,B> smart(){
+    public <S extends SOURCE,B extends BACKGROUND> SmartSplitNodeBuilder.Outer<S, B> smart(){
         return new SmartSplitNodeBuilder.Outer<>();
     }
 
     @Nonnull
-    public static <S,B> PermitNodeBuilder.Impl<S,B> permit(){
+    public <S extends SOURCE,B extends BACKGROUND> PermitNodeBuilder.Impl<S, B> permit(){
         return new PermitNodeBuilder.Impl<>();
     }
 
     @Nonnull
-    public static <S,B> LiteralsNodeBuilder<S,B> literals(){
+    public <S extends SOURCE,B extends BACKGROUND> LiteralsNodeBuilder<S, B> literals(){
         return new LiteralsNodeBuilder<>();
     }
 
     @Nonnull
-    public static <S,B> LiteralsNodeBuilder<S,B>.LiteralsChoiceInnerBuilder literals(@Nonnull final String... names){
+    public <S extends SOURCE,B extends BACKGROUND>
+    LiteralsNodeBuilder<S, B>.LiteralsChoiceInnerBuilder literals(@Nonnull final String... names){
         return new LiteralsNodeBuilder<S,B>().when(names);
     }
 
     @Nonnull
-    public static <S,B> LiteralNodeBuilder<S,B> literal(@Nonnull String name){
-        return new LiteralNodeBuilder<>(name);
+    public <S extends SOURCE,B extends BACKGROUND> LiteralNodeBuilder<S, B, ? extends LiteralNodeBuilder<S, B, ?>>
+    literal(@Nonnull final String name){
+        return new LiteralNodeBuilder.Impl<>(name);
     }
 
+    // Final Area
+
     @Nonnull
-    public static <S,B> ExecuteNodeBuilder.Impl<S,B> execute(){
+    public final <S extends SOURCE,B extends BACKGROUND> ExecuteNodeBuilder.Impl<S,B> execute(){
         return new ExecuteNodeBuilder.Impl<>();
     }
 
     @Nonnull
-    public static <S,B> ExecuteNodeBuilder.Impl<S,B> execute(@Nonnull final CommandExecutor<? super S> func){
-        return Nodes.<S,B>execute().run(func);
+    public final <S extends SOURCE,B extends BACKGROUND> ExecuteNodeBuilder.Impl<S,B> execute(@Nonnull final CommandLogic<? super S> func){
+        return this.<S,B>execute().run(func);
     }
 
     @Nonnull
-    public static <S extends McServerCommandSource,B extends McSuggestionBackground> RunCommandNodeBuilder.Redirect<S,B>
-    runCommand(@Nonnull final String commandName){
-        return new RunCommandNodeBuilder.Redirect<S,B>(commandName);
-    }
-
-    @Nonnull
-    public static <S extends McServerCommandSource, B extends McSuggestionBackground> RunCommandNodeBuilder<S,B> runCommands(){
-        return new RunCommandNodeBuilder<>();
-    }
-
-    @Nonnull
-    public static <S,B> RelayExecuteNodeBuilder<S,B> relay(){
+    public final <S extends SOURCE,B extends BACKGROUND> RelayExecuteNodeBuilder<S,B> relay(){
         return new RelayExecuteNodeBuilder<>();
     }
 
     @Nonnull
-    public static <S,B> RelayExecuteNodeBuilder<S,B> relay(@Nonnull final CommandExecutor<? super S> func){
-        return Nodes.<S,B>relay().run(func);
+    public final <S extends SOURCE,B extends BACKGROUND> RelayExecuteNodeBuilder<S,B> relay(@Nonnull final CommandLogic<? super S> func){
+        return this.<S,B>relay().run(func);
     }
 
     @Nonnull
-    public static <S,B> RelayExecuteNodeBuilder<S,B> relay(@Nonnull final CommandExecutor<? super S> func,
-                                                           @Nonnull final CommandExecutor<? super S> funcAfter){
-        return Nodes.<S,B>relay().run(func).after(funcAfter);
+    public final <S extends SOURCE,B extends BACKGROUND> RelayExecuteNodeBuilder<S,B> relay(@Nonnull final CommandLogic<? super S> func,
+                                                                                            @Nonnull final CommandLogic<? super S> funcAfter){
+        return this.<S,B>relay().run(func).after(funcAfter);
     }
 
     @Nonnull
-    public static <S,B,N extends Number> NumberNodeBuilder<S,B,N,NumberNode<N,S,B>> $number(@Nonnull final String name, @Nonnull NumberType<N> type){
+    public final  <S extends SOURCE, B extends BACKGROUND, N extends Number> NumberNodeBuilder<S, B, N, NumberNode<N,S,B>>
+    $number(@Nonnull final String name, @Nonnull final NumberType<N> type){
         return type.create(name);
     }
 
     @Nonnull
-    public static <S,B> NumberNodeBuilder<S,B,Integer,NumberNode<Integer,S,B>> $int(@Nonnull final String name){
+    public final <S extends SOURCE,B extends BACKGROUND> NumberNodeBuilder<S, B, Integer, NumberNode<Integer,S,B>>
+    $int(@Nonnull final String name){
         return NumberType.INTEGER.create(name);
     }
 
     @Nonnull
-    public static <S,B> NumberNodeBuilder<S,B,BigInteger,NumberNode<BigInteger,S,B>> $bigint(@Nonnull final String name){
+    public final <S extends SOURCE,B extends BACKGROUND> NumberNodeBuilder<S, B, BigInteger, NumberNode<BigInteger,S,B>>
+    $bigint(@Nonnull final String name){
         return NumberType.BIG_INTEGER.create(name);
     }
 
     @Nonnull
-    public static <S,B> NumberNodeBuilder<S,B,BigDecimal,NumberNode<BigDecimal,S,B>> $decimal(@Nonnull final String name){
+    public final <S extends SOURCE,B extends BACKGROUND> NumberNodeBuilder<S, B, BigDecimal, NumberNode<BigDecimal,S,B>>
+    $decimal(@Nonnull final String name){
         return NumberType.BIG_DECIMAL.create(name);
     }
 
     @Nonnull
-    public static <S,B> NumberNodeBuilder<S,B,Double,NumberNode<Double,S,B>> $double(@Nonnull final String name){
+    public final  <S extends SOURCE,B extends BACKGROUND> NumberNodeBuilder<S,B,Double,NumberNode<Double,S,B>>
+    $double(@Nonnull final String name){
         return NumberType.DOUBLE.create(name);
     }
 
     @Nonnull
-    public static <S,B> NumberNodeBuilder<S,B,Long,NumberNode<Long,S,B>> $long(@Nonnull final String name){
+    public final <S extends SOURCE,B extends BACKGROUND> NumberNodeBuilder<S,B,Long,NumberNode<Long,S,B>>
+    $long(@Nonnull final String name){
         return NumberType.LONG.create(name);
     }
 
     @Nonnull
-    public static <S,B> FastParameterNodeBuilder<S,B,Boolean, BooleanNode<S,B>> $bool(@Nonnull final String name){
+    public final <S extends SOURCE,B extends BACKGROUND> FastParameterNodeBuilder<S,B,Boolean, BooleanNode<S,B>>
+    $bool(@Nonnull final String name){
         return new FastParameterNodeBuilder<>(name,BooleanNode::new);
     }
 
     @Nonnull
-    public static <S,B> StringNodeBuilder<S,B> $string(@Nonnull final String name){
+    public final <S extends SOURCE,B extends BACKGROUND> StringNodeBuilder<S,B> $string(@Nonnull final String name){
         return new StringNodeBuilder<>(name);
     }
 
     @Nonnull
-    public static <S,B> StringNodeBuilder<S,B> $token(@Nonnull final String name){
+    public final <S extends SOURCE,B extends BACKGROUND> StringNodeBuilder<S,B> $token(@Nonnull final String name){
         return new StringNodeBuilder<S,B>(name)
                 .mode(StringNode.Mode.TOKEN);
     }
 
     @Nonnull
-    public static <S,B> StringNodeBuilder<S,B> $greed(@Nonnull final String name){
+    public final <S extends SOURCE,B extends BACKGROUND> StringNodeBuilder<S,B> $greed(@Nonnull final String name){
         return new StringNodeBuilder<S,B>(name)
                 .mode(StringNode.Mode.GREED);
     }
 
     @Nonnull
-    public static <S,B,E extends Enum<E>> EnumNodeBuilder<S,B,E> $enum(@Nonnull final String name, @Nonnull final Class<E> cls){
+    public final <S extends SOURCE,B extends BACKGROUND, E extends Enum<E>> EnumNodeBuilder<S,B,E>
+    $enum(@Nonnull final String name, @Nonnull final Class<E> cls){
         return new EnumNodeBuilder<>(name,cls);
     }
 
     @Nonnull
-    public static <S,B> FastParameterNodeBuilder<S,B,UUID, UUIDNode<S,B>> $uuid(@Nonnull final String name){
+    public final <S extends SOURCE,B extends BACKGROUND> FastParameterNodeBuilder<S, B, UUID, UUIDNode<S,B>>
+    $uuid(@Nonnull final String name){
         return new FastParameterNodeBuilder<>(name,UUIDNode::new);
-    }
-
-    // Minecraft
-
-    @Nonnull
-    public static MinecraftVec3NodeBuilder.BlockPos $blockPos(@Nonnull final String name){
-        return new MinecraftVec3NodeBuilder.BlockPos(name);
-    }
-
-    @Nonnull
-    public static MinecraftVec3NodeBuilder.BlockPos $vec3i(@Nonnull final String name){
-        return $blockPos(name);
-    }
-
-    @Nonnull
-    public static MinecraftVec3NodeBuilder.Vec3d $vec3d(@Nonnull final String name){
-        return new MinecraftVec3NodeBuilder.Vec3d(name);
-    }
-
-    @Nonnull
-    public static FastParameterNodeBuilder<Item, ItemSelectorNode> $item(@Nonnull final String name){
-        return new FastParameterNodeBuilder<>(name,ItemSelectorNode::new);
-    }
-
-    @Nonnull
-    public static ItemStackNodeBuilder $itemStack(@Nonnull final String name){
-        return new ItemStackNodeBuilder(name);
-    }
-
-    @Nonnull
-    public static NumberNodeBuilder<Integer,NumberNode<Integer>> $itemStack$count(@Nonnull final String itemStackNodeName){
-        return $int(ParameterNode.getInnerParameterName(itemStackNodeName,"count"))
-                .min(1)
-                .decorate((count,context) ->{
-                    context.get(itemStackNodeName,ItemStackNode.class).setCount(count);
-                    return count;
-                });
-    }
-
-    @Nonnull
-    public static NumberNodeBuilder<Integer,NumberNode<Integer>> $itemStack$meta(@Nonnull final String itemStackNodeName){
-        return $int(ParameterNode.getInnerParameterName(itemStackNodeName,"meta"))
-                .min(0)
-                .max((int) Short.MAX_VALUE)
-                .decorate((meta,context)->{
-                    context.get(itemStackNodeName,ItemStackNode.class).setItemDamage(meta);
-                    return meta;
-                });
-    }
-
-    @Nonnull
-    public static FastParameterNodeBuilder<Block, BlockSelectorNode> $block(@Nonnull final String name){
-        return new FastParameterNodeBuilder<>(name,BlockSelectorNode::new);
-    }
-
-    @Nonnull
-    public static FastParameterNodeBuilder<IBlockState, BlockStateNode> $blockState(@Nonnull final String name){
-        return new FastParameterNodeBuilder<>(name, BlockStateNode::new);
-    }
-
-    @Nonnull
-    public static EntitySelectorNodeBuilder $entity(@Nonnull final String name){
-        return new EntitySelectorNodeBuilder(name).asSingle();
-    }
-
-    @Nonnull
-    public static EntitySelectorNodeBuilder $entity(@Nonnull final String name, @Nonnull final Class<? extends Entity> targetClass){
-        return new EntitySelectorNodeBuilder(name).asSingle().target(targetClass);
-    }
-
-    @Nonnull
-    public static EntitySelectorNodeBuilder $entities(@Nonnull final String name){
-        return new EntitySelectorNodeBuilder(name);
-    }
-
-    @Nonnull
-    public static EntitySelectorNodeBuilder $entities(@Nonnull final String name, @Nonnull final Class<? extends Entity> targetClass){
-        return new EntitySelectorNodeBuilder(name).target(targetClass);
-    }
-
-    @Nonnull
-    public static EntitySelectorNodeBuilder $player(@Nonnull final String name){
-        return $entity(name,EntityPlayer.class);
-    }
-
-    @Nonnull
-    public static EntitySelectorNodeBuilder $players(@Nonnull final String name){
-        return $entities(name,EntityPlayer.class);
-    }
-
-    @Nonnull
-    public static FastParameterNodeBuilder<World, DimensionNode> $dimension(@Nonnull final String name){
-        return new FastParameterNodeBuilder<>(name,DimensionNode::new);
-    }
-
-    @Nonnull
-    public static FastParameterNodeBuilder<NBTTagCompound, NBTCompoundNode> $NBT(@Nonnull final String name){
-        return new FastParameterNodeBuilder<>(name,NBTCompoundNode::new);
-    }
-
-    @Nonnull
-    public static FastParameterNodeBuilder<NBTBase, NBTTagNode> $NBTTag(@Nonnull final String name){
-        return new FastParameterNodeBuilder<>(name,NBTTagNode::new);
-    }
-
-    @Nonnull
-    public static FastParameterNodeBuilder<NBTPath, NBTPathNode> $NBTPath(@Nonnull final String name){
-        return new FastParameterNodeBuilder<>(name,NBTPathNode::new);
-    }
-
-    // Forge
-
-    @Nonnull
-    public static FastParameterNodeBuilder<EntityEntry, EntityEntrySelectorNode> $entityEntry(@Nonnull final String name){
-        return new FastParameterNodeBuilder<>(name,EntityEntrySelectorNode::new);
-    }
-
-    @Nonnull
-    public static FastParameterNodeBuilder<Fluid, FluidSelectorNode> $fluid(@Nonnull final String name){
-        return new FastParameterNodeBuilder<>(name,FluidSelectorNode::new);
-    }
-
-    @Nonnull
-    public static FastParameterNodeBuilder<OreDictionaryEntry, OreSelectorNode> $ore(@Nonnull final String name){
-        return new FastParameterNodeBuilder<>(name,OreSelectorNode::new);
     }
 }

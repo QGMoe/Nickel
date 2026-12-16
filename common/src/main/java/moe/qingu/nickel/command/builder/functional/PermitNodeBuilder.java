@@ -37,8 +37,9 @@ import java.util.function.Predicate;
 /**
  * @author QiguaiAAAA
  */
-public abstract class PermitNodeBuilder<SOURCE,BACKGROUND,N extends PermitNode<SOURCE,BACKGROUND>,
-        SELF extends PermitNodeBuilder<SOURCE,BACKGROUND,N, SELF>> extends NoSplitNodeBuilder<SOURCE,BACKGROUND,N, SELF> {
+public abstract class PermitNodeBuilder<
+        SOURCE, BACKGROUND, NODE extends PermitNode<SOURCE, BACKGROUND>,
+        SELF extends PermitNodeBuilder<SOURCE, BACKGROUND, NODE, SELF>> extends NoSplitNodeBuilder<SOURCE, BACKGROUND, NODE, SELF> {
     protected Predicate<? super CommandContext<? extends SOURCE>> funcCheckPermission = PermitNode.REJECT_ALL;
 
     /**

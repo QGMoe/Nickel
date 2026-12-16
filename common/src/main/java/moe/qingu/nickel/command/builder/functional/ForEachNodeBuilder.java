@@ -27,6 +27,7 @@
 
 package moe.qingu.nickel.command.builder.functional;
 
+import com.google.common.annotations.Beta;
 import moe.qingu.nickel.command.builder.NoSplitNodeBuilder;
 import moe.qingu.nickel.command.context.ExecuteContext;
 import moe.qingu.nickel.command.node.functional.ForEachNode;
@@ -44,25 +45,28 @@ import java.util.stream.StreamSupport;
 /**
  * @author QiguaiAAAA
  */
-public class ForEachNodeBuilder<S,B,FROM extends Iterable<TO>,TO>
-        extends NoSplitNodeBuilder<S,B,ForEachNode<FROM,TO,S,B>,ForEachNodeBuilder<S,B,FROM,TO>> {
+@Beta
+public class ForEachNodeBuilder<
+        SOURCE, BACKGROUND, FROM extends Iterable<TO>, TO>
+        extends NoSplitNodeBuilder<
+        SOURCE, BACKGROUND, ForEachNode<FROM, TO, SOURCE, BACKGROUND>, ForEachNodeBuilder<SOURCE, BACKGROUND, FROM, TO>> {
 
     protected final String key;
-    protected BiFunction<FROM,? super ExecuteContext<? extends S>,Iterable<TO>> transformer;
+    protected BiFunction<FROM,? super ExecuteContext<? extends SOURCE>,Iterable<TO>> transformer;
 
     public ForEachNodeBuilder(@Nonnull final String nameToForEach){
         this.key = nameToForEach;
     }
 
     @Nonnull
-    public ForEachNodeBuilder<S,B,FROM,TO> transform(
-            @Nonnull final BiFunction<FROM,? super ExecuteContext<? extends S>,Iterable<TO>> transformer){
+    public ForEachNodeBuilder<SOURCE, BACKGROUND,FROM,TO> transform(
+            @Nonnull final BiFunction<FROM,? super ExecuteContext<? extends SOURCE>,Iterable<TO>> transformer){
         this.transformer = transformer;
         return this;
     }
 
     @Nonnull
-    public ForEachNodeBuilder<S,B,FROM,TO> stream(@Nonnull final Function<Stream<TO>,Stream<TO>> streamFunc){
+    public ForEachNodeBuilder<SOURCE, BACKGROUND,FROM,TO> stream(@Nonnull final Function<Stream<TO>,Stream<TO>> streamFunc){
         Objects.requireNonNull(streamFunc);
         transformer = (from, context) ->
                 streamFunc.apply(StreamSupport.stream(
@@ -73,8 +77,8 @@ public class ForEachNodeBuilder<S,B,FROM extends Iterable<TO>,TO>
 
     @Nonnull
     @Override
-    public ForEachNode<FROM, TO,S,B> build() {
-        final ForEachNode<FROM,TO,S,B> instance = new ForEachNode<>(key);
+    public ForEachNode<FROM, TO, SOURCE, BACKGROUND> build() {
+        final ForEachNode<FROM,TO, SOURCE, BACKGROUND> instance = new ForEachNode<>(key);
         instance.setChildNode(buildChildNode());
         if(transformer != null) instance.setTransformer(transformer);
         return instance;

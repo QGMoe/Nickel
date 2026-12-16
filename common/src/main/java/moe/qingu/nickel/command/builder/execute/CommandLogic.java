@@ -37,11 +37,11 @@ import java.util.function.Consumer;
  * @author QiguaiAAAA
  */
 @FunctionalInterface
-public interface CommandExecutor<S> {
+public interface CommandLogic<S> {
     void run(@Nonnull final ExecuteContext<? extends S> ctx) throws NickelException;
 
     @Nonnull
-    default CommandExecutor<S> then(@Nonnull final CommandExecutor<? super S> runFunc){
+    default CommandLogic<S> then(@Nonnull final CommandLogic<? super S> runFunc){
         return ctx ->{
             run(ctx);
             runFunc.run(ctx);
@@ -49,15 +49,15 @@ public interface CommandExecutor<S> {
     }
 
     @Nonnull
-    default CommandExecutor<S> then(@Nonnull final Consumer<? super ExecuteContext<? extends S>> func){
+    default CommandLogic<S> then(@Nonnull final Consumer<? super ExecuteContext<? extends S>> func){
         return ctx -> {
             run(ctx);
             func.accept(ctx);
         };
     }
 
-    static <S> CommandExecutor<S> combine(@Nonnull final CommandExecutor<? super S> a,
-                                          @Nonnull final CommandExecutor<? super S> b){
+    static <S> CommandLogic<S> combine(@Nonnull final CommandLogic<? super S> a,
+                                       @Nonnull final CommandLogic<? super S> b){
         return ctx ->{
             a.run(ctx);
             b.run(ctx);

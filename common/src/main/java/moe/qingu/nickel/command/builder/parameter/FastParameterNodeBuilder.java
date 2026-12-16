@@ -35,14 +35,16 @@ import java.util.function.Function;
 /**
  * @author QiguaiAAAA
  */
-public final class FastParameterNodeBuilder<SOURCE,BACKGROUND, PARA, TYPE extends ParameterNode<PARA,SOURCE,BACKGROUND>>
-        extends FunctionalParameterNodeBuilder<SOURCE,BACKGROUND,PARA, TYPE,FastParameterNodeBuilder<SOURCE,BACKGROUND,PARA, TYPE>>{
+public final class FastParameterNodeBuilder<SOURCE, BACKGROUND, PARA, TYPE extends ParameterNode<PARA, SOURCE, BACKGROUND>>
+        extends FunctionalParameterNodeBuilder<SOURCE, BACKGROUND, PARA, TYPE, FastParameterNodeBuilder<SOURCE, BACKGROUND, PARA, TYPE>>{
 
     public FastParameterNodeBuilder(@Nonnull final String name, @Nonnull final Function<String, TYPE> builder) {
         super(name, builder);
     }
 
-    public FastParameterNodeBuilder(@Nonnull final String parentName,@Nonnull final String childName,@Nonnull final Function<String, TYPE> builder){
+    public FastParameterNodeBuilder(@Nonnull final String parentName,
+                                    @Nonnull final String childName,
+                                    @Nonnull final Function<String, TYPE> builder){
         super(parentName,childName,builder);
     }
 }

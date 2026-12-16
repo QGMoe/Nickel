@@ -35,25 +35,28 @@ import java.util.function.Function;
 /**
  * @author QiguaiAAAA
  */
-public class FunctionalParameterNodeBuilder<SOURCE,BACKGROUND, PARA, TYPE extends ParameterNode<PARA,SOURCE,BACKGROUND>,
-        SELF extends FunctionalParameterNodeBuilder<SOURCE,BACKGROUND,PARA, TYPE, SELF>>
-        extends ParameterNodeBuilder<SOURCE,BACKGROUND,PARA, TYPE, SELF> {
+public class FunctionalParameterNodeBuilder<SOURCE, BACKGROUND, PARA, TYPE extends ParameterNode<PARA, SOURCE, BACKGROUND>,
+        SELF extends FunctionalParameterNodeBuilder<SOURCE, BACKGROUND, PARA, TYPE, SELF>>
+        extends ParameterNodeBuilder<SOURCE, BACKGROUND, PARA, TYPE, SELF> {
 
     protected final Function<String, TYPE> builder;
 
-    public FunctionalParameterNodeBuilder(@Nonnull final String name, @Nonnull final Function<String, TYPE> builder) {
+    public FunctionalParameterNodeBuilder(@Nonnull final String name,
+                                          @Nonnull final Function<String, TYPE> builder) {
         super(name);
         this.builder = builder;
     }
 
-    public FunctionalParameterNodeBuilder(@Nonnull final String parentName,@Nonnull final String childName, @Nonnull final Function<String, TYPE> builder) {
+    public FunctionalParameterNodeBuilder(@Nonnull final String parentName,
+                                          @Nonnull final String childName,
+                                          @Nonnull final Function<String, TYPE> builder) {
         super(parentName,childName);
         this.builder = builder;
     }
 
     @Nonnull
     @Override
-    protected TYPE buildInstance() {
+    protected final TYPE buildInstance() {
         return builder.apply(name);
     }
 }

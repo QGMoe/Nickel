@@ -47,8 +47,9 @@ import static moe.qingu.nickel.text.Texts.translation;
 /**
  * @author QiguaiAAAA
  */
-public class BlockSelectorNode extends ForgeRegistryEntryNode<Block> {
-    public static final DefaultParser<Block> DEFAULT_PARSER = (node, context) -> Blocks.AIR;
+public class BlockSelectorNode<S,B> extends ForgeRegistryEntryNode<Block,S,B> {
+    public static final DefaultParser<Block,Object> DEFAULT_PARSER =
+            (node, context) -> Blocks.AIR;
     public static final DirectSuggestor.Static<Block> DEFAULT_SUGGESTOR = createSuggestProviderFromRegistry(Block.REGISTRY);
 
     public BlockSelectorNode(@Nonnull String name) {
@@ -58,13 +59,13 @@ public class BlockSelectorNode extends ForgeRegistryEntryNode<Block> {
     }
 
     @Override
-    public Block parse(@Nonnull final String token, @Nonnull final CommandContext context) throws NickelException {
+    public Block parse(@Nonnull final String token, @Nonnull final CommandContext<? extends S> context) throws NickelException {
         return getBlockFromToken(currentBranch, this, token);
     }
 
     @Nonnull
     public static Block getBlockFromToken(final @Nonnull CommandBranch branch,
-                                          final @Nonnull IDocumentaryNode node,
+                                          final @Nonnull IDocumentaryNode<?,?> node,
                                           final @Nonnull String token) throws NickelSyntaxException{
         final @Nonnull ResourceLocation id = new ResourceLocation(token);
 

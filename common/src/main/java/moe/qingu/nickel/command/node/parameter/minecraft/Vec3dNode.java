@@ -35,6 +35,7 @@ import moe.qingu.nickel.command.source.McSuggestionBackground;
 import moe.qingu.nickel.command.suggestor.TokenizeSuggestor;
 import moe.qingu.nickel.command.utils.Claimer;
 import moe.qingu.nickel.command.suggestor.Suggestor;
+import moe.qingu.nickel.reader.InputReader;
 import net.minecraft.command.CommandBase;
 import net.minecraft.command.NumberInvalidException;
 import net.minecraft.util.math.Vec3d;
@@ -55,7 +56,7 @@ public class Vec3dNode<S extends McCommandSource, B extends McSuggestionBackgrou
     /**
      *  若第一个参数为数字，则说明为坐标。不会检查参数长度是否满足条件，因为若检查则会导致歧义。
      */
-    public static final Claimer DEFAULT_CLAIMER = Claimers.matchOnlyFirstToken(arg->{
+    public static final Claimer<Object> DEFAULT_CLAIMER = Claimers.matchOnlyFirstToken(arg->{
         try {
             CommandBase.parseDouble(0d,arg,false);
         }catch (final NumberInvalidException e) {
@@ -102,7 +103,6 @@ public class Vec3dNode<S extends McCommandSource, B extends McSuggestionBackgrou
     public Vec3dNode(@Nonnull String name) {
         super(name);
         setDefaultParser(DEFAULT_PARSER);
-        setClaimer(DEFAULT_CLAIMER);
         setSuggestProvider(DEFAULT_SUGGESTOR);
     }
 
@@ -147,5 +147,10 @@ public class Vec3dNode<S extends McCommandSource, B extends McSuggestionBackgrou
             }
         }
         return new Vec3d(coors[0].getResult(),coors[1].getResult(),coors[2].getResult());
+    }
+
+    @Override
+    public boolean claims(@Nonnull final InputReader<? extends S> input) {
+        return DEFAULT_CLAIMER.test(input);
     }
 }

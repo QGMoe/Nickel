@@ -27,43 +27,29 @@
 
 package moe.qingu.nickel.command.builder.literal;
 
-import moe.qingu.nickel.reader.InputReader;
-import moe.qingu.nickel.command.utils.Claimer;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraftforge.server.permission.DefaultPermissionLevel;
-import net.minecraftforge.server.permission.PermissionAPI;
 import moe.qingu.nickel.command.builder.NoSplitNodeBuilder;
 import moe.qingu.nickel.command.builder.functional.SmartSplitNodeBuilder;
 import moe.qingu.nickel.command.context.CommandContext;
-import moe.qingu.nickel.command.node.ISmartNode;
 import moe.qingu.nickel.command.node.literal.LiteralNode;
 
 import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
-import java.util.HashSet;
-import java.util.Objects;
-import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.function.Predicate;
-import java.util.stream.Collectors;
 
 import static moe.qingu.nickel.command.node.functional.PermitNode.*;
 
 /**
  * @author QiguaiAAAA
  */
-public class LiteralNodeBuilder<S,B> extends NoSplitNodeBuilder<S,B,LiteralNode<S,B>,LiteralNodeBuilder<S,B>> {
+public class LiteralNodeBuilder<SOURCE, BACKGROUND, SELF extends LiteralNodeBuilder<SOURCE, BACKGROUND, SELF>>
+        extends NoSplitNodeBuilder<SOURCE, BACKGROUND, LiteralNode<SOURCE, BACKGROUND>, SELF> {
     @SuppressWarnings("deprecation")
-    protected static final BiConsumer<LiteralNodeBuilder<?,?>,
-            SmartSplitNodeBuilder.Inner<Object,Object,LiteralNodeBuilder<?,?>>> ON_SMART_DONE =
+    protected static final BiConsumer<LiteralNodeBuilder<?,?,?>,
+            SmartSplitNodeBuilder.Inner<Object,Object,LiteralNodeBuilder<?,?,?>>> ON_SMART_DONE =
             (self, smart) -> self.bakedChildNode = smart.build();
-    protected @Nullable Claimer<? super S> matchChecker;
+
     private final @Nonnull String name;
-    protected Predicate<? super CommandContext<? extends S>> funcCheckPermission = PERMIT_ALL;
-    protected int requiredPermissionLevel = 0;
-    protected Set<PermissionAPINodeInnerBuilder> requiredPermissions = null;
-    protected boolean autoRegisterMissingPermissions = false;
-    protected boolean passIfNotPlayer = true;
+    protected Predicate<? super CommandContext<? extends SOURCE>> funcCheckPermission = PERMIT_ALL;
 
     public LiteralNodeBuilder(@Nonnull final String name) {
         this.name = name.trim();
@@ -71,99 +57,34 @@ public class LiteralNodeBuilder<S,B> extends NoSplitNodeBuilder<S,B,LiteralNode<
     }
 
     @Nonnull
-    public LiteralNodeBuilder<S,B> require(final int requiredPermissionLevel) {
-        this.requiredPermissionLevel = requiredPermissionLevel;
-        return this;
-    }
-
-    @Nonnull
-    public LiteralNodeBuilder<S,B> require(@Nonnull final Predicate<? super CommandContext<? extends S>> funcCheckPermission) {
-        if(this.funcCheckPermission == REJECT_ALL) return this;
+    @SuppressWarnings("unchecked")
+    public SELF require(@Nonnull final Predicate<? super CommandContext<? extends SOURCE>> funcCheckPermission) {
+        if(this.funcCheckPermission == REJECT_ALL) return (SELF) this;
         this.funcCheckPermission = combinePredicates(this.funcCheckPermission,funcCheckPermission);
-        return this;
-    }
-
-    @Nonnull
-    public PermissionAPINodeInnerBuilder require(@Nonnull final String permissionNode){
-        return require(new PermissionAPINodeInnerBuilder(permissionNode));
-    }
-
-    @Nonnull
-    public PermissionAPINodeInnerBuilder require(@Nonnull final PermissionAPINodeInnerBuilder builder){
-        if(this.requiredPermissions == null) this.requiredPermissions = new HashSet<>();
-        this.requiredPermissions.add(builder);
-        return builder;
-    }
-
-    @Nonnull
-    public LiteralNodeBuilder<S,B> requirePlayer(final boolean needPlayer){
-        this.passIfNotPlayer = !needPlayer;
-        return this;
-    }
-
-    @Nonnull
-    public LiteralNodeBuilder<S,B> registerMissingPermissions(){
-        this.autoRegisterMissingPermissions = true;
-        return this;
-    }
-
-    /**
-     * 设置该字面量节点作为智能节点的匹配函数。
-     * @see ISmartNode#claims(InputReader)
-     * @param claimer 一个匹配函数，用于智能分支节点根据尚未解析的参数和命令上下文匹配当前节点
-     * @return {@link LiteralNodeBuilder} 自身
-     */
-    @Nonnull
-    public LiteralNodeBuilder<S,B> matchIf(@Nullable final Claimer<? super S> claimer) {
-        this.matchChecker = claimer;
-        return this;
+        return (SELF) this;
     }
 
     @SuppressWarnings({"unchecked"})
     @Nonnull
-    public SmartSplitNodeBuilder.Inner<S,B,LiteralNodeBuilder<S,B>> smart(){
-        return new SmartSplitNodeBuilder.Inner<>(this,
-                (BiConsumer<LiteralNodeBuilder<S, B>, ? super SmartSplitNodeBuilder.Inner<S, B, LiteralNodeBuilder<S, B>>>)
-                        (BiConsumer<?,?>) ON_SMART_DONE);
+    public SmartSplitNodeBuilder.Inner<SOURCE, BACKGROUND, SELF> smart(){
+        return new SmartSplitNodeBuilder.Inner<>((SELF) this,
+                (BiConsumer<SELF,? super SmartSplitNodeBuilder.Inner<SOURCE,BACKGROUND,SELF>>) ON_SMART_DONE);
     }
 
     @Nonnull
     @Override
-    public LiteralNode<S,B> build() {
-        final LiteralNode<S,B> node = new LiteralNode<>(name);
+    public LiteralNode<SOURCE, BACKGROUND> build() {
+        final LiteralNode<SOURCE, BACKGROUND> node = new LiteralNode<>(name);
         node.setChecker(buildPermitPredicate());
         node.setChildNode(buildChildNode());
-        node.setClaimer(matchChecker);
         return node;
     }
 
     // PROTECT AREA
 
     @Nonnull
-    protected Predicate<? super CommandContext<? extends S>> buildPermitPredicate(){
-        if(funcCheckPermission == REJECT_ALL) return REJECT_ALL;
-        Predicate<? super CommandContext<? extends S>> permitFunc = funcCheckPermission;
-        if(requiredPermissionLevel>=0){
-            permitFunc = combinePredicates(permitFunc,buildPermitByLevel());
-        }
-        if(requiredPermissions != null){
-            final Set<String> permissions = requiredPermissions.stream().map(s -> s.node).collect(Collectors.toSet());
-            final Predicate<? super CommandContext<? extends S>> checkNodePermissions = ctx -> {
-                for(String node:permissions){
-                    if(!PermissionAPI.hasPermission((EntityPlayer) ctx.getSender(),node)) return false;
-                }
-                return true;
-            };
-            final Predicate<? super CommandContext<? extends S>> bakedChecker = passIfNotPlayer?
-                    PASS_IF_NOT_PLAYER.or(checkNodePermissions):PASS_IF_PLAYER.and(checkNodePermissions);
-            permitFunc = combinePredicates(permitFunc,bakedChecker);
-        }
-        return permitFunc;
-    }
-
-    @Nonnull
-    protected Predicate<? super CommandContext<? extends S>> buildPermitByLevel(){
-        return (ctx) -> ctx.getSender().canUseCommand(requiredPermissionLevel,ctx.getCommand().getName());
+    protected Predicate<? super CommandContext<? extends SOURCE>> buildPermitPredicate(){
+        return funcCheckPermission;
     }
 
     @Nonnull
@@ -173,38 +94,9 @@ public class LiteralNodeBuilder<S,B> extends NoSplitNodeBuilder<S,B,LiteralNode<
         return current == PERMIT_ALL?toBeCombined: ctx-> current.test(ctx) && toBeCombined.test(ctx);
     }
 
-    // INNER BUILDER
-
-    public class PermissionAPINodeInnerBuilder {
-        protected final String node;
-        protected DefaultPermissionLevel level = DefaultPermissionLevel.NONE;
-        protected String comment = "";
-
-        public PermissionAPINodeInnerBuilder(final @Nonnull String node) {
-            this.node = Objects.requireNonNull(node);
-        }
-
-        @Nonnull
-        public PermissionAPINodeInnerBuilder comment(@Nonnull final String comment){
-            this.comment = comment;
-            return this;
-        }
-
-        @Nonnull
-        public PermissionAPINodeInnerBuilder allow(@Nonnull final DefaultPermissionLevel level){
-            this.level = level;
-            return this;
-        }
-
-        @Nonnull
-        public LiteralNodeBuilder<S,B> register(){
-            PermissionAPI.registerNode(node,level,comment);
-            return LiteralNodeBuilder.this;
-        }
-
-        @Nonnull
-        public LiteralNodeBuilder<S,B> done(){
-            return LiteralNodeBuilder.this;
+    public static final class Impl<S, B> extends LiteralNodeBuilder<S, B, Impl<S, B>>{
+        public Impl(@Nonnull final String name) {
+            super(name);
         }
     }
 }
