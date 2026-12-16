@@ -28,6 +28,12 @@
 package moe.qingu.nickel.network;
 
 import io.netty.buffer.ByteBuf;
+import moe.qingu.nickel.text.IText;
+import moe.qingu.nickel.text.Text;
+import moe.qingu.nickel.text.builder.WrapTextBuilder;
+import moe.qingu.nickel.text.minecraft.NBT2NickelText;
+import moe.qingu.nickel.text.minecraft.Nickel2MinecraftText;
+import moe.qingu.nickel.text.minecraft.NickelText2NBT;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.text.ITextComponent;
 import net.minecraftforge.fml.common.network.ByteBufUtils;
@@ -43,24 +49,24 @@ import javax.annotation.Nullable;
  */
 public final class PacketSuggestionReminder implements IMessage {
     private final static int chatId = 187432680;
-    private ITextComponent text;
+    private Text text;
 
     public PacketSuggestionReminder(){} // for Forge
 
-    public PacketSuggestionReminder(final @Nullable ITextComponent text){
-        this.text = text;
+    public PacketSuggestionReminder(final @Nullable IText text){
+        this.text = text == null? null: WrapTextBuilder.toText(text);
     }
 
     @Override
     public void fromBytes(final @Nonnull ByteBuf buf) {
-        if(buf.readBoolean()) text = ITextComponent.Serializer.jsonToComponent(ByteBufUtils.readUTF8String(buf));
+        if(buf.readBoolean()) text = NBT2NickelText.readText(ByteBufUtils.readTag(buf));
     }
 
     @Override
     public void toBytes(final @Nonnull ByteBuf buf) {
         buf.writeBoolean(text != null);
         if(text == null) return;
-        ByteBufUtils.writeUTF8String(buf,ITextComponent.Serializer.componentToJson(text));
+        ByteBufUtils.writeTag(buf, NickelText2NBT.toNBT(text));
     }
 
     public static final class Handler implements IMessageHandler<PacketSuggestionReminder,IMessage>{
@@ -70,9 +76,12 @@ public final class PacketSuggestionReminder implements IMessage {
             if(message.text == null) Minecraft.getMinecraft().addScheduledTask(()->
                     Minecraft.getMinecraft().ingameGUI.getChatGUI()
                             .deleteChatLine(chatId));
-            else Minecraft.getMinecraft()
-                    .addScheduledTask(() -> Minecraft.getMinecraft().ingameGUI.getChatGUI()
-                            .printChatMessageWithOptionalDeletion(message.text,chatId));
+            else {
+                final ITextComponent component = Nickel2MinecraftText.toMinecraft(message.text);
+                Minecraft.getMinecraft()
+                        .addScheduledTask(() -> Minecraft.getMinecraft().ingameGUI.getChatGUI()
+                                .printChatMessageWithOptionalDeletion(component, chatId));
+            }
             return null;
         }
     }

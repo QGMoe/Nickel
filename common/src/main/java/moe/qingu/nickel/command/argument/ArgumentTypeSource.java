@@ -1,5 +1,5 @@
 /*
- * Copyright 2025 QiguaiAAAA
+ * Copyright 2026 QGMoe
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -12,7 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  *
- * 版权所有 2025 QiguaiAAAA
+ * 版权所有 2026 QGMoe
  * 根据Apache许可证第2.0版（“本许可证”）许可；
  * 除非符合本许可证的规定，否则你不得使用此文件。
  * 你可以在此获取本许可证的副本：
@@ -25,43 +25,7 @@
  * 中文译文来自开放原子开源基金会，非官方译文，如有疑议请以英文原文为准
  */
 
-package moe.qingu.nickel.command.builder.execute;
+package moe.qingu.nickel.command.argument;
 
-import moe.qingu.nickel.command.exception.NickelException;
-import moe.qingu.nickel.command.context.ExecuteContext;
-
-import javax.annotation.Nonnull;
-import java.util.function.Consumer;
-
-/**
- * @author QiguaiAAAA
- */
-@FunctionalInterface
-public interface CommandLogic<S> {
-    void run(@Nonnull final ExecuteContext<? extends S> ctx) throws NickelException;
-
-    @Nonnull
-    default CommandLogic<S> then(@Nonnull final CommandLogic<? super S> runFunc){
-        return ctx ->{
-            run(ctx);
-            runFunc.run(ctx);
-        };
-    }
-
-    @Nonnull
-    default CommandLogic<S> then(@Nonnull final Consumer<? super ExecuteContext<? extends S>> func){
-        return ctx -> {
-            run(ctx);
-            func.accept(ctx);
-        };
-    }
-
-    static <S> CommandLogic<S> combine(@Nonnull final CommandLogic<? super S> a,
-                                       @Nonnull final CommandLogic<? super S> b){
-        return ctx ->{
-            a.run(ctx);
-            b.run(ctx);
-        };
-    }
-
-}
+@SuppressWarnings("unused")
+public interface ArgumentTypeSource<T> {}

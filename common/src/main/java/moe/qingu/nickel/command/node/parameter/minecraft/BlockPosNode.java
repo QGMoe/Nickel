@@ -70,7 +70,6 @@ public class BlockPosNode<S extends McCommandSource, B extends McSuggestionBackg
         super(name);
         setDefaultParser(DEFAULT_PARSER);
         setSuggestProvider(DEFAULT_SUGGESTOR);
-        setClaimer(Vec3dNode.DEFAULT_CLAIMER);
     }
 
     @Override

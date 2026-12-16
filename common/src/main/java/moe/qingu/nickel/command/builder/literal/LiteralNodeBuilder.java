@@ -33,7 +33,6 @@ import moe.qingu.nickel.command.context.CommandContext;
 import moe.qingu.nickel.command.node.literal.LiteralNode;
 
 import javax.annotation.Nonnull;
-import java.util.function.BiConsumer;
 import java.util.function.Predicate;
 
 import static moe.qingu.nickel.command.node.functional.PermitNode.*;
@@ -43,10 +42,6 @@ import static moe.qingu.nickel.command.node.functional.PermitNode.*;
  */
 public class LiteralNodeBuilder<SOURCE, BACKGROUND, SELF extends LiteralNodeBuilder<SOURCE, BACKGROUND, SELF>>
         extends NoSplitNodeBuilder<SOURCE, BACKGROUND, LiteralNode<SOURCE, BACKGROUND>, SELF> {
-    @SuppressWarnings("deprecation")
-    protected static final BiConsumer<LiteralNodeBuilder<?,?,?>,
-            SmartSplitNodeBuilder.Inner<Object,Object,LiteralNodeBuilder<?,?,?>>> ON_SMART_DONE =
-            (self, smart) -> self.bakedChildNode = smart.build();
 
     private final @Nonnull String name;
     protected Predicate<? super CommandContext<? extends SOURCE>> funcCheckPermission = PERMIT_ALL;
@@ -64,11 +59,11 @@ public class LiteralNodeBuilder<SOURCE, BACKGROUND, SELF extends LiteralNodeBuil
         return (SELF) this;
     }
 
-    @SuppressWarnings({"unchecked"})
+    @SuppressWarnings({"unchecked", "deprecation"})
     @Nonnull
     public SmartSplitNodeBuilder.Inner<SOURCE, BACKGROUND, SELF> smart(){
         return new SmartSplitNodeBuilder.Inner<>((SELF) this,
-                (BiConsumer<SELF,? super SmartSplitNodeBuilder.Inner<SOURCE,BACKGROUND,SELF>>) ON_SMART_DONE);
+                (self, smart) -> self.bakedChildNode = smart.build());
     }
 
     @Nonnull

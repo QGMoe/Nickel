@@ -28,6 +28,7 @@
 package moe.qingu.nickel.command;
 
 import com.google.common.annotations.Beta;
+import moe.qingu.nickel.command.builder.functional.PrinterNodeBuilder;
 import moe.qingu.nickel.command.builder.functional.RunCommandNodeBuilder;
 import moe.qingu.nickel.command.builder.literal.ForgeLiteralNodeBuilder;
 import moe.qingu.nickel.command.builder.parameter.FastParameterNodeBuilder;
@@ -35,6 +36,7 @@ import moe.qingu.nickel.command.builder.parameter.minecraft.EntitySelectorNodeBu
 import moe.qingu.nickel.command.builder.parameter.minecraft.ItemStackNodeBuilder;
 import moe.qingu.nickel.command.builder.parameter.minecraft.MinecraftVec3NodeBuilder;
 import moe.qingu.nickel.command.builder.parameter.num.NumberNodeBuilder;
+import moe.qingu.nickel.command.node.functional.PrinterNode;
 import moe.qingu.nickel.command.node.parameter.ParameterNode;
 import moe.qingu.nickel.command.node.parameter.forge.EntityEntrySelectorNode;
 import moe.qingu.nickel.command.node.parameter.forge.FluidSelectorNode;
@@ -63,6 +65,12 @@ import net.minecraftforge.fml.common.registry.EntityEntry;
 import javax.annotation.Nonnull;
 
 public class MinecraftNodes<SOURCE extends McCommandSource, BACKGROUND extends McSuggestionBackground> extends Nodes<SOURCE, BACKGROUND> {
+
+    @Nonnull
+    public <S extends SOURCE,B extends BACKGROUND> PrinterNodeBuilder<S,B,? extends PrinterNodeBuilder<S,B,?>>
+    print(@Nonnull final PrinterNode.Printer<? super S> content){
+        return new PrinterNodeBuilder.Impl<S,B>().content(content);
+    }
 
     @Nonnull
     public final <S extends SOURCE,B extends BACKGROUND> MinecraftVec3NodeBuilder.BlockPos<S,B> $blockPos(@Nonnull final String name){

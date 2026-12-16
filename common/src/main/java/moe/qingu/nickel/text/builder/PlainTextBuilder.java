@@ -28,7 +28,6 @@
 package moe.qingu.nickel.text.builder;
 
 import moe.qingu.nickel.text.PlainText;
-import moe.qingu.nickel.text.Text;
 
 import javax.annotation.Nonnull;
 
@@ -44,7 +43,7 @@ public final class PlainTextBuilder extends TextBuilder<PlainTextBuilder>{
 
     @Nonnull
     @Override
-    public Text toImmutable() {
+    public PlainText toImmutable() {
         return new PlainText(text, style, immutableChildren());
     }
 }

@@ -1,5 +1,5 @@
 /*
- * Copyright 2025 QiguaiAAAA
+ * Copyright 2026 QGMoe
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -12,7 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  *
- * 版权所有 2025 QiguaiAAAA
+ * 版权所有 2026 QGMoe
  * 根据Apache许可证第2.0版（“本许可证”）许可；
  * 除非符合本许可证的规定，否则你不得使用此文件。
  * 你可以在此获取本许可证的副本：
@@ -25,57 +25,54 @@
  * 中文译文来自开放原子开源基金会，非官方译文，如有疑议请以英文原文为准
  */
 
-package moe.qingu.nickel.command.node.execute;
+package moe.qingu.nickel.command.node;
 
-import moe.qingu.nickel.command.exception.NickelException;
-import moe.qingu.nickel.command.exception.NickelTrailingException;
-import moe.qingu.nickel.reader.InputReader;
-import moe.qingu.nickel.command.suggestor.Suggestion;
 import moe.qingu.nickel.command.context.ExecuteContext;
 import moe.qingu.nickel.command.context.SuggestContext;
-import moe.qingu.nickel.command.node.ICommandNode;
+import moe.qingu.nickel.command.exception.NickelException;
+import moe.qingu.nickel.command.exception.NickelTrailingException;
+import moe.qingu.nickel.command.suggestor.Suggestion;
 import moe.qingu.nickel.command.utils.CommandBranch;
+import moe.qingu.nickel.reader.InputReader;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+import javax.annotation.OverridingMethodsMustInvokeSuper;
 
-/**
- * @author QiguaiAAAA
- */
-@FunctionalInterface
-public interface ExecuteNode<S,B> extends ICommandNode<S,B> {
+public class LeafNode<S,B> implements ICommandNode<S,B> {
+    protected CommandBranch currentBranch;
+
     @Override
-    default void execute(@Nonnull final InputReader<? extends S> input,
-                         @Nonnull final ExecuteContext<? extends S> context) throws NickelException {
-        throwIfShouldNotHaveArguments(input,keepArguments());
-        run(context);
+    @OverridingMethodsMustInvokeSuper
+    public void execute(@Nonnull final InputReader<? extends S> input,
+                        @Nonnull final ExecuteContext<? extends S> context) throws NickelException{
+        throwIfTrailing(input);
     }
 
     @Nullable
     @Override
-    default Suggestion suggest(@Nonnull final InputReader<? extends S> input,
-                               @Nonnull final SuggestContext<? extends S,? extends B> context) throws NickelTrailingException {
-        throwIfShouldNotHaveArguments(input,keepArguments());
+    public final Suggestion suggest(@Nonnull final InputReader<? extends S> input,
+                                    @Nonnull final SuggestContext<? extends S,? extends B> context) throws NickelTrailingException {
+        throwIfTrailing(input);
         return null;
     }
 
     @Nonnull
     @Override
-    default CommandBranch branch(){
+    public final CommandBranch branch(){
+        return this.currentBranch = createBranch();
+    }
+
+    @Nonnull
+    protected CommandBranch createBranch(){
         return new CommandBranch();
     }
 
-    default boolean keepArguments(){
-        return false;
-    }
-
-    void run(@Nonnull final ExecuteContext<? extends S> context) throws NickelException;
-
-    static void throwIfShouldNotHaveArguments(@Nonnull final InputReader<?> input, final boolean keepArg) throws NickelTrailingException{
-        if(!keepArg && !input.isRemainingEmpty()){
+    public static void throwIfTrailing(@Nonnull final InputReader<?> input) throws NickelTrailingException {
+        if(!input.isRemainingEmpty()){
             assert input.getContext().getCurrentBranch() != null;
             throw new NickelTrailingException(input.getContext().getCurrentBranch());
         }
-        if(!keepArg) input.setCursor(input.getLength());
+        input.setCursor(input.getLength());
     }
 }

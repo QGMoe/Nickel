@@ -25,7 +25,31 @@
  * 中文译文来自开放原子开源基金会，非官方译文，如有疑议请以英文原文为准
  */
 
-package moe.qingu.nickel.command.utils;
+package moe.qingu.nickel.command.node.logic;
 
-@SuppressWarnings("unused")
-public interface ArgumentTypeDefinition<T> {}
+import moe.qingu.nickel.command.context.ExecuteContext;
+import moe.qingu.nickel.command.exception.NickelException;
+import moe.qingu.nickel.command.node.ICommandNode;
+import moe.qingu.nickel.reader.InputReader;
+
+import javax.annotation.Nonnull;
+
+public interface LogicNode<S,B> extends ICommandNode<S,B> {
+
+    @Override
+    default void execute(@Nonnull final InputReader<? extends S> input,
+                         @Nonnull final ExecuteContext<? extends S> context) throws NickelException{
+        this.prepare(context);
+        try {
+            this.run(context);
+        }finally {
+            this.cleanup(context);
+        }
+    }
+
+    void prepare(final @Nonnull ExecuteContext<? extends S> context) throws NickelException;
+
+    void run(final @Nonnull ExecuteContext<? extends S> context) throws NickelException;
+
+    void cleanup(final @Nonnull ExecuteContext<? extends S> context) throws NickelException;
+}

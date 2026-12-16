@@ -95,17 +95,23 @@
 # 逻辑节点
 #
 
-- 中文: "逻辑节点"
-  英文: "Execute Node"
+- 中文: "叶子逻辑节点"
+  英文: "Leaf Logic Node"
   定义: "执行指定逻辑的节点。"
+  旧称:
+    - []
+    - ["Execute Node"]
   出处:
-  - 类: "moe.qingu.nickel.command.node.execute.ExecuteNode"
+  - 类: moe.qingu.nickel.command.node.execute.LogicNode
 
 - 中文: "中继逻辑节点"
-  英文: "Relay Execute Node"
+  英文: "Relay Logic Node"
   定义: "可在执行子节点完成前后运行指定逻辑的逻辑节点。"
+  旧称:
+    - []
+    - ["Relay Execute Node"]
   出处:
-  - 类: "moe.qingu.nickel.command.node.execute.RelayExecuteNode"
+  - 类: moe.qingu.nickel.command.node.execute.RelayLogicNode
 
 #
 # 功能节点

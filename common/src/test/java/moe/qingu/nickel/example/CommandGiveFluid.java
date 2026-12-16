@@ -20,6 +20,7 @@
 
 package moe.qingu.nickel.example;
 
+import moe.qingu.nickel.command.argument.ArgumentEntities;
 import moe.qingu.nickel.command.builder.CommandBuilder;
 import moe.qingu.nickel.command.exception.NickelRuntimeException;
 import net.minecraft.command.ICommand;
@@ -62,7 +63,7 @@ public final class CommandGiveFluid {
                                             final ItemStack bucket = FluidUtil.getFilledBucket(
                                                     new FluidStack(fluid, Fluid.BUCKET_VOLUME, ctx.get("tag")));
                                             if (bucket.isEmpty()) throw new NickelRuntimeException(translation("nickel.example.givefluid.no_bucket", fluid.getName())); // 富文本构建便捷方法和专门异常类
-                                            for (final Entity player : ctx.getEntities("target"))
+                                            for (final Entity player : ArgumentEntities.getEntities(ctx, "target"))
                                                 ItemHandlerHelper.giveItemToPlayer((EntityPlayer) player, bucket.copy());
                                             ctx.source.notifyCommandListener("nickel.example.givefluid.success", fluid.getLocalizedName(null));
                                         })))))

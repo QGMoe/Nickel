@@ -27,11 +27,11 @@
 
 package moe.qingu.nickel;
 
-import com.ibm.icu.lang.UCharacter;
 import moe.qingu.nickel.nbt.operation.SNBTOperations;
 import moe.qingu.nickel.nbt.path.method.NBTPathMethods;
 import moe.qingu.nickel.network.PackageNBTInfo;
 import moe.qingu.nickel.network.PacketSuggestionReminder;
+import moe.qingu.nickel.util.NickelEnvironment;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.event.FMLPostInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
@@ -51,18 +51,12 @@ import java.util.Map;
 @Mod(modid = NickelAPI.MODID,name = NickelAPI.NAME,version = NickelAPI.VERSION_NAME)
 public final class NickelAPI{
     public final static long VERSION_ID = 3;
-    public final static String VERSION_NAME = "0.2.0";
+    public final static String VERSION_NAME = "0.2.0-alpha.1";
     public final static String MODID = "nickelapi";
     public final static String NAME = "NickelAPI";
     public final static Logger LOGGER = LogManager.getLogger(NAME);
     public final static SimpleNetworkWrapper CHANNEL = NetworkRegistry.INSTANCE.newSimpleChannel(MODID+":network");
-    public final static VersionRange ACCEPT_REMOTE_VERSION = VersionParser.parseRange("[0.0.5,"+VERSION_NAME+"]");
-
-    private static boolean isICUAvailable;
-
-    public static boolean isUnicodeDataAvailable() {
-        return isICUAvailable;
-    }
+    public final static VersionRange ACCEPT_REMOTE_VERSION = VersionParser.parseRange("[0.2.0-alpha.1,"+VERSION_NAME+"]");
 
     @Mod.EventHandler
     public void onPreInit(final FMLPreInitializationEvent event){
@@ -74,13 +68,8 @@ public final class NickelAPI{
 
     @Mod.EventHandler
     public void onPostInit(final FMLPostInitializationEvent event){
-        try {
-            UCharacter.getCharFromName("SPACE");
-            isICUAvailable = true;
-        }catch (final Throwable t){
-            isICUAvailable = false;
-            NickelAPI.LOGGER.error("Unicode Name Database not found. \\N{ UNICODE NAME } isn't available in Nickel API.");
-        }
+        //noinspection ResultOfMethodCallIgnored
+        NickelEnvironment.isUnicodeDataAvailable();
     }
 
     @NetworkCheckHandler

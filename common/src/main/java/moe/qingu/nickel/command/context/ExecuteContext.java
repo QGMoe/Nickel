@@ -28,24 +28,16 @@
 package moe.qingu.nickel.command.context;
 
 import moe.qingu.nickel.command.exception.NickelException;
-import moe.qingu.nickel.command.exception.NickelRuntimeException;
 import moe.qingu.nickel.command.node.ICommandNode;
-import moe.qingu.nickel.command.utils.Argument;
-import moe.qingu.nickel.command.utils.ArgumentTypeDefinition;
+import moe.qingu.nickel.command.argument.Argument;
+import moe.qingu.nickel.command.argument.ArgumentTypeSource;
 import moe.qingu.nickel.reader.InputReader;
-import net.minecraft.entity.Entity;
 import net.minecraft.util.math.BlockPos;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Collections;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
-import java.util.Optional;
-import java.util.Queue;
 import java.util.function.Function;
 
 /**
@@ -93,13 +85,13 @@ public final class ExecuteContext<S> extends CommandContext<S>{
     }
 
     @SuppressWarnings({"unchecked", "unused"})
-    public <T> T get(@Nonnull final String key, @Nonnull final Function<String, ArgumentTypeDefinition<T>> paraType){
+    public <T> T get(@Nonnull final String key, @Nonnull final Function<String, ArgumentTypeSource<T>> paraType){
         return (T) contexts.computeIfAbsent(key, OnNoContextFound);
     }
 
-    @SuppressWarnings("unchecked")
-    public <T> T get(@Nonnull final Argument<T> arg){
-        return (T) contexts.computeIfAbsent(arg.id, OnNoContextFound);
+    @Nonnull
+    public <T> T get(@Nonnull final Argument<T> arg) throws NickelException {
+        return arg.cast(contexts.computeIfAbsent(arg.id, OnNoContextFound));
     }
 
     public float getFloat(@Nonnull String key){
@@ -112,84 +104,6 @@ public final class ExecuteContext<S> extends CommandContext<S>{
 
     public int getInt(@Nonnull String key){
         return (int) contexts.get(key);
-    }
-
-    @Nonnull
-    public Entity getEntity(@Nonnull final String key) throws NickelException {
-        final Object context = contexts.get(key);
-        if(context == null) throw new NickelRuntimeException("nickel.command.context.get.non_entity");
-        if(context instanceof Collection<?>){
-            return getEntityInCollection((Collection<?>) context);
-        }else if(context instanceof Entity){
-            return (Entity) context;
-        }else if(context instanceof Optional<?>){
-            final Optional<?> optional = (Optional<?>) context;
-            if(!optional.isPresent()) throw new NickelRuntimeException("nickel.command.context.get.non_entity");
-            throwIfInvalidEntityClass(optional.get());
-            return (Entity) optional.get();
-        }else throw new NickelRuntimeException("nickel.command.context.get.unknown_argument.entity",context.getClass());
-    }
-
-    @Nonnull
-    private Entity getEntityInCollection(@Nonnull final Collection<?> collection) throws NickelException {
-        if(collection.isEmpty()) throw new NickelRuntimeException("nickel.command.context.get.non_entity");
-        if(collection instanceof List<?>){
-            final List<?> list = (List<?>) collection;
-            throwIfInvalidEntityClass(list.get(0));
-            return (Entity) list.get(0);
-        }else if(collection instanceof Queue<?>){
-            final Queue<?> queue = (Queue<?>) collection;
-            final Object ele = queue.peek();
-            if(ele == null) throw new NickelRuntimeException("nickel.command.context.get.non_entity");
-            throwIfInvalidEntityClass(ele);
-            return (Entity) ele;
-        }
-        final Object ele = collection.iterator().next();
-        throwIfInvalidEntityClass(ele);
-        return (Entity) ele;
-    }
-
-    @Nonnull
-    public List<Entity> getEntities(@Nonnull final String key) throws NickelException{
-        final Object context = contexts.get(key);
-        if(context == null) throw new NickelRuntimeException("nickel.command.context.get.non_entity");
-        if(context instanceof Collection<?>){
-            return getEntitiesInCollection((Collection<?>) context);
-        }else if(context instanceof Entity){
-            return Collections.singletonList((Entity) context);
-        }else if(context instanceof Optional<?>){
-            final Optional<?> optional = (Optional<?>) context;
-            if(!optional.isPresent()) throw new NickelRuntimeException("nickel.command.context.get.non_entity");
-            throwIfInvalidEntitiesClass(optional.get());
-            return Collections.singletonList((Entity) optional.get());
-        }else throw new NickelRuntimeException("nickel.command.context.get.unknown_argument.entities", context.getClass());
-    }
-
-    @Nonnull
-    @SuppressWarnings("unchecked")
-    private List<Entity> getEntitiesInCollection(@Nonnull final Collection<?> collection) throws NickelException{
-        if(collection.isEmpty()) throw new NickelRuntimeException("nickel.command.context.get.non_entity");
-        if(collection instanceof List<?>){
-            final List<?> list = (List<?>) collection;
-            throwIfInvalidEntitiesClass(list.get(0));
-            return (List<Entity>) list;
-        }else if(collection instanceof Queue<?>){
-            final Queue<?> queue = (Queue<?>) collection;
-            throwIfInvalidEntitiesClass(queue.peek());
-            return new ArrayList<>((Queue<? extends Entity>)queue);
-        }
-        throwIfInvalidEntitiesClass(collection.iterator().next());
-        return new ArrayList<>((Collection<? extends Entity>) collection);
-    }
-
-    private void throwIfInvalidEntityClass(@Nullable final Object ele) throws NickelException {
-        if(!(ele instanceof Entity))
-            throw new NickelRuntimeException("nickel.command.context.get.unknown_argument.entity",ele==null?"NULL":ele.getClass());
-    }
-
-    private void throwIfInvalidEntitiesClass(@Nullable final Object ele) throws NickelException {
-        if(!(ele instanceof Entity))
-            throw new NickelRuntimeException("nickel.command.context.get.unknown_argument.entities",ele==null?"NULL":ele.getClass());
     }
 
     public BlockPos getBlockPos(@Nonnull String key){

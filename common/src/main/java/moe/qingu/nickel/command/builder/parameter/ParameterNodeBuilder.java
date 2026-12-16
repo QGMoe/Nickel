@@ -35,7 +35,7 @@ import moe.qingu.nickel.command.node.parameter.ParameterNode;
 import moe.qingu.nickel.command.suggestor.DirectSuggestor;
 import moe.qingu.nickel.command.suggestor.SerialiseSuggestor;
 import moe.qingu.nickel.command.suggestor.Suggestor;
-import moe.qingu.nickel.command.utils.ArgumentTypeDefinition;
+import moe.qingu.nickel.command.argument.ArgumentTypeSource;
 
 import javax.annotation.Nonnull;
 import java.util.Iterator;
@@ -53,15 +53,10 @@ import java.util.stream.Stream;
 public abstract class ParameterNodeBuilder<SOURCE, BACKGROUND, PARA,
         TYPE extends ParameterNode<PARA, SOURCE, BACKGROUND>,
         SELF extends ParameterNodeBuilder<SOURCE, BACKGROUND, PARA, TYPE, SELF>>
-        extends NoSplitNodeBuilder<SOURCE,BACKGROUND,TYPE, SELF> implements ArgumentTypeDefinition<PARA> {
+        extends NoSplitNodeBuilder<SOURCE,BACKGROUND,TYPE, SELF> implements ArgumentTypeSource<PARA> {
     public static final DirectSuggestor.Static<?> USE_DEFAULT_SUGGESTOR = DirectSuggestor.of("");
     public static final ParameterNode.DefaultParser<?,Object> USE_DEFAULT_PARSER =
             (node,context) -> null;
-    @SuppressWarnings("deprecation")
-    protected static final BiConsumer<ParameterNodeBuilder<?,?,?,?,?>,
-            SmartSplitNodeBuilder.Inner<Object,Object,ParameterNodeBuilder<?,?,?,?,?>>>
-            ON_SMART_DONE = (self,smart) ->
-            self.bakedChildNode = smart.build();
 
     protected final String name;
     protected String langKey;
@@ -240,10 +235,10 @@ public abstract class ParameterNodeBuilder<SOURCE, BACKGROUND, PARA,
     }
 
     @Nonnull
-    @SuppressWarnings("unchecked")
+    @SuppressWarnings({"unchecked", "deprecation"})
     public SmartSplitNodeBuilder.Inner<SOURCE,BACKGROUND,SELF> smart(){
         return new SmartSplitNodeBuilder.Inner<>((SELF) this,
-                (BiConsumer<SELF, SmartSplitNodeBuilder.Inner<SOURCE,BACKGROUND,SELF>>) (BiConsumer<?,?>) ON_SMART_DONE);
+                (self, smart) -> self.bakedChildNode = smart.build());
     }
 
     @Nonnull

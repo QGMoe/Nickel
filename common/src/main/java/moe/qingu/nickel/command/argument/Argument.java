@@ -1,5 +1,5 @@
 /*
- * Copyright 2025 QiguaiAAAA
+ * Copyright 2026 QGMoe
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -12,7 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  *
- * 版权所有 2025 QiguaiAAAA
+ * 版权所有 2026 QGMoe
  * 根据Apache许可证第2.0版（“本许可证”）许可；
  * 除非符合本许可证的规定，否则你不得使用此文件。
  * 你可以在此获取本许可证的副本：
@@ -25,33 +25,23 @@
  * 中文译文来自开放原子开源基金会，非官方译文，如有疑议请以英文原文为准
  */
 
-package moe.qingu.nickel.command.node.execute;
+package moe.qingu.nickel.command.argument;
 
 import moe.qingu.nickel.command.exception.NickelException;
-import moe.qingu.nickel.reader.InputReader;
-import moe.qingu.nickel.command.context.ExecuteContext;
-import moe.qingu.nickel.command.node.NoSplitNode;
 
 import javax.annotation.Nonnull;
 
-/**
- * @author QiguaiAAAA
- */
-public abstract class RelayExecuteNode<S,B> extends NoSplitNode<S,B> implements ExecuteNode<S,B> {
-    @Override
-    public void execute(@Nonnull final InputReader<? extends S> input,
-                        @Nonnull final ExecuteContext<? extends S> context) throws NickelException {
-        ExecuteNode.throwIfShouldNotHaveArguments(input,keepArguments());
-        try {
-            this.run(context);
-            if(childNode != null) context.enter(childNode);
-        }finally {
-            onFinal(context);
-        }
+public class Argument<T> implements ArgumentTypeSource<T> {
+    public final @Nonnull String id;
+    public final @Nonnull Class<T> type;
+
+    public Argument(final @Nonnull String id,final @Nonnull Class<T> type) {
+        this.id = id;
+        this.type = type;
     }
 
-    /**
-     * 当命令退出当前节点时执行
-     */
-    public abstract void onFinal(@Nonnull final ExecuteContext<? extends S> context) throws NickelException;
+    @Nonnull
+    public T cast(final @Nonnull Object obj) throws NickelException {
+        return type.cast(obj);
+    }
 }

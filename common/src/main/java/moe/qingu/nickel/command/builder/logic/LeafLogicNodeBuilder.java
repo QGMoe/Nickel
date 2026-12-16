@@ -25,25 +25,31 @@
  * 中文译文来自开放原子开源基金会，非官方译文，如有疑议请以英文原文为准
  */
 
-package moe.qingu.nickel.command.builder.execute;
+package moe.qingu.nickel.command.builder.logic;
 
-import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.builder.INodeBuilder;
-import moe.qingu.nickel.command.context.ExecuteContext;
-import moe.qingu.nickel.command.node.execute.ExecuteNode;
+import moe.qingu.nickel.command.node.logic.LeafLogicNode;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 
 /**
  * @author QiguaiAAAA
  */
-public abstract class ExecuteNodeBuilder<
-        SOURCE, BACKGROUND, NODE extends ExecuteNode<SOURCE,BACKGROUND>,
-        SELF extends ExecuteNodeBuilder<SOURCE,BACKGROUND, NODE, SELF>> implements INodeBuilder<SOURCE,BACKGROUND, NODE> {
+public class LeafLogicNodeBuilder<SOURCE, BACKGROUND, SELF extends LeafLogicNodeBuilder<SOURCE, BACKGROUND, SELF>>
+        implements INodeBuilder<SOURCE, BACKGROUND, LeafLogicNode<SOURCE, BACKGROUND> > {
     public static final CommandLogic<Object> DO_NOTHING = ctx -> {};
-    protected CommandLogic<? super SOURCE> funcExecute = DO_NOTHING;
 
-    protected boolean doKeepArguments = false;
+    protected @Nullable CommandLogic<? super SOURCE> funcPrepare = null;
+    protected @Nonnull CommandLogic<? super SOURCE> funcExecute = DO_NOTHING;
+    protected @Nullable CommandLogic<? super SOURCE> funcCleanup = null;
+
+    @Nonnull
+    @SuppressWarnings("unchecked")
+    public SELF prepare(@Nullable final CommandLogic<? super SOURCE> runFunc) {
+        this.funcPrepare = runFunc;
+        return (SELF) this;
+    }
 
     @Nonnull
     @SuppressWarnings("unchecked")
@@ -54,27 +60,16 @@ public abstract class ExecuteNodeBuilder<
 
     @Nonnull
     @SuppressWarnings("unchecked")
-    public SELF keepArguments(final boolean doKeep){
-        this.doKeepArguments = doKeep;
+    public SELF cleanup(@Nullable final CommandLogic<? super SOURCE> runFunc) {
+        this.funcCleanup = runFunc;
         return (SELF) this;
     }
 
-    public static class Impl<S,B> extends ExecuteNodeBuilder<S,B,ExecuteNode<S,B>,Impl<S,B>>{
-        @Nonnull
-        @Override
-        public ExecuteNode<S,B> build() {
-            return new ExecuteNode<S,B>() {
-
-                @Override
-                public void run(@Nonnull final ExecuteContext<? extends S> context) throws NickelException {
-                    funcExecute.run(context);
-                }
-
-                @Override
-                public boolean keepArguments() {
-                    return doKeepArguments;
-                }
-            };
-        }
+    @Nonnull
+    @Override
+    public LeafLogicNode<SOURCE, BACKGROUND> build() {
+        return new LeafLogicNode<>(funcPrepare, funcExecute, funcCleanup);
     }
+
+    public static final class Impl<S, B> extends LeafLogicNodeBuilder<S, B, Impl<S, B>>{}
 }

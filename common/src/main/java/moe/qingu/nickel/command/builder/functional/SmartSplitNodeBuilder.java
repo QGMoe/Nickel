@@ -31,7 +31,7 @@ import moe.qingu.nickel.command.exception.NickelTrailingException;
 import moe.qingu.nickel.reader.InputReader;
 import moe.qingu.nickel.command.utils.Claimer;
 import moe.qingu.nickel.command.builder.INodeBuilder;
-import moe.qingu.nickel.command.builder.execute.CommandLogic;
+import moe.qingu.nickel.command.builder.logic.CommandLogic;
 import moe.qingu.nickel.command.node.ICommandNode;
 import moe.qingu.nickel.command.node.ISmartNode;
 import moe.qingu.nickel.command.node.functional.SmartSplitNode;

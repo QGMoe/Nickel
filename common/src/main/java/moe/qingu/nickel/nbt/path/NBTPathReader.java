@@ -46,11 +46,11 @@ import static moe.qingu.nickel.text.Texts.translation;
  * @author QGMoe
  */
 public class NBTPathReader extends SNBTReader {
-    public NBTPathReader(@Nonnull final InputReader input) {
+    public NBTPathReader(@Nonnull final InputReader<?> input) {
         super(input);
     }
 
-    public static NBTPath readPathFromInput(final @Nonnull InputReader input) throws NickelException {
+    public static NBTPath readPathFromInput(final @Nonnull InputReader<?> input) throws NickelException {
         return new NBTPathReader(input).readPath(new NBTPath());
     }
 

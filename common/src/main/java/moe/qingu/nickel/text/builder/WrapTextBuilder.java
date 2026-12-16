@@ -44,9 +44,9 @@ public final class WrapTextBuilder extends TextBuilder<WrapTextBuilder>{
     }
 
     @Nonnull
-    private static Text toText(final @Nonnull IText text){
+    public static Text toText(final @Nonnull IText text){
         final IText immutableText = text.toImmutable();
-        if(immutableText instanceof Text) return  (Text) immutableText;
+        if(immutableText instanceof Text) return (Text) immutableText;
 
         return new PlainText(text.toShallowString(), text.style(), text.children().stream().map(WrapTextBuilder::toText).toArray(Text[]::new));
     }

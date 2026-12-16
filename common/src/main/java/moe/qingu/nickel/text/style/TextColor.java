@@ -27,6 +27,7 @@
 
 package moe.qingu.nickel.text.style;
 
+import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 public final class TextColor {
@@ -50,8 +51,32 @@ public final class TextColor {
 
     public final int color;
 
-    public TextColor(final int color) {
+    private TextColor(final int color) {
         this.color = color & 0xFFFFFF;
+    }
+
+    @Nonnull
+    public static TextColor of(final int color){
+        final int c = color & 0xFFFFFF;
+        switch (c){
+            case 0x000000: return TextColor.BLACK;
+            case 0x0000AA: return TextColor.DARK_BLUE;
+            case 0x00AA00: return TextColor.DARK_GREEN;
+            case 0x00AAAA: return TextColor.DARK_AQUA;
+            case 0xAA0000: return TextColor.DARK_RED;
+            case 0xAA00AA: return TextColor.DARK_PURPLE;
+            case 0xFFAA00: return TextColor.GOLD;
+            case 0xAAAAAA: return TextColor.GRAY;
+            case 0x555555: return TextColor.DARK_GRAY;
+            case 0x5555FF: return TextColor.BLUE;
+            case 0x55FF55: return TextColor.GREEN;
+            case 0x55FFFF: return TextColor.AQUA;
+            case 0xFF5555: return TextColor.RED;
+            case 0xFF55FF: return TextColor.LIGHT_PURPLE;
+            case 0xFFFF55: return TextColor.YELLOW;
+            case 0xFFFFFF: return TextColor.WHITE;
+            default: return new TextColor(c);
+        }
     }
 
     @Override

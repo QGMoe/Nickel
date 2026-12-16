@@ -29,6 +29,7 @@ package moe.qingu.nickel.command.source;
 
 import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.exception.NickelRuntimeException;
+import moe.qingu.nickel.text.receiver.MinecraftTextReceiver;
 import net.minecraft.command.CommandBase;
 import net.minecraft.command.ICommand;
 import net.minecraft.command.ICommandSender;
@@ -40,13 +41,12 @@ import javax.annotation.Nonnull;
 
 import static moe.qingu.nickel.text.Texts.translation;
 
-public class McCommandSource {
-    protected final @Nonnull ICommandSender sender;
+public class McCommandSource extends MinecraftTextReceiver {
     protected final @Nonnull ICommand command;
 
     protected McCommandSource(@Nonnull final ICommandSender sender,
                               @Nonnull final ICommand command) {
-        this.sender = sender;
+        super(sender);
         this.command = command;
     }
 
@@ -79,7 +79,7 @@ public class McCommandSource {
         }
     }
 
-    public final void notifyCommandListener(@Nonnull final String translationKey,final Object... translationArgs){
+    public final void notifyCommandListener(@Nonnull final String translationKey, final Object... translationArgs){
         CommandBase.notifyCommandListener(sender,command,translationKey,translationArgs);
     }
 

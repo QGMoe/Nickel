@@ -50,19 +50,19 @@ import static moe.qingu.nickel.text.Texts.translation;
  */
 public strictfp class SNBTReader {
 
-    protected final InputReader input;
+    protected final InputReader<?> input;
 
-    public SNBTReader(final @Nonnull InputReader input) {
+    public SNBTReader(final @Nonnull InputReader<?> input) {
         this.input = input;
     }
 
     @Nonnull
-    public static NBTTagCompound readNBTFromInput(final @Nonnull InputReader input) throws NickelException {
+    public static NBTTagCompound readNBTFromInput(final @Nonnull InputReader<?> input) throws NickelException {
         return new SNBTReader(input).readCompound();
     }
 
     @Nonnull
-    public static NBTTagCompound readSingleNBTFromInput(final @Nonnull InputReader input) throws NickelException {
+    public static NBTTagCompound readSingleNBTFromInput(final @Nonnull InputReader<?> input) throws NickelException {
         final NBTTagCompound compound =  new SNBTReader(input).readCompound();
         if(input.canRead() && !Character.isWhitespace(input.peek())) return input.panic(input.getCursor(),I18nKeys.Syntax.NO_SPLIT);
         return compound;

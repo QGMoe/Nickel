@@ -36,7 +36,6 @@ import moe.qingu.nickel.reader.InputReader;
 import moe.qingu.nickel.command.suggestor.Suggestion;
 import moe.qingu.nickel.network.PacketSuggestionReminder;
 import moe.qingu.nickel.text.IText;
-import moe.qingu.nickel.text.receiver.MinecraftTextReceiver;
 import moe.qingu.nickel.text.style.TextColor;
 import net.minecraft.command.CommandException;
 import net.minecraft.command.ICommand;
@@ -126,7 +125,7 @@ public class CommandNode extends NoSplitNode<McServerCommandSource, McSuggestion
                                           @Nonnull final String[] args,
                                           @Nullable final BlockPos targetPos) {
         if(childNode == null) return Collections.emptyList();
-        final InputReader input = new InputReader(this.name + " " +String.join(" ",args));
+        final InputReader<McServerCommandSource> input = new InputReader<>(this.name + " " +String.join(" ",args));
         input.skipContents();
         final McServerCommandSource source = new McServerCommandSource(sender, this, server);
         final McSuggestionBackground background = new McSuggestionBackground(targetPos);
@@ -145,9 +144,9 @@ public class CommandNode extends NoSplitNode<McServerCommandSource, McSuggestion
         }finally {
             if(isPlayer) NickelAPI.CHANNEL.sendTo(
                     new PacketSuggestionReminder(msg==null?
-                            suggests == null || suggests.getFrom() == null?null: toMinecraft(wrap(suggests.getFrom().getDocument())
-                                    .color(TextColor.AQUA)):
-                            toMinecraft(msg)),(EntityPlayerMP) sender);
+                            suggests == null || suggests.getFrom() == null?null: wrap(suggests.getFrom().getDocument())
+                                    .color(TextColor.AQUA):
+                            msg),(EntityPlayerMP) sender);
         }
         return Collections.emptyList();
     }
@@ -158,9 +157,11 @@ public class CommandNode extends NoSplitNode<McServerCommandSource, McSuggestion
     }
 
     @Override
-    public void execute(@Nonnull final MinecraftServer server, @Nonnull final ICommandSender sender, @Nonnull final String[] args) throws CommandException {
+    public void execute(@Nonnull final MinecraftServer server,
+                        @Nonnull final ICommandSender sender,
+                        @Nonnull final String[] args) throws CommandException {
         if(childNode == null) return;
-        final InputReader input = new InputReader(this.name + " " + String.join(" ",args));
+        final InputReader<McServerCommandSource> input = new InputReader<>(this.name + " " + String.join(" ",args));
         input.skipContents();
         final McServerCommandSource source = new McServerCommandSource(sender, this, server);
         final ExecuteContext<McServerCommandSource> context = new ExecuteContext<>(input,source);
@@ -171,7 +172,7 @@ public class CommandNode extends NoSplitNode<McServerCommandSource, McSuggestion
             if(t instanceof CommandException) throw (CommandException) t;
             else throw new RuntimeException(t);
         }catch (final @Nonnull NickelException e){
-            e.printTo(new MinecraftTextReceiver(sender));
+            e.printTo(source);
         }
     }
 
@@ -185,7 +186,8 @@ public class CommandNode extends NoSplitNode<McServerCommandSource, McSuggestion
     // ----------
 
     @Override
-    public void execute(@Nonnull final InputReader input, @Nonnull final ExecuteContext<? extends McServerCommandSource> context) throws NickelException {
+    public void execute(@Nonnull final InputReader<? extends McServerCommandSource> input,
+                        @Nonnull final ExecuteContext<? extends McServerCommandSource> context) throws NickelException {
         if(childNode == null) return;
         try (@Nonnull final CommandContext.ContextStack<?> ignored = context.enter(this.branch)){
             context.enter(this.childNode);
@@ -194,7 +196,7 @@ public class CommandNode extends NoSplitNode<McServerCommandSource, McSuggestion
 
     @Nullable
     @Override
-    public Suggestion suggest(@Nonnull final InputReader input,
+    public Suggestion suggest(@Nonnull final InputReader<? extends McServerCommandSource> input,
                               @Nonnull final SuggestContext<? extends McServerCommandSource,? extends McSuggestionBackground> context)
             throws NickelException{
         return childNode == null?null:context.enter(childNode);

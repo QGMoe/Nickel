@@ -38,15 +38,15 @@ import javax.annotation.Nonnull;
  * @author QGMoe
  */
 public class SNBTScanner extends SNBTReader{
-    public SNBTScanner(@Nonnull final InputReader input) {
+    public SNBTScanner(@Nonnull final InputReader<?> input) {
         super(input);
     }
 
-    public static void scanNBTFromInput(final @Nonnull InputReader input) throws NickelException, NickelScanEOFSignal {
+    public static void scanNBTFromInput(final @Nonnull InputReader<?> input) throws NickelException, NickelScanEOFSignal {
         new SNBTScanner(input).scanCompound();
     }
 
-    public static void scanSingleNBTFromInput(final @Nonnull InputReader input) throws NickelException, NickelScanEOFSignal {
+    public static void scanSingleNBTFromInput(final @Nonnull InputReader<?> input) throws NickelException, NickelScanEOFSignal {
         scanNBTFromInput(input);
         if(input.canRead() && !Character.isWhitespace(input.peek())) input.panic(input.getCursor(),I18nKeys.Syntax.NO_SPLIT);
     }

@@ -30,10 +30,9 @@ package moe.qingu.nickel.command;
 import com.google.common.annotations.Beta;
 import moe.qingu.nickel.command.builder.parameter.EnumNodeBuilder;
 import moe.qingu.nickel.command.node.parameter.generic.StringNode;
-import moe.qingu.nickel.command.node.parameter.minecraft.*;
-import moe.qingu.nickel.command.builder.execute.CommandLogic;
-import moe.qingu.nickel.command.builder.execute.ExecuteNodeBuilder;
-import moe.qingu.nickel.command.builder.execute.RelayExecuteNodeBuilder;
+import moe.qingu.nickel.command.builder.logic.CommandLogic;
+import moe.qingu.nickel.command.builder.logic.LeafLogicNodeBuilder;
+import moe.qingu.nickel.command.builder.logic.RelayExecuteNodeBuilder;
 import moe.qingu.nickel.command.builder.functional.ForEachNodeBuilder;
 import moe.qingu.nickel.command.builder.functional.PermitNodeBuilder;
 import moe.qingu.nickel.command.builder.functional.SmartSplitNodeBuilder;
@@ -102,36 +101,32 @@ public class Nodes<SOURCE, BACKGROUND> {
         return new LiteralNodeBuilder.Impl<>(name);
     }
 
-    // Final Area
-
     @Nonnull
-    public final <S extends SOURCE,B extends BACKGROUND> ExecuteNodeBuilder.Impl<S,B> execute(){
-        return new ExecuteNodeBuilder.Impl<>();
+    public <S extends SOURCE,B extends BACKGROUND> LeafLogicNodeBuilder<S,B,? extends LeafLogicNodeBuilder<S,B,?>> execute(){
+        return new LeafLogicNodeBuilder.Impl<>();
     }
 
     @Nonnull
-    public final <S extends SOURCE,B extends BACKGROUND> ExecuteNodeBuilder.Impl<S,B> execute(@Nonnull final CommandLogic<? super S> func){
+    public <S extends SOURCE,B extends BACKGROUND> LeafLogicNodeBuilder<S,B,? extends LeafLogicNodeBuilder<S,B,?>>
+    execute(@Nonnull final CommandLogic<? super S> func){
         return this.<S,B>execute().run(func);
     }
 
     @Nonnull
-    public final <S extends SOURCE,B extends BACKGROUND> RelayExecuteNodeBuilder<S,B> relay(){
+    public <S extends SOURCE,B extends BACKGROUND> RelayExecuteNodeBuilder<S,B,? extends RelayExecuteNodeBuilder<S,B,?>> relay(){
         return new RelayExecuteNodeBuilder<>();
     }
 
     @Nonnull
-    public final <S extends SOURCE,B extends BACKGROUND> RelayExecuteNodeBuilder<S,B> relay(@Nonnull final CommandLogic<? super S> func){
-        return this.<S,B>relay().run(func);
+    public <S extends SOURCE,B extends BACKGROUND> RelayExecuteNodeBuilder<S,B,? extends RelayExecuteNodeBuilder<S,B,?>>
+    relay(@Nonnull final CommandLogic<? super S> func){
+        return this.<S,B>relay().before(func);
     }
 
-    @Nonnull
-    public final <S extends SOURCE,B extends BACKGROUND> RelayExecuteNodeBuilder<S,B> relay(@Nonnull final CommandLogic<? super S> func,
-                                                                                            @Nonnull final CommandLogic<? super S> funcAfter){
-        return this.<S,B>relay().run(func).after(funcAfter);
-    }
+    // Final Area
 
     @Nonnull
-    public final  <S extends SOURCE, B extends BACKGROUND, N extends Number> NumberNodeBuilder<S, B, N, NumberNode<N,S,B>>
+    public final <S extends SOURCE, B extends BACKGROUND, N extends Number> NumberNodeBuilder<S, B, N, NumberNode<N,S,B>>
     $number(@Nonnull final String name, @Nonnull final NumberType<N> type){
         return type.create(name);
     }

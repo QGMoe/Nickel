@@ -29,7 +29,7 @@ package moe.qingu.nickel.command.node.parameter;
 
 import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.exception.NickelScanEOFSignal;
-import moe.qingu.nickel.command.utils.ArgumentTypeDefinition;
+import moe.qingu.nickel.command.argument.ArgumentTypeSource;
 import moe.qingu.nickel.reader.InputReader;
 import moe.qingu.nickel.command.node.ISmartNode;
 import moe.qingu.nickel.command.suggestor.Suggestion;
@@ -63,7 +63,7 @@ import static moe.qingu.nickel.text.Texts.translation;
  * @author QiguaiAAAA
  */
 public abstract class ParameterNode<P,S,B> extends NoSplitNode<S,B>
-        implements IOptionalNode<S,B>, IDocumentaryNode<S,B>, ISmartNode<S,B>, ArgumentTypeDefinition<P> {
+        implements IOptionalNode<S,B>, IDocumentaryNode<S,B>, ISmartNode<S,B>, ArgumentTypeSource<P> {
     public static final String PARAMETER_INNER_NAME_SPLIT = "￥";
     protected final String name;
     protected @Nullable String localizedName = null;

@@ -25,16 +25,29 @@
  * 中文译文来自开放原子开源基金会，非官方译文，如有疑议请以英文原文为准
  */
 
-package moe.qingu.nickel.command.utils;
+package moe.qingu.nickel.util;
 
-import javax.annotation.Nonnull;
+import com.ibm.icu.lang.UCharacter;
+import moe.qingu.nickel.NickelAPI;
 
-public final class Argument<T> implements ArgumentTypeDefinition<T>{
-    public final String id;
-    public final Class<T> type;
+public final class NickelEnvironment {
+    private static final boolean isICUAvailable;
 
-    public Argument(final @Nonnull String id,final @Nonnull Class<T> type) {
-        this.id = id;
-        this.type = type;
+    static {
+        boolean res;
+        try {
+            UCharacter.getCharFromName("SPACE");
+            res = true;
+        }catch (final Throwable t){
+            res = false;
+            NickelAPI.LOGGER.error("Unicode Name Database not found. \\N{ UNICODE NAME } isn't available in Nickel API.");
+        }
+        isICUAvailable = res;
+    }
+
+    private NickelEnvironment(){}
+
+    public static boolean isUnicodeDataAvailable() {
+        return isICUAvailable;
     }
 }

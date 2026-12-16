@@ -29,7 +29,6 @@ package moe.qingu.nickel.reader;
 
 import com.ibm.icu.lang.UCharacter;
 import moe.qingu.nickel.I18nKeys;
-import moe.qingu.nickel.NickelAPI;
 import moe.qingu.nickel.command.context.CommandContext;
 import moe.qingu.nickel.command.exception.*;
 import moe.qingu.nickel.command.exception.syntax.NickelSyntaxException;
@@ -37,6 +36,7 @@ import moe.qingu.nickel.command.node.ICommandNode;
 import moe.qingu.nickel.command.node.IDocumentaryNode;
 import moe.qingu.nickel.command.utils.CommandBranch;
 import moe.qingu.nickel.text.IText;
+import moe.qingu.nickel.util.NickelEnvironment;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -250,7 +250,7 @@ public final class InputReader<S> {
         final StringBuilder builder = new StringBuilder();
         while (canRead() && isValidUnicodeNameCP(peek())) builder.appendCodePoint(Character.toUpperCase(this.read()));
         expect('}');
-        if(!NickelAPI.isUnicodeDataAvailable()) throw context != null && context.getCurrentBranch() != null?new NickelCommandException(context.getCurrentBranch())
+        if(!NickelEnvironment.isUnicodeDataAvailable()) throw context != null && context.getCurrentBranch() != null?new NickelCommandException(context.getCurrentBranch())
                 .withAppendix(translation(I18nKeys.Syntax.UNAVAILABLE_UNICODE)):new NickelRuntimeException(translation(I18nKeys.Syntax.UNAVAILABLE_UNICODE));
         final int cp = UCharacter.getCharFromName(builder.toString());
         if(cp == -1) this.panic(begin,translation(I18nKeys.Syntax.UNDEFINED_UNICODE,builder));
