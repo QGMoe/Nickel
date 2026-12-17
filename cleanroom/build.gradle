@@ -123,6 +123,20 @@ unimined.minecraft {
 }
 
 /* ============================================
+ *               模块 处理区
+ */
+
+compileJava {
+    final def outputCommon = project(':common').extensions.getByType(SourceSetContainer)
+            .named('main').map { SourceSet main -> main.output.classesDirs }.get();
+    inputs.files(outputCommon) //让 Gradle 意识到 common 也是项目的一部分，并建立编译依赖
+    options.compilerArgs += [
+            "--patch-module", "${root_package}=${outputCommon.asPath}".toString(), //让编译器认识到 common 也是 nickel
+            "--add-reads",    "${root_package}=ALL-UNNAMED".toString() //让 Nickel 能用 Minecraft 之类的未命名模块
+    ]
+}
+
+/* ============================================
  *               Mixin 处理区
  */
 

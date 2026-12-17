@@ -131,6 +131,7 @@ public class LiteralsNode<S,B> extends PermitNode<S,B> implements IOptionalNode<
             if(!input.canRead()){
                 return new Suggestion(this,literal2Node.keySet().stream()
                         .filter(literal -> literal.startsWith(token))
+                        .sorted()
                         .collect(Collectors.toList()));
             }else {
                 @Nullable ICommandNode<? super S,? super B> nextNode = literal2Node.get(token);
@@ -173,7 +174,7 @@ public class LiteralsNode<S,B> extends PermitNode<S,B> implements IOptionalNode<
         node2literals.forEach((n, literals) -> {
             if(node2Branch.containsKey(n)) return;
             final CommandBranch branch = n.branch();
-            branch.appendDocument(plain(String.join(IDocumentaryNode.SPLIT_NODE_SPLIT, literals)));
+            branch.appendDocument(plain(literals.stream().sorted().collect(Collectors.joining(IDocumentaryNode.SPLIT_NODE_SPLIT))));
             node2Branch.put(n, branch);
         });
         if(!node2Branch.containsKey(childNode)) Optional.ofNullable(childNode)

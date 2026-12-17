@@ -31,7 +31,6 @@ import moe.qingu.nickel.text.IText;
 import moe.qingu.nickel.text.ImmutableText;
 import moe.qingu.nickel.text.builder.TextBuilder;
 import moe.qingu.nickel.text.receiver.TextReceiver;
-import net.minecraft.command.ICommand;
 
 import javax.annotation.Nonnull;
 import java.util.Collection;
@@ -73,8 +72,8 @@ public class SplitCommandBranch extends CommandBranch{
     }
 
     @Override
-    public void finish(@Nonnull final ICommand command) {
-        super.finish(command);
+    public void finish(@Nonnull final String name) {
+        super.finish(name);
         final TextBuilder<?> builder = wrap(this.document);
         List<ImmutableText> subNodes = null;
         int lengthMax = 0;
@@ -99,7 +98,7 @@ public class SplitCommandBranch extends CommandBranch{
         }
         if(subNodes.size()+1 < lengthMax) builder.append(" ..."); //存在省略部分
         for (final @Nonnull CommandBranch branch : branches) {
-            branch.finish(command);
+            branch.finish(name);
         }
         this.document = builder.toImmutable();
     }

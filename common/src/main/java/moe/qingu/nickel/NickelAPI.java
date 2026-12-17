@@ -29,9 +29,13 @@ package moe.qingu.nickel;
 
 import moe.qingu.nickel.nbt.operation.SNBTOperations;
 import moe.qingu.nickel.nbt.path.method.NBTPathMethods;
-import moe.qingu.nickel.network.PackageNBTInfo;
-import moe.qingu.nickel.network.PacketSuggestionReminder;
+import moe.qingu.nickel.mc.network.PackageNBTInfo;
+import moe.qingu.nickel.mc.network.PacketSuggestionReminder;
+import moe.qingu.nickel.text.i18n.I18nProvider;
+import moe.qingu.nickel.mc.text.i18n.McClientI18nProvider;
+import moe.qingu.nickel.mc.text.i18n.McServerI18nProvider;
 import moe.qingu.nickel.util.NickelEnvironment;
+import net.minecraftforge.fml.common.FMLCommonHandler;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.event.FMLPostInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
@@ -60,6 +64,13 @@ public final class NickelAPI{
 
     @Mod.EventHandler
     public void onPreInit(final FMLPreInitializationEvent event){
+        if(FMLCommonHandler.instance().getSide() == Side.CLIENT){
+            I18nProvider.setProvider(McClientI18nProvider.INSTANCE);
+            LOGGER.info("I18n Source: Client");
+        }else {
+            I18nProvider.setProvider(McServerI18nProvider.INSTANCE);
+            LOGGER.info("I18n Source: Server");
+        }
         CHANNEL.registerMessage(PacketSuggestionReminder.Handler.class, PacketSuggestionReminder.class,0, Side.CLIENT);
         CHANNEL.registerMessage(PackageNBTInfo.Handler.class,PackageNBTInfo.class,1,Side.CLIENT);
         SNBTOperations.scanProviders(event.getAsmData());
@@ -80,6 +91,7 @@ public final class NickelAPI{
     }
 
     @Nonnull
+    @SuppressWarnings("SameParameterValue")
     private static String versionRangeOf(@Nonnull final String l,@Nonnull final String r){
         if(l.equals(r)) return String.format("[%s]", l);
         else return String.format("[%s,%s]",l,r);

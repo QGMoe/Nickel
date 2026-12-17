@@ -138,12 +138,12 @@
 - 中文: "命令运行节点"
   英文: "Run Command Node"
   出处:
-  - 类: "moe.qingu.nickel.command.node.functional.RunCommandNode"
+  - 类: "moe.qingu.nickel.mc.command.node.functional.RunCommandNode"
 
 - 中文: "重定向运行命令节点"
   英文: "Redirect Command Node"
   出处:
-  - 类: "moe.qingu.nickel.command.node.functional.RedirectCommandNode"
+  - 类: "moe.qingu.nickel.mc.command.node.functional.RedirectCommandNode"
 
 #
 # 参数节点相关

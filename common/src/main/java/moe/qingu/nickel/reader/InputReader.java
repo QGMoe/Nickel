@@ -330,6 +330,7 @@ public final class InputReader<S> {
 
     @Nonnull
     public <T> T panic(final @Nonnull IText text) throws NickelException {
+        if(context == null) throw new NickelRuntimeException(translation("nickel.command.exception.runtime.unknown",text));
         final @Nullable ICommandNode<? super S,?> curNode = context.getCurrentNode();
         final @Nullable CommandBranch curBranch = context.getCurrentBranch();
         if(curBranch != null){

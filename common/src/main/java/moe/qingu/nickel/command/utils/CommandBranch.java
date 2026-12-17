@@ -31,7 +31,6 @@ import moe.qingu.nickel.text.IText;
 import moe.qingu.nickel.text.ImmutableText;
 import moe.qingu.nickel.text.builder.TextBuilder;
 import moe.qingu.nickel.text.receiver.TextReceiver;
-import net.minecraft.command.ICommand;
 
 import javax.annotation.Nonnull;
 import java.util.LinkedList;
@@ -67,8 +66,8 @@ public class CommandBranch {
         return documents.isEmpty();
     }
 
-    public void finish(@Nonnull final ICommand command){
-        final TextBuilder<?> builder = plain("/"+ Objects.requireNonNull(command).getName());
+    public void finish(@Nonnull final String name){
+        final TextBuilder<?> builder = plain("/"+ Objects.requireNonNull(name));
         for(final @Nonnull ImmutableText node:documents){
             builder.append(" ").append(node);
         }

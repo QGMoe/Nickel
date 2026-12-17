@@ -98,7 +98,7 @@ public class Nodes<SOURCE, BACKGROUND> {
 
     @Nonnull
     public <S extends SOURCE,B extends BACKGROUND>
-    LiteralsNodeBuilder<S, B, ?>.LiteralsChoiceInnerBuilder<?> literals(@Nonnull final String... names){
+    LiteralsNodeBuilder<S, B, ?>.LiteralsChoiceInnerBuilder literals(@Nonnull final String... names){
         return this.<S,B>literals().when(names);
     }
 

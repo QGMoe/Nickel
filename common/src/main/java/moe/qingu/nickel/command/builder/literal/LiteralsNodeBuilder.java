@@ -84,13 +84,13 @@ public class LiteralsNodeBuilder<SOURCE, BACKGROUND, SELF extends LiteralsNodeBu
     }
 
     @Nonnull
-    public LiteralsChoiceInnerBuilder<?> when(@Nonnull final String literal){
-        return new LiteralsChoiceInnerBuilder<>(literal);
+    public LiteralsChoiceInnerBuilder when(@Nonnull final String literal){
+        return new LiteralsChoiceInnerBuilder(literal);
     }
 
     @Nonnull
-    public LiteralsChoiceInnerBuilder<?> when(@Nonnull final String... literals){
-        return new LiteralsChoiceInnerBuilder<>(literals);
+    public LiteralsChoiceInnerBuilder when(@Nonnull final String... literals){
+        return new LiteralsChoiceInnerBuilder(literals);
     }
 
     @Nonnull
@@ -134,7 +134,10 @@ public class LiteralsNodeBuilder<SOURCE, BACKGROUND, SELF extends LiteralsNodeBu
 
         final LiteralsNode<SOURCE, BACKGROUND> node = new LiteralsNode<>(build2literals, node2predicates, optional);
         node.setChecker(funcCheckPermission);
-         if(optional) node.setChildNode(defaultChild != null ? defaultChild.build() : null);
+         if(optional){
+             if(build2built.containsKey(defaultChild)) node.setChildNode(build2built.get(defaultChild));
+             else node.setChildNode(defaultChild != null ? defaultChild.build() : null);
+         }
         return node;
     }
 
@@ -152,7 +155,12 @@ public class LiteralsNodeBuilder<SOURCE, BACKGROUND, SELF extends LiteralsNodeBu
                         (a,b)->{});
     }
 
-    public class LiteralsChoiceInnerBuilder<S extends LiteralsChoiceInnerBuilder<S>>{
+    /**
+     * 司马 OpenJDK 的 javac 写了一个 bug，导致这里不能用 CRTP
+     * 不然 javac 有 bug，类型推断会炸
+     * ecj就没这个问题
+     */
+    public class LiteralsChoiceInnerBuilder{
         protected final String[] names;
         protected Predicate<? super CommandContext<? extends SOURCE>> checker;
 
@@ -162,11 +170,11 @@ public class LiteralsNodeBuilder<SOURCE, BACKGROUND, SELF extends LiteralsNodeBu
         }
 
         @Nonnull
-        @SuppressWarnings("unchecked")
-        public S require(@Nonnull final Predicate<? super CommandContext<? extends SOURCE>> funcCheckPermission) {
-            if(this.checker == REJECT_ALL) return (S) this;
-            this.checker = PermitNode.combinePredicates(this.checker, funcCheckPermission);
-            return (S) this;
+        public LiteralsChoiceInnerBuilder require(@Nonnull final Predicate<? super CommandContext<? extends SOURCE>> funcCheckPermission) {
+            if(this.checker == REJECT_ALL) return this;
+            if(this.checker == null) this.checker = funcCheckPermission;
+            else this.checker = PermitNode.combinePredicates(this.checker, funcCheckPermission);
+            return this;
         }
 
         @Nonnull

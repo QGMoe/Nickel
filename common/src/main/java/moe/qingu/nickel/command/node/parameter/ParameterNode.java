@@ -42,7 +42,7 @@ import moe.qingu.nickel.command.exception.NickelCommandException;
 import moe.qingu.nickel.command.node.IDocumentaryNode;
 import moe.qingu.nickel.command.node.IOptionalNode;
 import moe.qingu.nickel.command.node.NoSplitNode;
-import moe.qingu.nickel.command.node.parameter.minecraft.BlockPosNode;
+import moe.qingu.nickel.mc.command.node.parameter.BlockPosNode;
 import moe.qingu.nickel.command.utils.CommandBranch;
 
 import javax.annotation.Nonnull;

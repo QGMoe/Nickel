@@ -21,7 +21,7 @@
 package moe.qingu.nickel.example;
 
 import moe.qingu.nickel.command.argument.Argument;
-import moe.qingu.nickel.command.argument.ArgumentEntities;
+import moe.qingu.nickel.mc.command.argument.ArgumentEntities;
 import moe.qingu.nickel.command.exception.NickelRuntimeException;
 import moe.qingu.nickel.command.node.functional.PrinterNode;
 import net.minecraft.command.ICommand;
@@ -45,7 +45,7 @@ import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Supplier;
 
-import static moe.qingu.nickel.command.MinecraftNodes.Server.N;
+import static moe.qingu.nickel.mc.command.MinecraftNodes.Server.N;
 import static moe.qingu.nickel.text.Texts.plain;
 import static moe.qingu.nickel.text.Texts.translation;
 
