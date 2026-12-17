@@ -34,6 +34,7 @@ import moe.qingu.nickel.command.node.functional.PermitNode;
 import moe.qingu.nickel.command.node.literal.LiteralsNode;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -44,21 +45,15 @@ import java.util.function.Predicate;
  * @author QiguaiAAAA
  */
 public class LiteralsNodeBuilder<S,B> implements INodeBuilder<S,B,LiteralsNode<S,B>> {
-    private final Map<String, Object> literal2NodeMap = new LinkedHashMap<>();
-    private ICommandNode<? super S,? super B> bakedDefaultChild = null;
-    private INodeBuilder<? super S,? super B,ICommandNode<? super S,? super B>> defaultChild = null;
+    private final Map<String, INodeBuilder<? super S,? super B, ? extends ICommandNode<? super S,? super B>>>
+            literal2NodeMap = new LinkedHashMap<>();
+    private @Nullable INodeBuilder<? super S,? super B,? extends ICommandNode<? super S,? super B>> defaultChild = null;
     private boolean optional = false;
     private Predicate<? super CommandContext<? extends S>> funcCheckPermission = PermitNode.PERMIT_ALL;
 
     @Nonnull
     public LiteralsNodeBuilder<S,B> asOptional() {
         this.optional = true;
-        return this;
-    }
-
-    @Nonnull
-    public LiteralsNodeBuilder<S,B> defaultThen(@Nonnull final ICommandNode<? super S,? super B> node) {
-        bakedDefaultChild = node;
         return this;
     }
 
@@ -71,9 +66,8 @@ public class LiteralsNodeBuilder<S,B> implements INodeBuilder<S,B,LiteralsNode<S
 
     @Nonnull
     public LiteralsNodeBuilder<S,B> defaultAs(@Nonnull final String name) {
-        final Object node = literal2NodeMap.get(name);
-        if (node instanceof ICommandNode) bakedDefaultChild = (ICommandNode) node;
-        else if (node instanceof INodeBuilder) defaultChild = (INodeBuilder) node;
+        final @Nullable INodeBuilder<? super S,? super B,? extends ICommandNode<? super S,? super B>> node = literal2NodeMap.get(name);
+        if (node != null) defaultChild = node;
         else throw new IllegalArgumentException(name);
         return this;
     }
@@ -99,14 +93,10 @@ public class LiteralsNodeBuilder<S,B> implements INodeBuilder<S,B,LiteralsNode<S
     public LiteralsNode<S,B> build() {
         final LiteralsNode<S,B> node = new LiteralsNode<>();
         node.setChecker(funcCheckPermission);
-        literal2NodeMap.forEach((l, n) -> {
-            if (n instanceof ICommandNode) node.addLiteral(l, (ICommandNode) n);
-            else if (n instanceof INodeBuilder) node.addLiteral(l, ((INodeBuilder) n).build());
-            else throw new IllegalArgumentException(l);
-        });
+        literal2NodeMap.forEach((l, n) -> node.addLiteral(l, n.build()));
         node.setOptional(optional);
         if(optional){
-            node.setChildNode(bakedDefaultChild != null ? bakedDefaultChild : defaultChild.build());
+            node.setChildNode(defaultChild != null ? defaultChild.build() : null);
         }
         return node;
     }
@@ -120,14 +110,8 @@ public class LiteralsNodeBuilder<S,B> implements INodeBuilder<S,B,LiteralsNode<S
 
         @Nonnull
         public LiteralsNodeBuilder<S,B> then(
-                @Nonnull final INodeBuilder<? super S,? super B,ICommandNode<? super S,? super B>> nodeBuilder){
+                @Nonnull final INodeBuilder<? super S,? super B,? extends ICommandNode<? super S,? super B>> nodeBuilder){
             Arrays.stream(names).forEach(name -> literal2NodeMap.put(name,nodeBuilder));
-            return LiteralsNodeBuilder.this;
-        }
-
-        @Nonnull
-        public LiteralsNodeBuilder<S,B> then(@Nonnull final ICommandNode<? super S,? super B> node) {
-            Arrays.stream(names).forEach(name -> literal2NodeMap.put(name,node));
             return LiteralsNodeBuilder.this;
         }
     }

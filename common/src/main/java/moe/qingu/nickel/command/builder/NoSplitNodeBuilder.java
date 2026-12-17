@@ -50,13 +50,6 @@ public abstract class NoSplitNodeBuilder<SOURCE, BACKGROUND,
         return (SELF) this;
     }
 
-    @Nonnull
-    @SuppressWarnings("unchecked")
-    public SELF then(@Nonnull final ICommandNode<? super SOURCE,? super BACKGROUND> childNode) {
-        this.bakedChildNode = childNode;
-        return (SELF) this;
-    }
-
     @Nullable
     protected final ICommandNode<? super SOURCE,? super BACKGROUND> buildChildNode(){
         if(childNode == null && bakedChildNode == null) return null;

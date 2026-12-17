@@ -21,7 +21,6 @@
 package moe.qingu.nickel.example;
 
 import moe.qingu.nickel.command.argument.ArgumentEntities;
-import moe.qingu.nickel.command.builder.CommandBuilder;
 import moe.qingu.nickel.command.exception.NickelRuntimeException;
 import net.minecraft.command.ICommand;
 import net.minecraft.entity.Entity;
@@ -31,20 +30,31 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.FluidUtil;
+import net.minecraftforge.fml.common.event.FMLServerStartingEvent;
 import net.minecraftforge.items.ItemHandlerHelper;
 import net.minecraftforge.server.permission.DefaultPermissionLevel;
 
 import javax.annotation.Nonnull;
 
 import static moe.qingu.nickel.command.MinecraftNodes.Server.N;
+import static moe.qingu.nickel.text.Texts.plain;
 import static moe.qingu.nickel.text.Texts.translation;
 
 @SuppressWarnings("unused")
-public final class CommandGiveFluid {
+public final class CommandExamples {
+
+    public static void helloworld(final @Nonnull FMLServerStartingEvent event){
+        N.command("helloworld")
+                .require(0)
+                .requirePlayer(true)
+//              .usage("不需要，可以自动生成")
+                .then(N.print(ctx -> plain("hello world ").append(ctx.source.getSenderAsPlayer().getName())))
+                .register(event);
+    }
 
     @Nonnull
-    public static ICommand create(){
-        return new CommandBuilder("givefluid")
+    public static ICommand giveFluid(){
+        return N.command("givefluid")
                 .require(2)
                 .require("command.givefluid").allow(DefaultPermissionLevel.OP).register() // 对接 Forge 权限 API
 //              .usage("不需要，可以自动生成")

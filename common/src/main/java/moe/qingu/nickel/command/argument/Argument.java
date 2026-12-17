@@ -30,6 +30,7 @@ package moe.qingu.nickel.command.argument;
 import moe.qingu.nickel.command.exception.NickelException;
 
 import javax.annotation.Nonnull;
+import java.util.function.Function;
 
 public class Argument<T> implements ArgumentTypeSource<T> {
     public final @Nonnull String id;
@@ -43,5 +44,10 @@ public class Argument<T> implements ArgumentTypeSource<T> {
     @Nonnull
     public T cast(final @Nonnull Object obj) throws NickelException {
         return type.cast(obj);
+    }
+
+    @Nonnull
+    public <BUILDER extends ArgumentTypeSource<? extends T>> BUILDER of(@Nonnull final Function<String, BUILDER> f){
+        return f.apply(this.id);
     }
 }

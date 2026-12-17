@@ -28,32 +28,17 @@
 package moe.qingu.nickel.command.builder.literal;
 
 import moe.qingu.nickel.command.context.CommandContext;
-import moe.qingu.nickel.command.source.McCommandSource;
+import moe.qingu.nickel.command.permission.ForgePermissionBuilder;
 import moe.qingu.nickel.command.source.McServerCommandSource;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraftforge.server.permission.DefaultPermissionLevel;
-import net.minecraftforge.server.permission.PermissionAPI;
 
 import javax.annotation.Nonnull;
-import java.util.HashSet;
-import java.util.Objects;
-import java.util.Set;
 import java.util.function.Predicate;
-import java.util.stream.Collectors;
 
 import static moe.qingu.nickel.command.node.functional.PermitNode.*;
 
 public class ForgeLiteralNodeBuilder<SOURCE extends McServerCommandSource, BACKGROUND>
         extends LiteralNodeBuilder<SOURCE, BACKGROUND, ForgeLiteralNodeBuilder<SOURCE, BACKGROUND>>{
-    public static final Predicate<CommandContext<? extends McCommandSource>> PASS_IF_NOT_PLAYER =
-            ctx -> !(ctx.source.getSender() instanceof EntityPlayer);
-    public static final Predicate<CommandContext<? extends McCommandSource>> PASS_IF_PLAYER =
-            ctx -> ctx.source.getSender() instanceof EntityPlayer;
-
-    protected int requiredPermissionLevel = 0;
-    protected Set<PermissionAPINodeInnerBuilder> requiredPermissions = null;
-    protected boolean autoRegisterMissingPermissions = false;
-    protected boolean passIfNotPlayer = true;
+    protected ForgePermissionBuilder<ForgeLiteralNodeBuilder<SOURCE, BACKGROUND>> builder = new ForgePermissionBuilder<>(this);
 
     public ForgeLiteralNodeBuilder(@Nonnull final String name) {
         super(name);
@@ -61,31 +46,25 @@ public class ForgeLiteralNodeBuilder<SOURCE extends McServerCommandSource, BACKG
 
     @Nonnull
     public ForgeLiteralNodeBuilder<SOURCE, BACKGROUND> require(final int requiredPermissionLevel) {
-        this.requiredPermissionLevel = requiredPermissionLevel;
+        builder.requiredPermissionLevel = requiredPermissionLevel;
         return this;
     }
 
     @Nonnull
-    public PermissionAPINodeInnerBuilder require(@Nonnull final String permissionNode){
-        return require(new PermissionAPINodeInnerBuilder(permissionNode));
-    }
-
-    @Nonnull
-    public PermissionAPINodeInnerBuilder require(@Nonnull final PermissionAPINodeInnerBuilder builder){
-        if(this.requiredPermissions == null) this.requiredPermissions = new HashSet<>();
-        this.requiredPermissions.add(builder);
-        return builder;
+    public ForgePermissionBuilder<ForgeLiteralNodeBuilder<SOURCE, BACKGROUND>>.PermissionAPINodeInnerBuilder
+    require(@Nonnull final String permissionNode){
+        return builder.require(permissionNode);
     }
 
     @Nonnull
     public ForgeLiteralNodeBuilder<SOURCE, BACKGROUND> requirePlayer(final boolean needPlayer){
-        this.passIfNotPlayer = !needPlayer;
+        builder.passIfNotPlayer = !needPlayer;
         return this;
     }
 
     @Nonnull
     public ForgeLiteralNodeBuilder<SOURCE, BACKGROUND> registerMissingPermissions(){
-        this.autoRegisterMissingPermissions = true;
+        builder.autoRegisterMissingPermissions = true;
         return this;
     }
 
@@ -94,70 +73,19 @@ public class ForgeLiteralNodeBuilder<SOURCE extends McServerCommandSource, BACKG
     @Nonnull
     @Override
     protected Predicate<? super CommandContext<? extends SOURCE>> buildPermitPredicate(){
+        builder.doRegisterPermissions();
         if(funcCheckPermission == REJECT_ALL) return REJECT_ALL;
         Predicate<? super CommandContext<? extends SOURCE>> permitFunc = funcCheckPermission;
-        if(requiredPermissionLevel>=0){
+        if(builder.requiredPermissionLevel>=0){
             permitFunc = combinePredicates(permitFunc,buildPermitByLevel());
         }
-        if(requiredPermissions != null){
-            final Set<String> permissions = requiredPermissions.stream()
-                    .map(s -> s.node)
-                    .collect(Collectors.toSet());
-            final Predicate<? super CommandContext<? extends SOURCE>> bakedChecker = buildPermitByPermissions(permissions);
-            permitFunc = combinePredicates(permitFunc,bakedChecker);
-        }
+        permitFunc = combinePredicates(permitFunc, builder.buildPermissionPredicateCTX());
         return permitFunc;
-    }
-
-    @Nonnull
-    protected final Predicate<? super CommandContext<? extends SOURCE>> buildPermitByPermissions(final @Nonnull Set<String> permissions) {
-        final Predicate<CommandContext<? extends McCommandSource>> checkNodePermissions = ctx -> {
-            for(String node: permissions){
-                if(!PermissionAPI.hasPermission((EntityPlayer) ctx.source.getSender(),node)) return false;
-            }
-            return true;
-        };
-        return passIfNotPlayer? PASS_IF_NOT_PLAYER.or(checkNodePermissions):PASS_IF_PLAYER.and(checkNodePermissions);
     }
 
     @Nonnull
     protected final Predicate<? super CommandContext<? extends SOURCE>> buildPermitByLevel(){
         return (ctx) ->
-                ctx.source.getSender().canUseCommand(requiredPermissionLevel,ctx.source.getCommand().getName());
-    }
-
-    // INNER BUILDER
-
-    public class PermissionAPINodeInnerBuilder {
-        protected final String node;
-        protected DefaultPermissionLevel level = DefaultPermissionLevel.NONE;
-        protected String comment = "";
-
-        public PermissionAPINodeInnerBuilder(final @Nonnull String node) {
-            this.node = Objects.requireNonNull(node);
-        }
-
-        @Nonnull
-        public PermissionAPINodeInnerBuilder comment(@Nonnull final String comment){
-            this.comment = comment;
-            return this;
-        }
-
-        @Nonnull
-        public PermissionAPINodeInnerBuilder allow(@Nonnull final DefaultPermissionLevel level){
-            this.level = level;
-            return this;
-        }
-
-        @Nonnull
-        public ForgeLiteralNodeBuilder<SOURCE, BACKGROUND> register(){
-            PermissionAPI.registerNode(node,level,comment);
-            return ForgeLiteralNodeBuilder.this;
-        }
-
-        @Nonnull
-        public ForgeLiteralNodeBuilder<SOURCE, BACKGROUND> done(){
-            return ForgeLiteralNodeBuilder.this;
-        }
+                ctx.source.getSender().canUseCommand(builder.requiredPermissionLevel,ctx.source.getCommand().getName());
     }
 }

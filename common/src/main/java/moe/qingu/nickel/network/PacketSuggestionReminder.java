@@ -48,7 +48,7 @@ import javax.annotation.Nullable;
  * @author QGMoe
  */
 public final class PacketSuggestionReminder implements IMessage {
-    private final static int chatId = 187432680;
+    public final static int CHAT_ID = 187432680;
     private Text text;
 
     public PacketSuggestionReminder(){} // for Forge
@@ -75,12 +75,12 @@ public final class PacketSuggestionReminder implements IMessage {
         public IMessage onMessage(final @Nonnull PacketSuggestionReminder message,final @Nonnull MessageContext ctx) {
             if(message.text == null) Minecraft.getMinecraft().addScheduledTask(()->
                     Minecraft.getMinecraft().ingameGUI.getChatGUI()
-                            .deleteChatLine(chatId));
+                            .deleteChatLine(CHAT_ID));
             else {
                 final ITextComponent component = Nickel2MinecraftText.toMinecraft(message.text);
                 Minecraft.getMinecraft()
                         .addScheduledTask(() -> Minecraft.getMinecraft().ingameGUI.getChatGUI()
-                                .printChatMessageWithOptionalDeletion(component, chatId));
+                                .printChatMessageWithOptionalDeletion(component, CHAT_ID));
             }
             return null;
         }

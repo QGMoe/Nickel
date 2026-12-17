@@ -58,7 +58,6 @@ public abstract class SmartSplitNodeBuilder<SOURCE, BACKGROUND, SELF extends Sma
     };
 
     protected List<SmartNodeInnerBuilder<?>> smarts = new ArrayList<>();
-    protected ICommandNode<? super SOURCE,? super BACKGROUND> bakedDefault;
     protected INodeBuilder<? super SOURCE,? super BACKGROUND, ? extends ICommandNode<? super SOURCE,? super BACKGROUND>> defaultBuilder;
 
     private SmartSplitNodeBuilder(){}
@@ -81,13 +80,6 @@ public abstract class SmartSplitNodeBuilder<SOURCE, BACKGROUND, SELF extends Sma
         return b;
     }
 
-    @Nonnull
-    public <T extends ISmartNode<? super SOURCE,? super BACKGROUND>> SmartNodeInnerBuilder<T> append(@Nonnull final T node){
-        final SmartNodeInnerBuilder<T> b = new SmartNodeInnerBuilder<>(node);
-        smarts.add(b);
-        return b;
-    }
-
     /**
      * 定义当{@link SmartSplitNode} 的所有智能节点匹配失败时，默认运行的逻辑。
      * 该方法会将默认节点设置为一个执行节点，并覆盖在此之前执行的 {@link #defaultAs(INodeBuilder)} 定义的构建器。
@@ -98,19 +90,6 @@ public abstract class SmartSplitNodeBuilder<SOURCE, BACKGROUND, SELF extends Sma
     @SuppressWarnings("unchecked")
     public SELF execute(@Nonnull final CommandLogic<? super SOURCE> func){
         defaultBuilder = N.execute(CommandLogic.combine(DEFAULT_EXECUTE_FUNC_CHECKER, func));
-        return (SELF) this;
-    }
-
-    /**
-     * 定义当{@link SmartSplitNode} 的所有智能节点匹配失败时，默认的子节点，可以是任意 {@link ICommandNode}。
-     * 该方法会覆盖 {@link #defaultAs(INodeBuilder)} 和 {@link #execute(CommandLogic)}
-     * @param node 默认子节点
-     * @return {@link SmartSplitNodeBuilder}自身
-     */
-    @Nonnull
-    @SuppressWarnings("unchecked")
-    public SELF defaultAs(@Nonnull final ICommandNode<? super SOURCE,? super BACKGROUND> node){
-        bakedDefault = node;
         return (SELF) this;
     }
 
@@ -132,25 +111,17 @@ public abstract class SmartSplitNodeBuilder<SOURCE, BACKGROUND, SELF extends Sma
     public SmartSplitNode<SOURCE, BACKGROUND> build() {
         final SmartSplitNode<SOURCE, BACKGROUND> node = new SmartSplitNode<>();
         smarts.forEach(builder -> node.addSmartNode(builder.build(), builder.checker));
-        if(bakedDefault != null) node.setChildNode(bakedDefault);
-        else if(defaultBuilder != null) node.setChildNode(defaultBuilder.build());
+        if(defaultBuilder != null) node.setChildNode(defaultBuilder.build());
         return node;
     }
 
     public class SmartNodeInnerBuilder<T extends ISmartNode<? super SOURCE,? super BACKGROUND>>{
         final INodeBuilder<? super SOURCE,? super BACKGROUND,T> child;
-        final T bakedChild;
 
         Claimer<? super SOURCE> checker;
 
         SmartNodeInnerBuilder(@Nonnull final INodeBuilder<? super SOURCE,? super BACKGROUND, T> nodeBuilder){
             this.child = nodeBuilder;
-            this.bakedChild = null;
-        }
-
-        SmartNodeInnerBuilder(@Nonnull final T bakedChild){
-            this.child = null;
-            this.bakedChild = bakedChild;
         }
 
         /**
@@ -177,7 +148,7 @@ public abstract class SmartSplitNodeBuilder<SOURCE, BACKGROUND, SELF extends Sma
 
         @Nonnull
         T build() {
-            return bakedChild==null?Objects.requireNonNull(child).build():bakedChild;
+            return Objects.requireNonNull(child).build();
         }
     }
 

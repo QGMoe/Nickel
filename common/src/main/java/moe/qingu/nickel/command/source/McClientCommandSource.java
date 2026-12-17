@@ -42,9 +42,9 @@ public class McClientCommandSource extends McCommandSource{
     @Nullable
     protected final MinecraftServer server;
 
-    protected McClientCommandSource(@Nonnull final ICommandSender sender,
-                                    @Nonnull final ICommand command,
-                                    @Nullable final MinecraftServer server) {
+    public McClientCommandSource(@Nonnull final ICommandSender sender,
+                                 @Nonnull final ICommand command,
+                                 @Nullable final MinecraftServer server) {
         super(sender, command);
         this.server = server;
     }

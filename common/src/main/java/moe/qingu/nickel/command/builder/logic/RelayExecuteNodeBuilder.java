@@ -76,7 +76,7 @@ public class RelayExecuteNodeBuilder<SOURCE, BACKGROUND, SELF extends RelayExecu
     @Override
     public RelayLogicNode<SOURCE, BACKGROUND> build() {
         final RelayLogicNode<SOURCE, BACKGROUND> node = new RelayLogicNode<>(funcPrepare, funcBefore, funcAfter, funcCleanup);
-        node.setChildNode(bakedChildNode != null ? bakedChildNode : childNode.build());
+        node.setChildNode(buildChildNode());
         return node;
     }
 }

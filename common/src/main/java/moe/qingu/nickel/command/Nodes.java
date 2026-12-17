@@ -59,6 +59,13 @@ public class Nodes<SOURCE, BACKGROUND> {
 
     public static final Nodes<Object, Object> N = new Nodes<>();
 
+    @SuppressWarnings("unchecked")
+    public <S extends SOURCE, B extends BACKGROUND> Nodes<S, B> LIMIT(){
+        return (Nodes<S, B>) this;
+    }
+
+    // Factory
+
     @Nonnull
     @Beta
     public <S extends SOURCE, B extends BACKGROUND, FROM extends Iterable<TO>, TO>

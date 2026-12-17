@@ -28,6 +28,8 @@
 package moe.qingu.nickel.command;
 
 import com.google.common.annotations.Beta;
+import moe.qingu.nickel.command.builder.command.ClientCommandBuilder;
+import moe.qingu.nickel.command.builder.command.ServerCommandBuilder;
 import moe.qingu.nickel.command.builder.functional.PrinterNodeBuilder;
 import moe.qingu.nickel.command.builder.functional.RunCommandNodeBuilder;
 import moe.qingu.nickel.command.builder.literal.ForgeLiteralNodeBuilder;
@@ -46,6 +48,7 @@ import moe.qingu.nickel.command.node.parameter.minecraft.*;
 import moe.qingu.nickel.command.node.parameter.minecraft.nbt.NBTCompoundNode;
 import moe.qingu.nickel.command.node.parameter.minecraft.nbt.NBTPathNode;
 import moe.qingu.nickel.command.node.parameter.minecraft.nbt.NBTTagNode;
+import moe.qingu.nickel.command.source.McClientCommandSource;
 import moe.qingu.nickel.command.source.McCommandSource;
 import moe.qingu.nickel.command.source.McServerCommandSource;
 import moe.qingu.nickel.command.source.McSuggestionBackground;
@@ -61,10 +64,19 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.world.World;
 import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fml.common.registry.EntityEntry;
+import net.minecraftforge.fml.relauncher.Side;
+import net.minecraftforge.fml.relauncher.SideOnly;
 
 import javax.annotation.Nonnull;
 
 public class MinecraftNodes<SOURCE extends McCommandSource, BACKGROUND extends McSuggestionBackground> extends Nodes<SOURCE, BACKGROUND> {
+    @Override
+    @SuppressWarnings("unchecked")
+    public <S extends SOURCE, B extends BACKGROUND> MinecraftNodes<S, B> LIMIT() {
+        return (MinecraftNodes<S, B>) this;
+    }
+
+    // Factory
 
     @Nonnull
     public <S extends SOURCE,B extends BACKGROUND> PrinterNodeBuilder<S,B,? extends PrinterNodeBuilder<S,B,?>>
@@ -175,10 +187,23 @@ public class MinecraftNodes<SOURCE extends McCommandSource, BACKGROUND extends M
             extends MinecraftNodes<SOURCE, BACKGROUND>{
         public static final Server<McServerCommandSource, McSuggestionBackground> N = new Server<>();
 
+        @Override
+        @SuppressWarnings("unchecked")
+        public <S extends SOURCE, B extends BACKGROUND> Server<S, B> LIMIT() {
+            return (Server<S, B>) this;
+        }
+
+        // Factory
+
         @Nonnull
         @Override
         public <S extends SOURCE,B extends BACKGROUND> ForgeLiteralNodeBuilder<S, B> literal(@Nonnull String name){
             return new ForgeLiteralNodeBuilder<>(name);
+        }
+
+        @Nonnull
+        public final ServerCommandBuilder command(final @Nonnull String name){
+            return new ServerCommandBuilder(name);
         }
 
         @Nonnull
@@ -230,6 +255,25 @@ public class MinecraftNodes<SOURCE extends McCommandSource, BACKGROUND extends M
         public final <S extends SOURCE,B extends BACKGROUND> FastParameterNodeBuilder<S, B, World, DimensionNode<S,B>>
         $dimension(@Nonnull final String name){
             return new FastParameterNodeBuilder<>(name,DimensionNode::new);
+        }
+    }
+
+    @SideOnly(Side.CLIENT)
+    public static class Client<SOURCE extends McClientCommandSource, BACKGROUND extends McSuggestionBackground>
+            extends MinecraftNodes<SOURCE, BACKGROUND>{
+        public static final Client<McClientCommandSource, McSuggestionBackground> N = new Client<>();
+
+        @Override
+        @SuppressWarnings("unchecked")
+        public <S extends SOURCE, B extends BACKGROUND> Client<S, B> LIMIT() {
+            return (Client<S, B>) this;
+        }
+
+        // Factory
+
+        @Nonnull
+        public final ClientCommandBuilder command(final @Nonnull String name){
+            return new ClientCommandBuilder(name);
         }
     }
 }

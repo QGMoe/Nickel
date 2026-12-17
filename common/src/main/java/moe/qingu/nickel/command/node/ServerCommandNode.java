@@ -28,7 +28,6 @@
 package moe.qingu.nickel.command.node;
 
 import moe.qingu.nickel.NickelAPI;
-import moe.qingu.nickel.command.context.CommandContext;
 import moe.qingu.nickel.command.exception.*;
 import moe.qingu.nickel.command.source.McServerCommandSource;
 import moe.qingu.nickel.command.source.McSuggestionBackground;
@@ -38,15 +37,13 @@ import moe.qingu.nickel.network.PacketSuggestionReminder;
 import moe.qingu.nickel.text.IText;
 import moe.qingu.nickel.text.style.TextColor;
 import net.minecraft.command.CommandException;
-import net.minecraft.command.ICommand;
 import net.minecraft.command.ICommandSender;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.math.BlockPos;
-import moe.qingu.nickel.command.builder.CommandBuilder;
+import moe.qingu.nickel.command.builder.command.ServerCommandBuilder;
 import moe.qingu.nickel.command.context.ExecuteContext;
 import moe.qingu.nickel.command.context.SuggestContext;
-import moe.qingu.nickel.command.utils.CommandBranch;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -56,65 +53,23 @@ import java.util.function.BiPredicate;
 
 import static moe.qingu.nickel.text.Texts.plain;
 import static moe.qingu.nickel.text.Texts.wrap;
-import static moe.qingu.nickel.text.minecraft.Nickel2MinecraftText.toMinecraft;
 
 /**
  * @author QiguaiAAAA
  */
-public class CommandNode extends NoSplitNode<McServerCommandSource, McSuggestionBackground> implements ICommand {
-    protected static final String EXAMPLE_USAGE = "example usage";
-    protected final String name;
-    protected List<String> aliases = Collections.emptyList();
-    protected BiPredicate<MinecraftServer,ICommandSender> funcCheckPermission = CommandBuilder.PERMIT_ALL;
-    protected String usage = EXAMPLE_USAGE;
-    protected CommandBranch branch;
+public class ServerCommandNode extends MinecraftCommandNode<McServerCommandSource> {
+    protected BiPredicate<MinecraftServer,ICommandSender> funcCheckPermission = ServerCommandBuilder.PERMIT_ALL;
 
-    public CommandNode(final @Nonnull String name){
-        this.name = name;
-    }
-
-    public void setAliases(@Nonnull final List<String> aliases){
-        this.aliases = aliases;
+    public ServerCommandNode(final @Nonnull String name){
+        super(name);
     }
 
     public void setCheckPermissionFunction(@Nonnull final BiPredicate<MinecraftServer,ICommandSender> function){
         this.funcCheckPermission = function;
     }
 
-    public void setUsage(final @Nonnull String usage) {
-        this.usage = usage;
-    }
-
-    public void init(){
-        if(this.childNode == null) return;
-        this.branch = this.childNode.branch();
-        this.branch.finish(this);
-    }
-
-    @Nonnull
     @Override
-    public String getName() {
-        return name;
-    }
-
-    @Nonnull
-    @Override
-    @SuppressWarnings("StringEquality")
-    public String getUsage(@Nonnull final ICommandSender sender) {
-        if(usage == EXAMPLE_USAGE){
-            return toMinecraft(branch.getDocument()).getFormattedText();
-        }
-        return usage;
-    }
-
-    @Nonnull
-    @Override
-    public List<String> getAliases() {
-        return aliases;
-    }
-
-    @Override
-    public boolean checkPermission(@Nonnull MinecraftServer server, @Nonnull ICommandSender sender) {
+    public boolean checkPermission(@Nonnull final MinecraftServer server, @Nonnull final ICommandSender sender) {
         return funcCheckPermission.test(server,sender);
     }
 
@@ -152,53 +107,12 @@ public class CommandNode extends NoSplitNode<McServerCommandSource, McSuggestion
     }
 
     @Override
-    public boolean isUsernameIndex(@Nonnull String[] args, int index) {
-        return false;
-    }
-
-    @Override
     public void execute(@Nonnull final MinecraftServer server,
                         @Nonnull final ICommandSender sender,
                         @Nonnull final String[] args) throws CommandException {
         if(childNode == null) return;
         final InputReader<McServerCommandSource> input = new InputReader<>(this.name + " " + String.join(" ",args));
         input.skipContents();
-        final McServerCommandSource source = new McServerCommandSource(sender, this, server);
-        final ExecuteContext<McServerCommandSource> context = new ExecuteContext<>(input,source);
-        try (@Nonnull final CommandContext.ContextStack<?> ignored = context.enter(this.branch)){
-            context.enter(this.childNode);
-        }catch (final @Nonnull NickelRawMCException e){
-            final Throwable t = e.getCause();
-            if(t instanceof CommandException) throw (CommandException) t;
-            else throw new RuntimeException(t);
-        }catch (final @Nonnull NickelException e){
-            e.printTo(source);
-        }
-    }
-
-    @Override
-    public int compareTo(@Nonnull final ICommand o) {
-        return getName().compareTo(o.getName());
-    }
-
-    // ----------
-    //   Node
-    // ----------
-
-    @Override
-    public void execute(@Nonnull final InputReader<? extends McServerCommandSource> input,
-                        @Nonnull final ExecuteContext<? extends McServerCommandSource> context) throws NickelException {
-        if(childNode == null) return;
-        try (@Nonnull final CommandContext.ContextStack<?> ignored = context.enter(this.branch)){
-            context.enter(this.childNode);
-        }
-    }
-
-    @Nullable
-    @Override
-    public Suggestion suggest(@Nonnull final InputReader<? extends McServerCommandSource> input,
-                              @Nonnull final SuggestContext<? extends McServerCommandSource,? extends McSuggestionBackground> context)
-            throws NickelException{
-        return childNode == null?null:context.enter(childNode);
+        super.execute(new ExecuteContext<>(input, new McServerCommandSource(sender, this, server)));
     }
 }

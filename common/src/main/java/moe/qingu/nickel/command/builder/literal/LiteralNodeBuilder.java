@@ -33,6 +33,7 @@ import moe.qingu.nickel.command.context.CommandContext;
 import moe.qingu.nickel.command.node.literal.LiteralNode;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 import java.util.function.Predicate;
 
 import static moe.qingu.nickel.command.node.functional.PermitNode.*;
@@ -85,7 +86,8 @@ public class LiteralNodeBuilder<SOURCE, BACKGROUND, SELF extends LiteralNodeBuil
     @Nonnull
     protected static <S> Predicate<? super CommandContext<? extends S>> combinePredicates(
             @Nonnull final Predicate<? super CommandContext<? extends S>> current,
-            @Nonnull final Predicate<? super CommandContext<? extends S>> toBeCombined){
+            @Nullable final Predicate<? super CommandContext<? extends S>> toBeCombined){
+        if(toBeCombined == null) return current;
         return current == PERMIT_ALL?toBeCombined: ctx-> current.test(ctx) && toBeCombined.test(ctx);
     }
 
