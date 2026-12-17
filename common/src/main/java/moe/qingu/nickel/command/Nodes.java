@@ -32,7 +32,7 @@ import moe.qingu.nickel.command.builder.parameter.EnumNodeBuilder;
 import moe.qingu.nickel.command.node.parameter.generic.StringNode;
 import moe.qingu.nickel.command.builder.logic.CommandLogic;
 import moe.qingu.nickel.command.builder.logic.LeafLogicNodeBuilder;
-import moe.qingu.nickel.command.builder.logic.RelayExecuteNodeBuilder;
+import moe.qingu.nickel.command.builder.logic.RelayLogicNodeBuilder;
 import moe.qingu.nickel.command.builder.functional.ForEachNodeBuilder;
 import moe.qingu.nickel.command.builder.functional.PermitNodeBuilder;
 import moe.qingu.nickel.command.builder.functional.SmartSplitNodeBuilder;
@@ -92,14 +92,14 @@ public class Nodes<SOURCE, BACKGROUND> {
     }
 
     @Nonnull
-    public <S extends SOURCE,B extends BACKGROUND> LiteralsNodeBuilder<S, B> literals(){
+    public <S extends SOURCE,B extends BACKGROUND> LiteralsNodeBuilder<S, B, ?> literals(){
         return new LiteralsNodeBuilder<>();
     }
 
     @Nonnull
     public <S extends SOURCE,B extends BACKGROUND>
-    LiteralsNodeBuilder<S, B>.LiteralsChoiceInnerBuilder literals(@Nonnull final String... names){
-        return new LiteralsNodeBuilder<S,B>().when(names);
+    LiteralsNodeBuilder<S, B, ?>.LiteralsChoiceInnerBuilder<?> literals(@Nonnull final String... names){
+        return this.<S,B>literals().when(names);
     }
 
     @Nonnull
@@ -120,12 +120,12 @@ public class Nodes<SOURCE, BACKGROUND> {
     }
 
     @Nonnull
-    public <S extends SOURCE,B extends BACKGROUND> RelayExecuteNodeBuilder<S,B,? extends RelayExecuteNodeBuilder<S,B,?>> relay(){
-        return new RelayExecuteNodeBuilder<>();
+    public <S extends SOURCE,B extends BACKGROUND> RelayLogicNodeBuilder<S,B,? extends RelayLogicNodeBuilder<S,B,?>> relay(){
+        return new RelayLogicNodeBuilder<>();
     }
 
     @Nonnull
-    public <S extends SOURCE,B extends BACKGROUND> RelayExecuteNodeBuilder<S,B,? extends RelayExecuteNodeBuilder<S,B,?>>
+    public <S extends SOURCE,B extends BACKGROUND> RelayLogicNodeBuilder<S,B,? extends RelayLogicNodeBuilder<S,B,?>>
     relay(@Nonnull final CommandLogic<? super S> func){
         return this.<S,B>relay().before(func);
     }

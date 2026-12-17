@@ -31,6 +31,5 @@ package moe.qingu.nickel.command.node;
  * @author QiguaiAAAA
  */
 public interface IOptionalNode<S,B> extends ICommandNode<S,B>{
-    void setOptional(final boolean optional);
     boolean isOptional();
 }

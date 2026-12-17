@@ -33,7 +33,6 @@ import moe.qingu.nickel.command.context.CommandContext;
 import moe.qingu.nickel.command.node.literal.LiteralNode;
 
 import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
 import java.util.function.Predicate;
 
 import static moe.qingu.nickel.command.node.functional.PermitNode.*;
@@ -42,7 +41,7 @@ import static moe.qingu.nickel.command.node.functional.PermitNode.*;
  * @author QiguaiAAAA
  */
 public class LiteralNodeBuilder<SOURCE, BACKGROUND, SELF extends LiteralNodeBuilder<SOURCE, BACKGROUND, SELF>>
-        extends NoSplitNodeBuilder<SOURCE, BACKGROUND, LiteralNode<SOURCE, BACKGROUND>, SELF> {
+        extends NoSplitNodeBuilder.Outer<SOURCE, BACKGROUND, LiteralNode<SOURCE, BACKGROUND>, SELF> {
 
     private final @Nonnull String name;
     protected Predicate<? super CommandContext<? extends SOURCE>> funcCheckPermission = PERMIT_ALL;
@@ -81,14 +80,6 @@ public class LiteralNodeBuilder<SOURCE, BACKGROUND, SELF extends LiteralNodeBuil
     @Nonnull
     protected Predicate<? super CommandContext<? extends SOURCE>> buildPermitPredicate(){
         return funcCheckPermission;
-    }
-
-    @Nonnull
-    protected static <S> Predicate<? super CommandContext<? extends S>> combinePredicates(
-            @Nonnull final Predicate<? super CommandContext<? extends S>> current,
-            @Nullable final Predicate<? super CommandContext<? extends S>> toBeCombined){
-        if(toBeCombined == null) return current;
-        return current == PERMIT_ALL?toBeCombined: ctx-> current.test(ctx) && toBeCombined.test(ctx);
     }
 
     public static final class Impl<S, B> extends LiteralNodeBuilder<S, B, Impl<S, B>>{

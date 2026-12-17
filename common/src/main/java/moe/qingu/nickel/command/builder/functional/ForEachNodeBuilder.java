@@ -48,8 +48,8 @@ import java.util.stream.StreamSupport;
 @Beta
 public class ForEachNodeBuilder<
         SOURCE, BACKGROUND, FROM extends Iterable<TO>, TO>
-        extends NoSplitNodeBuilder<
-        SOURCE, BACKGROUND, ForEachNode<FROM, TO, SOURCE, BACKGROUND>, ForEachNodeBuilder<SOURCE, BACKGROUND, FROM, TO>> {
+        extends NoSplitNodeBuilder.Outer<SOURCE, BACKGROUND, ForEachNode<FROM, TO, SOURCE, BACKGROUND>,
+        ForEachNodeBuilder<SOURCE, BACKGROUND, FROM, TO>> {
 
     protected final String key;
     protected BiFunction<FROM,? super ExecuteContext<? extends SOURCE>,Iterable<TO>> transformer;

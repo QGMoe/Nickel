@@ -27,92 +27,155 @@
 
 package moe.qingu.nickel.command.builder.literal;
 
+import it.unimi.dsi.fastutil.objects.*;
 import moe.qingu.nickel.command.builder.INodeBuilder;
 import moe.qingu.nickel.command.context.CommandContext;
 import moe.qingu.nickel.command.node.ICommandNode;
 import moe.qingu.nickel.command.node.functional.PermitNode;
 import moe.qingu.nickel.command.node.literal.LiteralsNode;
+import org.apache.commons.lang3.tuple.Pair;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.util.Arrays;
-import java.util.LinkedHashMap;
-import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.function.Predicate;
+
+import static moe.qingu.nickel.command.node.functional.PermitNode.REJECT_ALL;
 
 /**
  * @author QiguaiAAAA
  */
-public class LiteralsNodeBuilder<S,B> implements INodeBuilder<S,B,LiteralsNode<S,B>> {
-    private final Map<String, INodeBuilder<? super S,? super B, ? extends ICommandNode<? super S,? super B>>>
-            literal2NodeMap = new LinkedHashMap<>();
-    private @Nullable INodeBuilder<? super S,? super B,? extends ICommandNode<? super S,? super B>> defaultChild = null;
-    private boolean optional = false;
-    private Predicate<? super CommandContext<? extends S>> funcCheckPermission = PermitNode.PERMIT_ALL;
+public class LiteralsNodeBuilder<SOURCE, BACKGROUND, SELF extends LiteralsNodeBuilder<SOURCE, BACKGROUND, SELF>>
+        implements INodeBuilder<SOURCE, BACKGROUND,LiteralsNode<SOURCE, BACKGROUND>> {
+    protected final Object2ReferenceMap<String, INodeBuilder<? super SOURCE,? super BACKGROUND,
+            ? extends ICommandNode<? super SOURCE,? super BACKGROUND>>> literal2NodeMap = new Object2ReferenceOpenHashMap<>();
+    protected final Reference2ReferenceMap<INodeBuilder<?,?,?>, Predicate<? super CommandContext<? extends SOURCE>>>
+            node2predicateMap = new Reference2ReferenceOpenHashMap<>();
+    protected @Nullable INodeBuilder<? super SOURCE,? super BACKGROUND,
+            ? extends ICommandNode<? super SOURCE,? super BACKGROUND>> defaultChild = null;
+    protected boolean optional = false;
+    protected @Nonnull Predicate<? super CommandContext<? extends SOURCE>> funcCheckPermission = PermitNode.PERMIT_ALL;
 
     @Nonnull
-    public LiteralsNodeBuilder<S,B> asOptional() {
+    @SuppressWarnings("unchecked")
+    public SELF asOptional() {
         this.optional = true;
-        return this;
+        return (SELF) this;
     }
 
     @Nonnull
-    public LiteralsNodeBuilder<S,B> defaultThen(@Nonnull final INodeBuilder<? super S,? super B,
-            ICommandNode<? super S,? super B>> nodeBuilder) {
+    @SuppressWarnings("unchecked")
+    public SELF fallback(@Nonnull final INodeBuilder<? super SOURCE,? super BACKGROUND,
+            ? extends ICommandNode<? super SOURCE,? super BACKGROUND>> nodeBuilder) {
         defaultChild = nodeBuilder;
-        return this;
+        return (SELF) this;
     }
 
     @Nonnull
-    public LiteralsNodeBuilder<S,B> defaultAs(@Nonnull final String name) {
-        final @Nullable INodeBuilder<? super S,? super B,? extends ICommandNode<? super S,? super B>> node = literal2NodeMap.get(name);
+    @SuppressWarnings("unchecked")
+    public SELF fallback(@Nonnull final String name) {
+        final @Nullable INodeBuilder<? super SOURCE,? super BACKGROUND,
+            ? extends ICommandNode<? super SOURCE,? super BACKGROUND>> node = literal2NodeMap.get(name);
         if (node != null) defaultChild = node;
         else throw new IllegalArgumentException(name);
-        return this;
+        return (SELF) this;
     }
 
     @Nonnull
-    public LiteralsChoiceInnerBuilder when(@Nonnull final String literal){
-        return new LiteralsChoiceInnerBuilder(literal);
+    public LiteralsChoiceInnerBuilder<?> when(@Nonnull final String literal){
+        return new LiteralsChoiceInnerBuilder<>(literal);
     }
 
     @Nonnull
-    public LiteralsChoiceInnerBuilder when(@Nonnull final String... literals){
-        return new LiteralsChoiceInnerBuilder(literals);
+    public LiteralsChoiceInnerBuilder<?> when(@Nonnull final String... literals){
+        return new LiteralsChoiceInnerBuilder<>(literals);
     }
 
     @Nonnull
-    public LiteralsNodeBuilder<S,B> permitIf(@Nonnull final Predicate<? super CommandContext<? extends S>> funcCheckPermission) {
-        this.funcCheckPermission = funcCheckPermission;
-        return this;
+    @SuppressWarnings("unchecked")
+    public SELF require(@Nonnull final Predicate<? super CommandContext<? extends SOURCE>> funcCheckPermission) {
+        if(this.funcCheckPermission == REJECT_ALL) return (SELF) this;
+        this.funcCheckPermission = PermitNode.combinePredicates(this.funcCheckPermission, funcCheckPermission);
+        return (SELF) this;
     }
 
     @Nonnull
     @Override
-    public LiteralsNode<S,B> build() {
-        final LiteralsNode<S,B> node = new LiteralsNode<>();
+    public LiteralsNode<SOURCE, BACKGROUND> build() {
+        final Reference2ObjectOpenHashMap<INodeBuilder<? super SOURCE,? super BACKGROUND,
+                ? extends ICommandNode<? super SOURCE,? super BACKGROUND>>, ObjectOpenHashSet<String>> node2literals =
+                new Reference2ObjectOpenHashMap<>();
+
+        literal2NodeMap.forEach((l, n)->{
+            final @Nonnull ObjectOpenHashSet<String> set = node2literals.computeIfAbsent(n,
+                    k -> new ObjectOpenHashSet<>());
+            set.add(l);
+        });
+
+        final Reference2ReferenceOpenHashMap<INodeBuilder<?,?,?>, ICommandNode<? super SOURCE,? super BACKGROUND>> build2built =
+                new Reference2ReferenceOpenHashMap<>();
+
+        final @Nonnull Reference2ObjectOpenHashMap<ICommandNode<? super SOURCE,? super BACKGROUND>, Set<String>> build2literals =
+                node2literals.entrySet().stream()
+                .map(e -> {
+                    final ICommandNode<? super SOURCE,? super BACKGROUND> built = e.getKey().build();
+                    build2built.put(e.getKey(), built);
+                    return Pair.of(built, e.getValue());
+                })
+                .collect(Reference2ObjectOpenHashMap::new,
+                        (map, pair)->
+                        map.put(pair.getLeft(), pair.getRight()),
+                        (a,b) -> {});
+
+        final @Nonnull Reference2ReferenceOpenHashMap<ICommandNode<? super SOURCE,? super BACKGROUND>,
+                Predicate<? super CommandContext<? extends SOURCE>>> node2predicates = buildPermissionMap(build2built);
+
+        final LiteralsNode<SOURCE, BACKGROUND> node = new LiteralsNode<>(build2literals, node2predicates, optional);
         node.setChecker(funcCheckPermission);
-        literal2NodeMap.forEach((l, n) -> node.addLiteral(l, n.build()));
-        node.setOptional(optional);
-        if(optional){
-            node.setChildNode(defaultChild != null ? defaultChild.build() : null);
-        }
+         if(optional) node.setChildNode(defaultChild != null ? defaultChild.build() : null);
         return node;
     }
 
-    public class LiteralsChoiceInnerBuilder{
-        protected final String[] names;
+    @Nonnull
+    protected Reference2ReferenceOpenHashMap<ICommandNode<? super SOURCE,? super BACKGROUND>,
+            Predicate<? super CommandContext<? extends SOURCE>>> buildPermissionMap(
+                    final @Nonnull Reference2ReferenceOpenHashMap<INodeBuilder<?,?,?>,
+                    ICommandNode<? super SOURCE,? super BACKGROUND>> build2built){
+        return node2predicateMap.entrySet().stream()
+                .map(e -> Pair.of(build2built.get(e.getKey()), e.getValue()))
+                .filter(e -> e.getLeft() != null)
+                .collect(Reference2ReferenceOpenHashMap::new,
+                        (map, pair)->
+                                map.put(pair.getLeft(),pair.getRight()),
+                        (a,b)->{});
+    }
 
-        LiteralsChoiceInnerBuilder(@Nonnull final String... literals){
+    public class LiteralsChoiceInnerBuilder<S extends LiteralsChoiceInnerBuilder<S>>{
+        protected final String[] names;
+        protected Predicate<? super CommandContext<? extends SOURCE>> checker;
+
+        protected LiteralsChoiceInnerBuilder(@Nonnull final String... literals){
             this.names = Objects.requireNonNull(literals);
+            for(final String name: names) if(name.contains(" ") || name.isEmpty()) throw new IllegalArgumentException(name);
         }
 
         @Nonnull
-        public LiteralsNodeBuilder<S,B> then(
-                @Nonnull final INodeBuilder<? super S,? super B,? extends ICommandNode<? super S,? super B>> nodeBuilder){
+        @SuppressWarnings("unchecked")
+        public S require(@Nonnull final Predicate<? super CommandContext<? extends SOURCE>> funcCheckPermission) {
+            if(this.checker == REJECT_ALL) return (S) this;
+            this.checker = PermitNode.combinePredicates(this.checker, funcCheckPermission);
+            return (S) this;
+        }
+
+        @Nonnull
+        @SuppressWarnings("unchecked")
+        public SELF then(@Nonnull final INodeBuilder<? super SOURCE,? super BACKGROUND,
+                ? extends ICommandNode<? super SOURCE,? super BACKGROUND>> nodeBuilder){
             Arrays.stream(names).forEach(name -> literal2NodeMap.put(name,nodeBuilder));
-            return LiteralsNodeBuilder.this;
+            if(checker != null) node2predicateMap.put(nodeBuilder, checker);
+            return (SELF) LiteralsNodeBuilder.this;
         }
     }
 }

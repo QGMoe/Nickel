@@ -82,7 +82,7 @@ public abstract class SmartSplitNodeBuilder<SOURCE, BACKGROUND, SELF extends Sma
 
     /**
      * 定义当{@link SmartSplitNode} 的所有智能节点匹配失败时，默认运行的逻辑。
-     * 该方法会将默认节点设置为一个执行节点，并覆盖在此之前执行的 {@link #defaultAs(INodeBuilder)} 定义的构建器。
+     * 该方法会将默认节点设置为一个执行节点，并覆盖在此之前执行的 {@link #fallback(INodeBuilder)} 定义的构建器。
      * @param func 默认运行的逻辑。
      * @return {@link SmartSplitNodeBuilder}自身
      */
@@ -101,7 +101,7 @@ public abstract class SmartSplitNodeBuilder<SOURCE, BACKGROUND, SELF extends Sma
      */
     @Nonnull
     @SuppressWarnings("unchecked")
-    public SELF defaultAs(@Nonnull final INodeBuilder<? super SOURCE,? super BACKGROUND,
+    public SELF fallback(@Nonnull final INodeBuilder<? super SOURCE,? super BACKGROUND,
             ? extends ICommandNode<? super SOURCE,? super BACKGROUND>> node){
         defaultBuilder = node;
         return (SELF) this;

@@ -56,7 +56,7 @@ public final class NickelAPI{
     public final static String NAME = "NickelAPI";
     public final static Logger LOGGER = LogManager.getLogger(NAME);
     public final static SimpleNetworkWrapper CHANNEL = NetworkRegistry.INSTANCE.newSimpleChannel(MODID+":network");
-    public final static VersionRange ACCEPT_REMOTE_VERSION = VersionParser.parseRange("[0.2.0-alpha.1,"+VERSION_NAME+"]");
+    public final static VersionRange ACCEPT_REMOTE_VERSION = VersionParser.parseRange(versionRangeOf("0.2.0-alpha.1",VERSION_NAME));
 
     @Mod.EventHandler
     public void onPreInit(final FMLPreInitializationEvent event){
@@ -77,5 +77,11 @@ public final class NickelAPI{
     public boolean checkConnection(final @Nonnull Map<String, String> remoteMods, final @Nonnull Side remoteSide) {
         final String ver = remoteMods.get(MODID);
         return ver == null || ACCEPT_REMOTE_VERSION.containsVersion(new DefaultArtifactVersion(ver));
+    }
+
+    @Nonnull
+    private static String versionRangeOf(@Nonnull final String l,@Nonnull final String r){
+        if(l.equals(r)) return String.format("[%s]", l);
+        else return String.format("[%s,%s]",l,r);
     }
 }

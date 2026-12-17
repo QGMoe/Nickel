@@ -38,7 +38,7 @@ import javax.annotation.Nullable;
  */
 public abstract class NoSplitNodeBuilder<SOURCE, BACKGROUND,
         NODE extends NoSplitNode<SOURCE, BACKGROUND>,
-        SELF extends NoSplitNodeBuilder<SOURCE, BACKGROUND, NODE, SELF>> implements INodeBuilder<SOURCE, BACKGROUND, NODE> {
+        SELF extends NoSplitNodeBuilder<SOURCE, BACKGROUND, NODE, SELF>>{
     protected INodeBuilder<? super SOURCE,? super BACKGROUND, ? extends ICommandNode<? super SOURCE,? super BACKGROUND>> childNode;
     protected ICommandNode<? super SOURCE,? super BACKGROUND> bakedChildNode;
 
@@ -59,4 +59,12 @@ public abstract class NoSplitNodeBuilder<SOURCE, BACKGROUND,
     protected void ensureFirstChild(){
         if(this.childNode != null || bakedChildNode != null) throw new IllegalStateException("This node has a child node installed already!");
     }
+
+    @Nonnull
+    public abstract NODE build();
+
+    public abstract static class Outer<SOURCE, BACKGROUND,
+            NODE extends NoSplitNode<SOURCE, BACKGROUND>,
+            SELF extends Outer<SOURCE, BACKGROUND, NODE, SELF>>
+            extends NoSplitNodeBuilder<SOURCE, BACKGROUND, NODE, SELF> implements INodeBuilder<SOURCE, BACKGROUND, NODE>{}
 }

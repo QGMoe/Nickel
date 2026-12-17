@@ -36,8 +36,8 @@ import javax.annotation.Nullable;
 /**
  * @author QiguaiAAAA
  */
-public class RelayExecuteNodeBuilder<SOURCE, BACKGROUND, SELF extends RelayExecuteNodeBuilder<SOURCE, BACKGROUND, SELF>>
-        extends NoSplitNodeBuilder<SOURCE, BACKGROUND, RelayLogicNode<SOURCE, BACKGROUND>, RelayExecuteNodeBuilder<SOURCE, BACKGROUND, SELF>> {
+public class RelayLogicNodeBuilder<SOURCE, BACKGROUND, SELF extends RelayLogicNodeBuilder<SOURCE, BACKGROUND, SELF>>
+        extends NoSplitNodeBuilder.Outer<SOURCE, BACKGROUND, RelayLogicNode<SOURCE, BACKGROUND>, RelayLogicNodeBuilder<SOURCE, BACKGROUND, SELF>> {
 
     protected @Nullable CommandLogic<? super SOURCE> funcPrepare = null;
     protected @Nullable CommandLogic<? super SOURCE> funcBefore = null;

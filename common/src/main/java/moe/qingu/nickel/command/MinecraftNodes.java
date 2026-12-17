@@ -33,6 +33,7 @@ import moe.qingu.nickel.command.builder.command.ServerCommandBuilder;
 import moe.qingu.nickel.command.builder.functional.PrinterNodeBuilder;
 import moe.qingu.nickel.command.builder.functional.RunCommandNodeBuilder;
 import moe.qingu.nickel.command.builder.literal.ForgeLiteralNodeBuilder;
+import moe.qingu.nickel.command.builder.literal.ForgeLiteralsNodeBuilder;
 import moe.qingu.nickel.command.builder.parameter.FastParameterNodeBuilder;
 import moe.qingu.nickel.command.builder.parameter.minecraft.EntitySelectorNodeBuilder;
 import moe.qingu.nickel.command.builder.parameter.minecraft.ItemStackNodeBuilder;
@@ -199,6 +200,19 @@ public class MinecraftNodes<SOURCE extends McCommandSource, BACKGROUND extends M
         @Override
         public <S extends SOURCE,B extends BACKGROUND> ForgeLiteralNodeBuilder<S, B> literal(@Nonnull String name){
             return new ForgeLiteralNodeBuilder<>(name);
+        }
+
+        @Nonnull
+        @Override
+        public <S extends SOURCE, B extends BACKGROUND> ForgeLiteralsNodeBuilder<S, B> literals() {
+            return new ForgeLiteralsNodeBuilder<>();
+        }
+
+        @Nonnull
+        @Override
+        public <S extends SOURCE, B extends BACKGROUND>
+        ForgeLiteralsNodeBuilder<S, B>.ForgeLiteralsChoiceInnerBuilder<?> literals(@Nonnull final String... names) {
+            return this.<S,B>literals().when(names);
         }
 
         @Nonnull

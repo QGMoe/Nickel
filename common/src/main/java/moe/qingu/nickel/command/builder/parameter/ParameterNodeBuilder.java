@@ -53,7 +53,7 @@ import java.util.stream.Stream;
 public abstract class ParameterNodeBuilder<SOURCE, BACKGROUND, PARA,
         TYPE extends ParameterNode<PARA, SOURCE, BACKGROUND>,
         SELF extends ParameterNodeBuilder<SOURCE, BACKGROUND, PARA, TYPE, SELF>>
-        extends NoSplitNodeBuilder<SOURCE,BACKGROUND,TYPE, SELF> implements ArgumentTypeSource<PARA> {
+        extends NoSplitNodeBuilder.Outer<SOURCE,BACKGROUND,TYPE, SELF> implements ArgumentTypeSource<PARA> {
     public static final DirectSuggestor.Static<?> USE_DEFAULT_SUGGESTOR = DirectSuggestor.of("");
     public static final ParameterNode.DefaultParser<?,Object> USE_DEFAULT_PARSER =
             (node,context) -> null;
@@ -93,14 +93,14 @@ public abstract class ParameterNodeBuilder<SOURCE, BACKGROUND, PARA,
 
     @SuppressWarnings("unchecked")
     @Nonnull
-    public SELF defaultAs(@Nonnull final ParameterNode.DefaultParser<PARA,? super SOURCE> parser) {
+    public SELF fallback(@Nonnull final ParameterNode.DefaultParser<PARA,? super SOURCE> parser) {
         this.parser = parser;
         return (SELF) this;
     }
 
     @Nonnull
     @SuppressWarnings("unchecked")
-    public SELF defaultAs(@Nonnull final PARA defaultValue){
+    public SELF fallback(@Nonnull final PARA defaultValue){
         this.parser = (node, context) -> defaultValue;
         return (SELF) this;
     }

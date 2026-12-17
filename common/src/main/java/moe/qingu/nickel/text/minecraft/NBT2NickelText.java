@@ -49,7 +49,7 @@ public final class NBT2NickelText {
     @Nonnull
     public static Text readText(final @Nullable NBTTagCompound compound){
         if(compound == null) return new PlainText("", TextStyle.EMPTY);
-        final @Nonnull TextStyle style = readStyle(compound);
+        final @Nonnull TextStyle style = readStyle(compound.getCompoundTag("style"));
         if(compound.hasKey("key")) return readTranslatableText(compound, style);
         else return readPlainText(compound, style);
     }

@@ -34,11 +34,9 @@ import moe.qingu.nickel.command.source.McServerCommandSource;
 import javax.annotation.Nonnull;
 import java.util.function.Predicate;
 
-import static moe.qingu.nickel.command.node.functional.PermitNode.*;
-
 public class ForgeLiteralNodeBuilder<SOURCE extends McServerCommandSource, BACKGROUND>
         extends LiteralNodeBuilder<SOURCE, BACKGROUND, ForgeLiteralNodeBuilder<SOURCE, BACKGROUND>>{
-    protected ForgePermissionBuilder<ForgeLiteralNodeBuilder<SOURCE, BACKGROUND>> builder = new ForgePermissionBuilder<>(this);
+    protected final ForgePermissionBuilder<ForgeLiteralNodeBuilder<SOURCE, BACKGROUND>> builder = new ForgePermissionBuilder<>(this);
 
     public ForgeLiteralNodeBuilder(@Nonnull final String name) {
         super(name);
@@ -73,19 +71,6 @@ public class ForgeLiteralNodeBuilder<SOURCE extends McServerCommandSource, BACKG
     @Nonnull
     @Override
     protected Predicate<? super CommandContext<? extends SOURCE>> buildPermitPredicate(){
-        builder.doRegisterPermissions();
-        if(funcCheckPermission == REJECT_ALL) return REJECT_ALL;
-        Predicate<? super CommandContext<? extends SOURCE>> permitFunc = funcCheckPermission;
-        if(builder.requiredPermissionLevel>=0){
-            permitFunc = combinePredicates(permitFunc,buildPermitByLevel());
-        }
-        permitFunc = combinePredicates(permitFunc, builder.buildPermissionPredicateCTX());
-        return permitFunc;
-    }
-
-    @Nonnull
-    protected final Predicate<? super CommandContext<? extends SOURCE>> buildPermitByLevel(){
-        return (ctx) ->
-                ctx.source.getSender().canUseCommand(builder.requiredPermissionLevel,ctx.source.getCommand().getName());
+        return builder.buildPredicateCTX(this.funcCheckPermission);
     }
 }

@@ -193,7 +193,6 @@ public abstract class ParameterNode<P,S,B> extends NoSplitNode<S,B>
         this.comment = comment;
     }
 
-    @Override
     public void setOptional(boolean optional) {
         this.optional = optional;
     }

@@ -50,11 +50,19 @@ public class PermitNode<S,B> extends NoSplitNode<S,B> {
 
     protected @Nonnull Predicate<? super CommandContext<? extends S>> checker = REJECT_ALL;
 
+    @Nonnull
+    public static <S> Predicate<? super CommandContext<? extends S>> combinePredicates(
+            @Nonnull final Predicate<? super CommandContext<? extends S>> current,
+            @Nullable final Predicate<? super CommandContext<? extends S>> toBeCombined){
+        if(toBeCombined == null) return current;
+        return current == PERMIT_ALL?toBeCombined: ctx-> current.test(ctx) && toBeCombined.test(ctx);
+    }
+
     public void setChecker(@Nonnull final Predicate<? super CommandContext<? extends S>> predicate) {
         this.checker = Objects.requireNonNull(predicate);
     }
 
-    public boolean checkPermission(@Nonnull final CommandContext<? extends S> context) {
+    protected boolean checkPermission(@Nonnull final CommandContext<? extends S> context) {
         return checker.test(context);
     }
 

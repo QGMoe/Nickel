@@ -44,6 +44,9 @@ import java.util.function.BiPredicate;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
+import static moe.qingu.nickel.command.node.functional.PermitNode.REJECT_ALL;
+import static moe.qingu.nickel.command.node.functional.PermitNode.combinePredicates;
+
 public final class ForgePermissionBuilder<P> {
     public static final BiPredicate<MinecraftServer, ICommandSender> PASS_IF_NOT_PLAYER =
             (server, sender) -> !(sender instanceof EntityPlayer);
@@ -95,6 +98,25 @@ public final class ForgePermissionBuilder<P> {
             };
             return passIfNotPlayer? PASS_IF_NOT_PLAYER.or(checkNodePermissions):PASS_IF_PLAYER.and(checkNodePermissions);
         }return null;
+    }
+
+    @Nonnull
+    public <SOURCE extends McCommandSource> Predicate<? super CommandContext<? extends SOURCE>> buildPredicateCTX(
+            final @Nonnull Predicate<? super CommandContext<? extends SOURCE>> base
+    ){
+        doRegisterPermissions();
+        if(base == REJECT_ALL) return REJECT_ALL;
+        Predicate<? super CommandContext<? extends SOURCE>> permitFunc = base;
+        permitFunc = combinePredicates(permitFunc, buildLevelPredicateCTX());
+        permitFunc = combinePredicates(permitFunc, buildPermissionPredicateCTX());
+        return permitFunc;
+    }
+
+    @Nullable
+    public <SOURCE extends McCommandSource> Predicate<? super CommandContext<? extends SOURCE>> buildLevelPredicateCTX(){
+        if(requiredPermissionLevel <= 0) return null;
+        return (ctx) ->
+                ctx.source.getSender().canUseCommand(requiredPermissionLevel,ctx.source.getCommand().getName());
     }
 
     @Nullable

@@ -27,6 +27,7 @@
 
 package moe.qingu.nickel.command.node.literal;
 
+import it.unimi.dsi.fastutil.objects.*;
 import moe.qingu.nickel.command.context.CommandContext;
 import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.exception.NickelPermissionException;
@@ -49,6 +50,7 @@ import moe.qingu.nickel.command.utils.SplitCommandBranch;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.util.*;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 import static moe.qingu.nickel.text.Texts.plain;
@@ -67,31 +69,52 @@ import static moe.qingu.nickel.text.Texts.translation;
  * @author QGMoe
  */
 public class LiteralsNode<S,B> extends PermitNode<S,B> implements IOptionalNode<S,B>, ISmartNode<S,B>, IDocumentaryNode<S,B> {
-    protected final Map<String, ICommandNode<? super S,? super B>> literal2Node = new LinkedHashMap<>();
-    protected final Map<ICommandNode<? super S,? super B>, CommandBranch> literal2Branch = new HashMap<>();
+    protected final Object2ReferenceMap<String,ICommandNode<? super S,? super B>> literal2Node = new Object2ReferenceOpenHashMap<>();
+    protected final Reference2ReferenceMap<ICommandNode<? super S,? super B>, CommandBranch> node2Branch = new Reference2ReferenceOpenHashMap<>();
+    protected final Reference2ReferenceMap<ICommandNode<? super S,? super B>, Predicate<? super CommandContext<? extends S>>> node2Predicate = new Reference2ReferenceOpenHashMap<>();
 
-    protected boolean optional;
+    protected final boolean optional;
     protected SplitCommandBranch curBranch;
 
-    public void addLiteral(@Nonnull final String literal,@Nonnull final ICommandNode<? super S,? super B> node){
-        literal2Node.put(literal,node);
+    public LiteralsNode(final @Nonnull Map<? extends ICommandNode<? super S,? super B>, Set<String>> node2literals,
+                        final @Nonnull Map<? extends ICommandNode<? super S,? super B>, Predicate<? super CommandContext<? extends S>>> node2predicate,
+                        final boolean optional) {
+        this.optional = optional;
+        node2literals.forEach((n, s)-> s.forEach(l -> {
+            if(literal2Node.containsKey(l)) throw new IllegalArgumentException("duplicated key "+l);
+            literal2Node.put(l, n);
+        }));
+        node2predicate.forEach(node2Predicate::put);
+    }
+
+    @SuppressWarnings("BooleanMethodIsAlwaysInverted")
+    protected boolean checkPermission(@Nonnull final CommandContext<? extends S> context,
+                                      @Nullable final ICommandNode<? super S,? super B> node) {
+        if(node == null) return true;
+        final @Nullable Predicate<? super CommandContext<? extends S>> predicate = node2Predicate.get(node);
+        if(predicate != null) return predicate.test(context);
+        else return true;
     }
 
     @Override
     public void execute(@Nonnull final InputReader<? extends S> input, @Nonnull final ExecuteContext<? extends S> context) throws NickelException {
         if(!checkPermission(context)) throw new NickelPermissionException();
-        final ICommandNode<? super S,? super B> node;
+
+        final @Nullable ICommandNode<? super S,? super B> node;
         if(!input.isRemainingEmpty()){
             node = literal2Node.get(input.readToken());
-        }else if(!isOptional()) throw new NickelSyntaxException(curBranch,this);
+        }else if(!optional) throw new NickelSyntaxException(curBranch,this);
         else node = childNode;
+
+        if(!checkPermission(context, node)) throw new NickelPermissionException();
+
         if(node != null){
-            final CommandBranch branch = literal2Branch.get(node);
+            final @Nullable CommandBranch branch = node2Branch.get(node);
             if(branch == null || branch == curBranch) context.enter(node);
-            else try(final CommandContext.ContextStack<?> ignored = context.enter(literal2Branch.get(node))){
+            else try(final @Nonnull CommandContext.ContextStack<?> ignored = context.enter(branch)){
                 context.enter(node);
             }
-        }else if(isOptional()) throw new NickelCommandException(curBranch)
+        }else if(optional) throw new NickelCommandException(curBranch)
                 .withSource(this)
                 .withAppendix(translation("nickel.command.literals.exception.default"));
         else throw new NickelSyntaxException(curBranch,this);
@@ -102,6 +125,7 @@ public class LiteralsNode<S,B> extends PermitNode<S,B> implements IOptionalNode<
     public Suggestion suggest(@Nonnull final InputReader<? extends S> input,
                               @Nonnull final SuggestContext<? extends S,? extends B> context) throws NickelException {
         if(!checkPermission(context)) return null;
+
         if(!input.isRemainingEmpty()){
             final String token = input.readToken();
             if(!input.canRead()){
@@ -109,23 +133,18 @@ public class LiteralsNode<S,B> extends PermitNode<S,B> implements IOptionalNode<
                         .filter(literal -> literal.startsWith(token))
                         .collect(Collectors.toList()));
             }else {
-                ICommandNode<? super S,? super B> nextNode = literal2Node.get(token);
-                if(nextNode == null && isOptional()) nextNode = childNode;
-                if(nextNode == null) return null;
-                final CommandBranch branch = literal2Branch.get(nextNode);
+                @Nullable ICommandNode<? super S,? super B> nextNode = literal2Node.get(token);
+                if(nextNode == null && optional) nextNode = childNode;
+
+                if(nextNode == null || !checkPermission(context, nextNode)) return null;
+
+                final @Nullable CommandBranch branch = node2Branch.get(nextNode);
                 if(branch == null || branch == curBranch) return context.enter(nextNode);
-                else try(final CommandContext.ContextStack<?> ignored = context.enter(literal2Branch.get(nextNode))){
+                else try(final @Nonnull CommandContext.ContextStack<?> ignored = context.enter(branch)){
                     return context.enter(nextNode);
                 }
             }
-        }else {
-            return new Suggestion(this, new ArrayList<>(literal2Node.keySet()));
-        }
-    }
-
-    @Override
-    public void setOptional(boolean optional) {
-        this.optional = optional;
+        }else return new Suggestion(this, new ArrayList<>(literal2Node.keySet()));
     }
 
     @Override
@@ -136,25 +155,32 @@ public class LiteralsNode<S,B> extends PermitNode<S,B> implements IOptionalNode<
     @Override
     public boolean claims(@Nonnull final InputReader<? extends S> input) {
         if(!input.isRemainingEmpty()) return literal2Node.containsKey(input.readToken());
-        else if(isOptional() && childNode != null)
-            if(childNode instanceof ISmartNode) return ((ISmartNode) childNode).claims(input);//检查默认节点是否匹配，注意这时候已经没有还未解析的参数了
-            else return true;//否则认为始终匹配
+        else if(optional && childNode != null)
+            if(childNode instanceof ISmartNode) return ((ISmartNode<? super S,? super B>) childNode).claims(input); //检查默认节点是否匹配，注意这时候已经没有还未解析的参数了
+            else return true; //否则认为始终匹配
         else return false;
     }
 
     @Nonnull
     @Override
-    public CommandBranch branch() {
-        literal2Node.forEach((key, value) -> {
-            if(literal2Branch.containsKey(value)) return;
-            final CommandBranch branch = value.branch();
-            branch.appendDocument(plain(key));
-            literal2Branch.put(value, branch);
+    public SplitCommandBranch branch() {
+        final Reference2ObjectOpenHashMap<ICommandNode<? super S,? super B>, ObjectOpenHashSet<String>> node2literals = new Reference2ObjectOpenHashMap<>();
+        literal2Node.forEach((key, node)->{
+            final @Nonnull ObjectOpenHashSet<String> set = node2literals.computeIfAbsent(node, n -> new ObjectOpenHashSet<>());
+            set.add(key);
         });
-        if(!literal2Branch.containsKey(childNode)) Optional.ofNullable(childNode).map(ICommandNode::branch)
+        node2Branch.clear();
+        node2literals.forEach((n, literals) -> {
+            if(node2Branch.containsKey(n)) return;
+            final CommandBranch branch = n.branch();
+            branch.appendDocument(plain(String.join(IDocumentaryNode.SPLIT_NODE_SPLIT, literals)));
+            node2Branch.put(n, branch);
+        });
+        if(!node2Branch.containsKey(childNode)) Optional.ofNullable(childNode)
+                .map(ICommandNode::branch)
                 .filter(branch -> !branch.isEmpty())
-                .ifPresent(b -> literal2Branch.put(childNode,b));
-        this.curBranch = new SplitCommandBranch(literal2Branch.values());
+                .ifPresent(b -> node2Branch.put(childNode, b));
+        this.curBranch = new SplitCommandBranch(node2Branch.values());
         curBranch.setEndDocument(getDocument());
         return curBranch;
     }
