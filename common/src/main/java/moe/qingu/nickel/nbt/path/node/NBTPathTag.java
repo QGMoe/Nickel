@@ -27,8 +27,8 @@
 
 package moe.qingu.nickel.nbt.path.node;
 
-import moe.qingu.nickel.I18nKeys;
 import moe.qingu.nickel.command.exception.NickelRuntimeException;
+import moe.qingu.nickel.nbt.i18n.NBTPathI18n;
 import moe.qingu.nickel.nbt.matcher.NBTCompoundMatcher;
 import net.minecraft.nbt.NBTBase;
 import net.minecraft.nbt.NBTTagCompound;
@@ -74,10 +74,10 @@ public final class NBTPathTag implements NBTPathModifiableNode, NBTPathProvidabl
                 return 1;
             }
             final @Nonnull NBTBase tag = compound.getTag(key);
-            if(valueFilter != null && !valueFilter.match(tag)) throw new NickelRuntimeException(translation(I18nKeys.NBTPath.SET_TAG_MISVALUE));
+            if(valueFilter != null && !valueFilter.match(tag)) throw new NickelRuntimeException(translation(NBTPathI18n.SET_TAG_MISVALUE));
             compound.setTag(key,replacement.copy());
             return 1;
-        }else throw new NickelRuntimeException(translation(I18nKeys.NBTPath.SET_TAG_MISMATCH));
+        }else throw new NickelRuntimeException(translation(NBTPathI18n.SET_TAG_MISMATCH));
     }
 
     @Override
@@ -88,10 +88,10 @@ public final class NBTPathTag implements NBTPathModifiableNode, NBTPathProvidabl
                 return 0;
             }
             final @Nonnull NBTBase tag = compound.getTag(key);
-            if(valueFilter != null && !valueFilter.match(tag)) throw new NickelRuntimeException(translation(I18nKeys.NBTPath.REMOVE_TAG_MISVALUE));
+            if(valueFilter != null && !valueFilter.match(tag)) throw new NickelRuntimeException(translation(NBTPathI18n.REMOVE_TAG_MISVALUE));
             compound.removeTag(key);
             return 1;
-        }else throw new NickelRuntimeException(translation(I18nKeys.NBTPath.REMOVE_TAG_MISMATCH));
+        }else throw new NickelRuntimeException(translation(NBTPathI18n.REMOVE_TAG_MISMATCH));
     }
 
     @Override
@@ -112,7 +112,7 @@ public final class NBTPathTag implements NBTPathModifiableNode, NBTPathProvidabl
     @Nonnull
     @Override
     public String getLocalName() {
-        return valueFilter == null?I18nKeys.NBTPath.NODE_TAG:I18nKeys.NBTPath.NODE_TAG_COMPOUND;
+        return valueFilter == null? NBTPathI18n.NODE_TAG: NBTPathI18n.NODE_TAG_COMPOUND;
     }
 
     @Nonnull

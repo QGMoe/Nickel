@@ -60,29 +60,33 @@ public final class Decorations {
         return set(decorations, 4, status);
     }
 
-    @Nullable
     public static Boolean bold(final byte decorations){
         return get(decorations, 0);
     }
 
-    @Nullable
     public static Boolean italic(final byte decorations){
         return get(decorations, 1);
     }
 
-    @Nullable
     public static Boolean underlined(final byte decorations){
         return get(decorations, 2);
     }
 
-    @Nullable
     public static Boolean strikethrough(final byte decorations){
         return get(decorations, 3);
     }
 
-    @Nullable
     public static Boolean obfuscated(final byte decorations){
         return get(decorations, 4);
+    }
+
+    public static byte merge(final byte a,final byte b){
+        byte res = a;
+        for(int i=0;i<5;i++){
+            final @Nullable Boolean status = get(a, i);
+            if(status == null) res = set(res, i, get(b, i));
+        }
+        return res;
     }
 
     private static byte set(final byte in, final int loc,final @Nullable Boolean status){

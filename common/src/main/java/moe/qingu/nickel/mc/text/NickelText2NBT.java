@@ -83,7 +83,7 @@ public final class NickelText2NBT {
     public static NBTTagCompound toNBT(final @Nonnull TextStyle style){
         final NBTTagCompound compound = new NBTTagCompound();
         compound.setByte("d",style.decorations);
-        if(style.color != null) compound.setInteger("c", style.color.color);
+        if(style.color != null) compound.setInteger("c", style.color.rgb);
         if(style.onClick != null){
             final NBTTagCompound tag = new NBTTagCompound();
             tag.setInteger("i", style.onClick.actionID);

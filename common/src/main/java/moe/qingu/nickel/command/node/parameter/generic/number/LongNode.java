@@ -27,10 +27,13 @@
 
 package moe.qingu.nickel.command.node.parameter.generic.number;
 
-import moe.qingu.nickel.I18nKeys;
+import moe.qingu.nickel.text.i18n.I18nKeys;
 import moe.qingu.nickel.command.exception.syntax.NickelNumberException;
+import moe.qingu.nickel.command.node.IDocumentaryNode;
+import moe.qingu.nickel.command.utils.CommandBranch;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 
 /**
  * @author QiguaiAAAA
@@ -59,16 +62,72 @@ public class LongNode<S,B> extends NumberNode<Long,S,B> {
     @Override
     @SuppressWarnings("DuplicatedCode")
     protected Long parse(@Nonnull final String arg) throws NickelNumberException {
-        try {
-            final long val = Long.parseLong(arg);
+        return getLongFromToken(currentBranch, this, minValue, maxValue, arg);
+    }
 
-            if(minValue != null && val < minValue)
-                throw new NickelNumberException(currentBranch, this, arg, NickelNumberException.Type.TOO_MIN, minValue);
-            if(maxValue != null && val > maxValue)
-                throw new NickelNumberException(currentBranch, this, arg, NickelNumberException.Type.TOO_MAX, maxValue);
-            return val;
+    public static long getLongFromToken(final @Nonnull CommandBranch branch,
+                                        final @Nonnull IDocumentaryNode<?,?> node,
+                                        final @Nonnull String arg) throws NickelNumberException{
+        try {
+            return Long.parseLong(arg);
         } catch (final @Nonnull NumberFormatException e) {
-            throw new NickelNumberException(currentBranch, this, arg).withCause(e);
+            throw new NickelNumberException(branch, node, arg).withCause(e);
         }
+    }
+
+    public static long getLongFromToken(final @Nonnull CommandBranch branch,
+                                        final @Nonnull IDocumentaryNode<?,?> node,
+                                        final long minValue,
+                                        final long maxValue,
+                                        final @Nonnull String arg) throws NickelNumberException{
+        final long val = getLongFromToken(branch, node, arg);
+
+        if(val < minValue)
+            throw new NickelNumberException(branch, node, arg, NickelNumberException.Type.TOO_MIN, minValue);
+        if(val > maxValue)
+            throw new NickelNumberException(branch, node, arg, NickelNumberException.Type.TOO_MAX, maxValue);
+        return val;
+    }
+
+    public static long getLongFromToken(final @Nonnull CommandBranch branch,
+                                        final @Nonnull IDocumentaryNode<?,?> node,
+                                        final @Nullable Long minValue,
+                                        final int maxValue,
+                                        final @Nonnull String arg) throws NickelNumberException{
+        final long val = getLongFromToken(branch, node, arg);
+
+        if(minValue != null && val < minValue)
+            throw new NickelNumberException(branch, node, arg, NickelNumberException.Type.TOO_MIN, minValue);
+        if(val > maxValue)
+            throw new NickelNumberException(branch, node, arg, NickelNumberException.Type.TOO_MAX, maxValue);
+        return val;
+    }
+
+    public static long getLongFromToken(final @Nonnull CommandBranch branch,
+                                        final @Nonnull IDocumentaryNode<?,?> node,
+                                        final long minValue,
+                                        final @Nullable Long maxValue,
+                                        final @Nonnull String arg) throws NickelNumberException{
+        final long val = getLongFromToken(branch, node, arg);
+        if(val < minValue)
+            throw new NickelNumberException(branch, node, arg, NickelNumberException.Type.TOO_MIN, minValue);
+        if(maxValue != null && val > maxValue)
+            throw new NickelNumberException(branch, node, arg, NickelNumberException.Type.TOO_MAX, maxValue);
+        return val;
+    }
+
+    @SuppressWarnings("DuplicatedCode")
+    public static long getLongFromToken(final @Nonnull CommandBranch branch,
+                                        final @Nonnull IDocumentaryNode<?,?> node,
+                                        final @Nullable Long minValue,
+                                        final @Nullable Long maxValue,
+                                        final @Nonnull String arg) throws NickelNumberException{
+        final long val = getLongFromToken(branch, node, arg);
+
+        if(minValue != null && val < minValue)
+            throw new NickelNumberException(branch, node, arg, NickelNumberException.Type.TOO_MIN, minValue);
+        if(maxValue != null && val > maxValue)
+            throw new NickelNumberException(branch, node, arg, NickelNumberException.Type.TOO_MAX, maxValue);
+        return val;
     }
 }

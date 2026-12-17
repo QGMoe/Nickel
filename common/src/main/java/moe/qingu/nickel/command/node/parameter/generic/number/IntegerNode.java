@@ -27,7 +27,7 @@
 
 package moe.qingu.nickel.command.node.parameter.generic.number;
 
-import moe.qingu.nickel.I18nKeys;
+import moe.qingu.nickel.text.i18n.I18nKeys;
 import moe.qingu.nickel.command.exception.syntax.NickelNumberException;
 import moe.qingu.nickel.command.node.IDocumentaryNode;
 import moe.qingu.nickel.command.utils.CommandBranch;
@@ -67,7 +67,7 @@ public class IntegerNode<S,B> extends NumberNode<Integer,S,B> {
     }
 
     public static int getIntegerFromToken(final @Nonnull CommandBranch branch,
-                                          final @Nonnull IDocumentaryNode node,
+                                          final @Nonnull IDocumentaryNode<?,?> node,
                                           final @Nonnull String arg) throws NickelNumberException{
         try {
             return Integer.parseInt(arg);
@@ -77,7 +77,48 @@ public class IntegerNode<S,B> extends NumberNode<Integer,S,B> {
     }
 
     public static int getIntegerFromToken(final @Nonnull CommandBranch branch,
-                                          final @Nonnull IDocumentaryNode node,
+                                          final @Nonnull IDocumentaryNode<?,?> node,
+                                          final int minValue,
+                                          final int maxValue,
+                                          final @Nonnull String arg) throws NickelNumberException{
+        final int val = getIntegerFromToken(branch, node, arg);
+
+        if(val < minValue)
+            throw new NickelNumberException(branch, node, arg, NickelNumberException.Type.TOO_MIN, minValue);
+        if(val > maxValue)
+            throw new NickelNumberException(branch, node, arg, NickelNumberException.Type.TOO_MAX, maxValue);
+        return val;
+    }
+
+    public static int getIntegerFromToken(final @Nonnull CommandBranch branch,
+                                          final @Nonnull IDocumentaryNode<?,?> node,
+                                          final @Nullable Integer minValue,
+                                          final int maxValue,
+                                          final @Nonnull String arg) throws NickelNumberException{
+        final int val = getIntegerFromToken(branch, node, arg);
+
+        if(minValue != null && val < minValue)
+            throw new NickelNumberException(branch, node, arg, NickelNumberException.Type.TOO_MIN, minValue);
+        if(val > maxValue)
+            throw new NickelNumberException(branch, node, arg, NickelNumberException.Type.TOO_MAX, maxValue);
+        return val;
+    }
+
+    public static int getIntegerFromToken(final @Nonnull CommandBranch branch,
+                                          final @Nonnull IDocumentaryNode<?,?> node,
+                                          final int minValue,
+                                          final @Nullable Integer maxValue,
+                                          final @Nonnull String arg) throws NickelNumberException{
+        final int val = getIntegerFromToken(branch, node, arg);
+        if(val < minValue)
+            throw new NickelNumberException(branch, node, arg, NickelNumberException.Type.TOO_MIN, minValue);
+        if(maxValue != null && val > maxValue)
+            throw new NickelNumberException(branch, node, arg, NickelNumberException.Type.TOO_MAX, maxValue);
+        return val;
+    }
+
+    public static int getIntegerFromToken(final @Nonnull CommandBranch branch,
+                                          final @Nonnull IDocumentaryNode<?,?> node,
                                           final @Nullable Integer minValue,
                                           final @Nullable Integer maxValue,
                                           final @Nonnull String arg) throws NickelNumberException{

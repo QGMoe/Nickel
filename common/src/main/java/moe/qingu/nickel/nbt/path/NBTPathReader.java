@@ -27,8 +27,9 @@
 
 package moe.qingu.nickel.nbt.path;
 
-import moe.qingu.nickel.I18nKeys;
+import moe.qingu.nickel.text.i18n.I18nKeys;
 import moe.qingu.nickel.command.exception.NickelException;
+import moe.qingu.nickel.nbt.i18n.NBTPathI18n;
 import moe.qingu.nickel.reader.InputReader;
 import moe.qingu.nickel.nbt.SNBTReader;
 import moe.qingu.nickel.nbt.matcher.NBTMatcher;
@@ -56,7 +57,7 @@ public class NBTPathReader extends SNBTReader {
 
     @Nonnull
     public final NBTPath readPath(final @Nonnull NBTPath path) throws NickelException {
-        if(!input.canRead()) return input.panic(input.getCursor(), I18nKeys.NBTPath.EOF);
+        if(!input.canRead()) return input.panic(input.getCursor(), NBTPathI18n.EOF);
         switch (input.peek()){
             case '{': {
                 readPathCompound(path);
@@ -88,13 +89,13 @@ public class NBTPathReader extends SNBTReader {
         input.unread();
         final int begin = input.getCursor();
         path.append(new NBTPathCompound(NBTMatcher.toMatcher(readCompound())));
-        if(path.length()>1) input.panic(begin,I18nKeys.NBTPath.compoundMisplace(path.length()));
+        if(path.length()>1) input.panic(begin, NBTPathI18n.compoundMisplace(path.length()));
     }
 
     public final void readPathArray(final @Nonnull NBTPath path) throws NickelException {
         expect('[');
         input.skipWhitespaces();
-        if(!input.canRead()) input.panic(input.getCursor(),I18nKeys.NBTPath.LIST_OR_ARR_NO_CLOSE);
+        if(!input.canRead()) input.panic(input.getCursor(), NBTPathI18n.LIST_OR_ARR_NO_CLOSE);
         switch (input.peek()){
             case '{':{
                 final NBTTagCompound compound = readCompound();
@@ -118,25 +119,25 @@ public class NBTPathReader extends SNBTReader {
         input.skipWhitespaces();
         final int begin = input.getCursor();
         final String key;
-        if(!input.canRead()) input.panic(begin,translation(I18nKeys.NBTPath.EXPECT_TAG_NAME));
+        if(!input.canRead()) input.panic(begin,translation(NBTPathI18n.EXPECT_TAG_NAME));
         if(input.peek() == '"' || input.peek() == '\'') key = input.readString();
         else key = readUnquotedPathString();
         if(input.canRead() && input.peek() == '('){
             readPathMethod(begin,key,path);
             return;
         }
-        if(begin == input.getCursor() || key.isEmpty()) input.panic(begin,translation(I18nKeys.NBTPath.EMPTY_TAG_NAME));
+        if(begin == input.getCursor() || key.isEmpty()) input.panic(begin,translation(NBTPathI18n.EMPTY_TAG_NAME));
         if(!input.canRead() || input.peek() != '{') path.append(new NBTPathTag(key,null));
         else path.append(new NBTPathTag(key,NBTMatcher.toMatcher(readCompound())));
     }
 
     public final void readPathMethod(final int begin,final String name,final @Nonnull NBTPath path) throws NickelException{
-        if(begin == input.getCursor() || name.isEmpty()) input.panic(begin,translation(I18nKeys.NBTPath.EMPTY_METHOD_NAME));
+        if(begin == input.getCursor() || name.isEmpty()) input.panic(begin,translation(NBTPathI18n.EMPTY_METHOD_NAME));
         final List<NBTBase> args = readFunctionArguments();
         try {
             path.append(new NBTPathMethodNode(begin,input,name,args.toArray(new NBTBase[0])));
         } catch (final @Nonnull NoSuchMethodException e) {
-            input.panic(begin,I18nKeys.NBTPath.methodUndefined(name,args));
+            input.panic(begin, NBTPathI18n.methodUndefined(name,args));
         }
     }
 

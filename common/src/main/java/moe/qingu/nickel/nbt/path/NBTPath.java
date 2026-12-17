@@ -27,8 +27,8 @@
 
 package moe.qingu.nickel.nbt.path;
 
-import moe.qingu.nickel.I18nKeys;
 import moe.qingu.nickel.command.exception.NickelRuntimeException;
+import moe.qingu.nickel.nbt.i18n.NBTPathI18n;
 import moe.qingu.nickel.nbt.path.node.*;
 import moe.qingu.nickel.text.style.TextColor;
 import net.minecraft.nbt.NBTBase;
@@ -76,10 +76,10 @@ public final class NBTPath {
     }
 
     public int set(final @Nonnull NBTTagCompound compound,final @Nonnull NBTBase tag,final boolean allowMulti) throws NickelRuntimeException {
-        if(this.nodes.isEmpty()) throw new NickelRuntimeException(translation(I18nKeys.NBTPath.SET_EMPTY));
+        if(this.nodes.isEmpty()) throw new NickelRuntimeException(translation(NBTPathI18n.SET_EMPTY));
         final List<NBTBase> nbt = resolveParents(compound);
-        if(nbt.isEmpty()) throw new NickelRuntimeException(translation(I18nKeys.NBTPath.SET_NOT_FOUND));
-        else if(!allowMulti && nbt.size() >1) throw new NickelRuntimeException(translation(I18nKeys.NBTPath.SET_FOUND_MULTI));
+        if(nbt.isEmpty()) throw new NickelRuntimeException(translation(NBTPathI18n.SET_NOT_FOUND));
+        else if(!allowMulti && nbt.size() >1) throw new NickelRuntimeException(translation(NBTPathI18n.SET_FOUND_MULTI));
         final NBTPathNode last = nodes.get(nodes.size()-1);
         int res = 0;
         if(last instanceof NBTPathModifiableNode)
@@ -89,15 +89,15 @@ public final class NBTPath {
                 }catch (final NickelRuntimeException e){
                     if(!allowMulti) throw e;
                 }
-        else throw new NickelRuntimeException(translation(I18nKeys.NBTPath.SET_UNSUPPORTED,translation(last.getLocalName()).color(TextColor.GOLD)));
+        else throw new NickelRuntimeException(translation(NBTPathI18n.SET_UNSUPPORTED,translation(last.getLocalName()).color(TextColor.GOLD)));
         return res;
     }
 
     public int insert(final @Nonnull NBTTagCompound compound,final @Nonnull NBTBase tag,final boolean allowMulti) throws NickelRuntimeException{
-        if(this.nodes.isEmpty()) throw new NickelRuntimeException(translation(I18nKeys.NBTPath.INSERT_EMPTY));
+        if(this.nodes.isEmpty()) throw new NickelRuntimeException(translation(NBTPathI18n.INSERT_EMPTY));
         final List<NBTBase> nbt = resolveParents(compound);
-        if(nbt.isEmpty()) throw new NickelRuntimeException(translation(I18nKeys.NBTPath.INSERT_NOT_FOUND));
-        else if(!allowMulti && nbt.size() >1) throw new NickelRuntimeException(translation(I18nKeys.NBTPath.INSERT_FOUND_MULTI));
+        if(nbt.isEmpty()) throw new NickelRuntimeException(translation(NBTPathI18n.INSERT_NOT_FOUND));
+        else if(!allowMulti && nbt.size() >1) throw new NickelRuntimeException(translation(NBTPathI18n.INSERT_FOUND_MULTI));
         final NBTPathNode last = nodes.get(nodes.size()-1);
         int res = 0;
         if(last instanceof NBTPathIndex)
@@ -107,15 +107,15 @@ public final class NBTPath {
                 }catch (final NickelRuntimeException e){
                     if(!allowMulti) throw e;
                 }
-        else throw new NickelRuntimeException(translation(I18nKeys.NBTPath.INSERT_UNSUPPORTED,translation(last.getLocalName()).color(TextColor.GOLD)));
+        else throw new NickelRuntimeException(translation(NBTPathI18n.INSERT_UNSUPPORTED,translation(last.getLocalName()).color(TextColor.GOLD)));
         return res;
     }
 
     public int remove(final @Nonnull NBTTagCompound compound,final boolean allowMulti) throws NickelRuntimeException {
-        if(this.nodes.isEmpty()) throw new NickelRuntimeException(translation(I18nKeys.NBTPath.REMOVE_EMPTY));
+        if(this.nodes.isEmpty()) throw new NickelRuntimeException(translation(NBTPathI18n.REMOVE_EMPTY));
         final List<NBTBase> nbt = resolveParents(compound);
-        if(nbt.isEmpty()) throw new NickelRuntimeException(translation(I18nKeys.NBTPath.REMOVE_NOT_FOUND));
-        else if(!allowMulti && nbt.size() >1) throw new NickelRuntimeException(translation(I18nKeys.NBTPath.REMOVE_MULTI_FOUND));
+        if(nbt.isEmpty()) throw new NickelRuntimeException(translation(NBTPathI18n.REMOVE_NOT_FOUND));
+        else if(!allowMulti && nbt.size() >1) throw new NickelRuntimeException(translation(NBTPathI18n.REMOVE_MULTI_FOUND));
         final NBTPathNode last = nodes.get(nodes.size()-1);
         int res = 0;
         if(last instanceof NBTPathModifiableNode)
@@ -125,7 +125,7 @@ public final class NBTPath {
                 }catch (final NickelRuntimeException e){
                     if(!allowMulti) throw e;
                 }
-        else throw new NickelRuntimeException(translation(I18nKeys.NBTPath.REMOVE_UNSUPPORTED,translation(last.getLocalName()).color(TextColor.GOLD)));
+        else throw new NickelRuntimeException(translation(NBTPathI18n.REMOVE_UNSUPPORTED,translation(last.getLocalName()).color(TextColor.GOLD)));
         return res;
     }
 

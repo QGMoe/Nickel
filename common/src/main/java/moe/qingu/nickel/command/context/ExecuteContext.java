@@ -32,7 +32,6 @@ import moe.qingu.nickel.command.node.ICommandNode;
 import moe.qingu.nickel.command.argument.Argument;
 import moe.qingu.nickel.command.argument.ArgumentTypeSource;
 import moe.qingu.nickel.reader.InputReader;
-import net.minecraft.util.math.BlockPos;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -94,20 +93,20 @@ public final class ExecuteContext<S> extends CommandContext<S>{
         return arg.cast(contexts.computeIfAbsent(arg.id, OnNoContextFound));
     }
 
-    public float getFloat(@Nonnull String key){
+    //
+    // Helper Methods
+    //
+
+    public float getFloat(@Nonnull final String key){
         return (float) contexts.get(key);
     }
 
-    public double getDouble(@Nonnull String key){
+    public double getDouble(@Nonnull final String key){
         return (double) contexts.get(key);
     }
 
-    public int getInt(@Nonnull String key){
+    public int getInt(@Nonnull final String key){
         return (int) contexts.get(key);
-    }
-
-    public BlockPos getBlockPos(@Nonnull String key){
-        return (BlockPos) contexts.get(key);
     }
 
     @Nonnull

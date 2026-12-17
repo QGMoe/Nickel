@@ -28,8 +28,8 @@
 package moe.qingu.nickel.nbt.path.node;
 
 import com.google.common.collect.Lists;
-import moe.qingu.nickel.I18nKeys;
 import moe.qingu.nickel.command.exception.NickelRuntimeException;
+import moe.qingu.nickel.nbt.i18n.NBTPathI18n;
 import moe.qingu.nickel.nbt.NBTUtils;
 import net.minecraft.nbt.*;
 import net.minecraftforge.common.util.Constants;
@@ -55,7 +55,7 @@ public final class NBTPathAll implements NBTPathModifiableNode, NBTPathProvidabl
     @Nonnull
     @Override
     public String getLocalName() {
-        return I18nKeys.NBTPath.NODE_ALL;
+        return NBTPathI18n.NODE_ALL;
     }
 
     @Override
@@ -90,29 +90,29 @@ public final class NBTPathAll implements NBTPathModifiableNode, NBTPathProvidabl
             while (size-->0) list.appendTag(replacement.copy());
             return list.tagCount();
         }else if(base instanceof NBTTagByteArray){
-            if(replacement.getId() != Constants.NBT.TAG_BYTE) throw new NickelRuntimeException(translation(I18nKeys.NBTPath.SET_ALL_NO_BYTE));
+            if(replacement.getId() != Constants.NBT.TAG_BYTE) throw new NickelRuntimeException(translation(NBTPathI18n.SET_ALL_NO_BYTE));
             final byte[] arr = ((NBTTagByteArray)base).getByteArray();
             Arrays.fill(arr, ((NBTTagByte)replacement).getByte());
             return arr.length;
         }else if(base instanceof NBTTagIntArray){
-            if(replacement.getId() != 0 && replacement.getId() > Constants.NBT.TAG_INT) throw new NickelRuntimeException(translation(I18nKeys.NBTPath.SET_ALL_NO_INT));
+            if(replacement.getId() != 0 && replacement.getId() > Constants.NBT.TAG_INT) throw new NickelRuntimeException(translation(NBTPathI18n.SET_ALL_NO_INT));
             final int[] arr = ((NBTTagIntArray)base).getIntArray();
             Arrays.fill(arr, ((NBTPrimitive)replacement).getInt());
             return arr.length;
         }else if(base instanceof NBTTagLongArray){
             if(replacement.getId() != 0 && replacement.getId() > Constants.NBT.TAG_LONG)
-                throw new NickelRuntimeException(translation(I18nKeys.NBTPath.SET_ALL_NO_LONG));
+                throw new NickelRuntimeException(translation(NBTPathI18n.SET_ALL_NO_LONG));
             final long[] array = NBTUtils.getLongArray((NBTTagLongArray) base);
             Arrays.fill(array, ((NBTPrimitive)replacement).getLong());
             return array.length;
-        }else throw new NickelRuntimeException(translation(I18nKeys.NBTPath.SET_ALL_MISMATCH));
+        }else throw new NickelRuntimeException(translation(NBTPathI18n.SET_ALL_MISMATCH));
     }
 
     @Override
     public int remove(@Nonnull final NBTBase base) throws NickelRuntimeException {
         if(base instanceof NBTTagList){
             return NBTUtils.empty((NBTTagList) base);
-        }else throw new NickelRuntimeException(translation(I18nKeys.NBTPath.REMOVE_ALL_MISMATCH));
+        }else throw new NickelRuntimeException(translation(NBTPathI18n.REMOVE_ALL_MISMATCH));
     }
 
     @Nonnull

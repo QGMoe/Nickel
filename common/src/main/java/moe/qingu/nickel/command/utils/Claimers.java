@@ -27,9 +27,6 @@
 
 package moe.qingu.nickel.command.utils;
 
-import net.minecraft.command.CommandBase;
-import net.minecraft.command.NumberInvalidException;
-
 import javax.annotation.Nonnull;
 import java.util.function.Predicate;
 
@@ -54,8 +51,10 @@ public final class Claimers {
     public static Claimer<Object> claimInteger(final int min, final int max){
         return matchOnlyFirstToken(arg->{
             try {
-                CommandBase.parseInt(arg,min,max);
-            } catch (final @Nonnull NumberInvalidException e) {
+                final int res = Integer.parseInt(arg);
+                if(res < min) return false;
+                if(res > max) return false;
+            } catch (final @Nonnull NumberFormatException e) {
                 return false;
             }
             return true;
@@ -66,8 +65,10 @@ public final class Claimers {
     public static Claimer<Object> claimLong(final long min, final long max){
         return matchOnlyFirstToken(arg->{
             try {
-                CommandBase.parseLong(arg,min,max);
-            } catch (NumberInvalidException e) {
+                final long res = Long.parseLong(arg);
+                if(res < min) return false;
+                if(res > max) return false;
+            } catch (final @Nonnull NumberFormatException e) {
                 return false;
             }
             return true;
@@ -78,8 +79,11 @@ public final class Claimers {
     public static Claimer<Object> claimDouble(final double min, final double max){
         return matchOnlyFirstToken(arg->{
             try {
-                CommandBase.parseDouble(arg,min,max);
-            } catch (NumberInvalidException e) {
+                final double res = Double.parseDouble(arg);
+                if(!Double.isFinite(res)) return false;
+                if(res < min) return false;
+                if(res > max) return false;
+            } catch (final @Nonnull NumberFormatException e) {
                 return false;
             }
             return true;

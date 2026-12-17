@@ -28,6 +28,7 @@
 package 清汩萌.镍.snbt;
 
 import moe.qingu.nickel.nbt.NBTFunctionType;
+import moe.qingu.nickel.nbt.i18n.NBTPathI18n;
 import moe.qingu.nickel.nbt.path.method.NBTPathArgsProcessor;
 import moe.qingu.nickel.nbt.path.method.NBTPathMethod;
 import moe.qingu.nickel.nbt.path.method.NBTPathMethods;
@@ -312,6 +313,6 @@ public final class TestNBTPathMethods extends 镍测试 {
                 CommandException.class,
                 () -> NBTPathTestSupport.parse("a.cl-custom-fail()")
         );
-        NBTPathTestSupport.assertInfoHasKey(e,moe.qingu.nickel.I18nKeys.NBTPath.METHOD_PROCESS_ERR);
+        NBTPathTestSupport.assertInfoHasKey(e, NBTPathI18n.METHOD_PROCESS_ERR);
     }
 }

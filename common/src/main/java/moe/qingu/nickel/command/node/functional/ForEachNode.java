@@ -31,7 +31,6 @@ import com.google.common.annotations.Beta;
 import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.reader.InputReader;
 import moe.qingu.nickel.command.suggestor.Suggestion;
-import net.minecraft.command.CommandException;
 import moe.qingu.nickel.command.context.ExecuteContext;
 import moe.qingu.nickel.command.context.SuggestContext;
 import moe.qingu.nickel.command.node.NoSplitNode;

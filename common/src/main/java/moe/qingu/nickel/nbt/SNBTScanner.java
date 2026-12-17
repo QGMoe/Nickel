@@ -27,7 +27,7 @@
 
 package moe.qingu.nickel.nbt;
 
-import moe.qingu.nickel.I18nKeys;
+import moe.qingu.nickel.text.i18n.I18nKeys;
 import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.exception.NickelScanEOFSignal;
 import moe.qingu.nickel.reader.InputReader;

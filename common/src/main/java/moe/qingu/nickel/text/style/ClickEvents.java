@@ -27,12 +27,19 @@
 
 package moe.qingu.nickel.text.style;
 
+import org.apache.commons.lang3.StringUtils;
+
+import javax.annotation.Nonnull;
+
 public final class ClickEvents {
+    public static final int NOTHING = 0;
     public static final int OPEN_URL = 1;
     public static final int OPEN_FILE = 2;
     public static final int RUN_COMMAND = 3;
     public static final int REPLACE_INPUT = 4;
     public static final int CHANGE_PAGE = 5;
+
+    public static final @Nonnull ClickEvent EMPTY = new ClickEvent(NOTHING, StringUtils.EMPTY);
     
     private ClickEvents(){}
 }

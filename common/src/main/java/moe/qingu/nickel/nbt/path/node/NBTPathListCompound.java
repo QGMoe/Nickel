@@ -27,9 +27,9 @@
 
 package moe.qingu.nickel.nbt.path.node;
 
-import moe.qingu.nickel.I18nKeys;
 import moe.qingu.nickel.NickelAPI;
 import moe.qingu.nickel.command.exception.NickelRuntimeException;
+import moe.qingu.nickel.nbt.i18n.NBTPathI18n;
 import moe.qingu.nickel.nbt.NBTUtils;
 import moe.qingu.nickel.nbt.matcher.NBTCompoundMatcher;
 import net.minecraft.nbt.NBTBase;
@@ -73,11 +73,11 @@ public final class NBTPathListCompound implements NBTPathModifiableNode, NBTPath
 
     @Override
     public int set(@Nonnull final NBTBase base, @Nonnull final NBTBase replacement) throws NickelRuntimeException {
-        if(replacement.getId() != Constants.NBT.TAG_COMPOUND) throw new NickelRuntimeException(translation(I18nKeys.NBTPath.SET_LIST_COM_NO_COMPOUND));
+        if(replacement.getId() != Constants.NBT.TAG_COMPOUND) throw new NickelRuntimeException(translation(NBTPathI18n.SET_LIST_COM_NO_COMPOUND));
         if(base instanceof NBTTagList){
             final NBTTagList list = (NBTTagList) base;
             if(list.getTagType() != 0 && list.getTagType() != Constants.NBT.TAG_COMPOUND)
-                throw new NickelRuntimeException(translation(I18nKeys.NBTPath.SET_LIST_COM_NO_LIST_COM));
+                throw new NickelRuntimeException(translation(NBTPathI18n.SET_LIST_COM_NO_LIST_COM));
             int cot = 0;
             for(int i=0;i<list.tagCount();i++)
                 if(filter.match(list.get(i))){
@@ -85,7 +85,7 @@ public final class NBTPathListCompound implements NBTPathModifiableNode, NBTPath
                     cot++;
                 }
             return cot;
-        }else throw new NickelRuntimeException(translation(I18nKeys.NBTPath.SET_LIST_COM_MISMATCH));
+        }else throw new NickelRuntimeException(translation(NBTPathI18n.SET_LIST_COM_MISMATCH));
     }
 
     @Override
@@ -101,7 +101,7 @@ public final class NBTPathListCompound implements NBTPathModifiableNode, NBTPath
                 }
                 else i++;
             return cot;
-        }else throw new NickelRuntimeException(translation(I18nKeys.NBTPath.REMOVE_LIST_COM_MISMATCH));
+        }else throw new NickelRuntimeException(translation(NBTPathI18n.REMOVE_LIST_COM_MISMATCH));
     }
 
 
@@ -131,7 +131,7 @@ public final class NBTPathListCompound implements NBTPathModifiableNode, NBTPath
     @Nonnull
     @Override
     public String getLocalName() {
-        return I18nKeys.NBTPath.NODE_LIST_COMPOUND;
+        return NBTPathI18n.NODE_LIST_COMPOUND;
     }
 
     @Override

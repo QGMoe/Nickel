@@ -27,9 +27,10 @@
 
 package moe.qingu.nickel.nbt.path;
 
-import moe.qingu.nickel.I18nKeys;
+import moe.qingu.nickel.text.i18n.I18nKeys;
 import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.exception.NickelScanEOFSignal;
+import moe.qingu.nickel.nbt.i18n.NBTPathI18n;
 import moe.qingu.nickel.reader.InputReader;
 import moe.qingu.nickel.nbt.SNBTScanner;
 
@@ -42,11 +43,11 @@ import static moe.qingu.nickel.text.Texts.translation;
  * @author QGMoe
  */
 public class NBTPathScanner extends SNBTScanner {
-    public NBTPathScanner(@Nonnull final InputReader input) {
+    public NBTPathScanner(@Nonnull final InputReader<?> input) {
         super(input);
     }
 
-    public static void scanPathFromInput(final @Nonnull InputReader input) throws NickelException, NickelScanEOFSignal {
+    public static void scanPathFromInput(final @Nonnull InputReader<?> input) throws NickelException, NickelScanEOFSignal {
         new NBTPathScanner(input).scanPath();
     }
 
@@ -101,11 +102,11 @@ public class NBTPathScanner extends SNBTScanner {
         if(input.peek() == '"' || input.peek() == '\'') input.scanString();
         else scanUnquotedPathString();
         if(input.canRead() && input.peek() == '('){
-            if(begin == input.getCursor()) input.panic(begin,translation(I18nKeys.NBTPath.EMPTY_METHOD_NAME));
+            if(begin == input.getCursor()) input.panic(begin,translation(NBTPathI18n.EMPTY_METHOD_NAME));
             scanFunctionArguments();
             return;
         }
-        if(begin == input.getCursor()) input.panic(begin,translation(I18nKeys.NBTPath.EMPTY_TAG_NAME));
+        if(begin == input.getCursor()) input.panic(begin,translation(NBTPathI18n.EMPTY_TAG_NAME));
         if(input.canRead() && input.peek() == '{') scanCompound();
     }
 

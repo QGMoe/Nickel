@@ -42,7 +42,6 @@ import moe.qingu.nickel.command.exception.NickelCommandException;
 import moe.qingu.nickel.command.node.IDocumentaryNode;
 import moe.qingu.nickel.command.node.IOptionalNode;
 import moe.qingu.nickel.command.node.NoSplitNode;
-import moe.qingu.nickel.mc.command.node.parameter.BlockPosNode;
 import moe.qingu.nickel.command.utils.CommandBranch;
 
 import javax.annotation.Nonnull;
@@ -60,7 +59,7 @@ import static moe.qingu.nickel.text.Texts.translation;
  * 我们希望 /give 111 @p 和 /give @p 能够同时工作。数量会发现 @p 不匹配，于是采用默认值，走 /give <玩家>。而 111 会被认为是一个合理的数值，走 /give [数量] <玩家>。
  * 但更多情况下，例如 /give [玩家] <物品> 就不能很好的工作，因为对于 apple，其可能被认为是叫做 apple 的玩家，也有可能是 {@link net.minecraft.init.Items#APPLE}
  * 所以非必要，应确保可选参数之后都是可选的参数，以避免混淆。
- * @author QiguaiAAAA
+ * @author QGMoe
  */
 public abstract class ParameterNode<P,S,B> extends NoSplitNode<S,B>
         implements IOptionalNode<S,B>, IDocumentaryNode<S,B>, ISmartNode<S,B>, ArgumentTypeSource<P> {
@@ -152,7 +151,7 @@ public abstract class ParameterNode<P,S,B> extends NoSplitNode<S,B>
      * @param input 提供的输入（内含上下文）
      * @return 返回 true 表示参数合法，可以解析。返回 false 表示参数非法，但可以使用默认值，仅当 {@link #isOptional()} 为 true 时使用。
      * @throws NickelException 当参数非法，且 {@link #isOptional()} 为 false 时，抛出该错误，以说明命令语法错误。此时命令解析会中断。
-     * 当然如果{@link #isOptional()} 为 true 时也可以使用，例如对于多参数节点，比如对于 {@link BlockPosNode}
+     * 当然如果{@link #isOptional()} 为 true 时也可以使用，例如对于多参数节点，比如对于 {@link moe.qingu.nickel.mc.command.node.parameter.BlockPosNode}
      * 如果玩家输入 3 4 却没有输入 Z 坐标，这时候用默认值就不太合适了，应当告诉玩家输错了。
      */
     public abstract boolean accepts(@Nonnull final InputReader<? extends S> input) throws NickelException;

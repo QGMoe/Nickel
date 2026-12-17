@@ -28,7 +28,7 @@
 package moe.qingu.nickel.reader;
 
 import com.ibm.icu.lang.UCharacter;
-import moe.qingu.nickel.I18nKeys;
+import moe.qingu.nickel.text.i18n.I18nKeys;
 import moe.qingu.nickel.command.context.CommandContext;
 import moe.qingu.nickel.command.exception.*;
 import moe.qingu.nickel.command.exception.syntax.NickelSyntaxException;

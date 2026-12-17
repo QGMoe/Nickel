@@ -27,9 +27,10 @@
 
 package moe.qingu.nickel.nbt;
 
-import moe.qingu.nickel.I18nKeys;
+import moe.qingu.nickel.text.i18n.I18nKeys;
 import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.exception.NickelRuntimeException;
+import moe.qingu.nickel.nbt.i18n.NBTI18n;
 import moe.qingu.nickel.reader.InputReader;
 import moe.qingu.nickel.nbt.operation.SNBTOperation;
 import moe.qingu.nickel.nbt.operation.SNBTOperations;
@@ -78,7 +79,7 @@ public strictfp class SNBTReader {
             final String key = this.readKey();
             input.skipWhitespaces();
             expect(':');
-            if(compound.hasKey(key)) input.panic(keyBegin,translation(I18nKeys.NBT.DUPLICATE_KEY,key));
+            if(compound.hasKey(key)) input.panic(keyBegin,translation(NBTI18n.DUPLICATE_KEY,key));
             compound.setTag(key,this.readValue('i'));
             if(this.shouldExit('}')) break;
         }
@@ -91,7 +92,7 @@ public strictfp class SNBTReader {
         expect('[');
         input.skipWhitespaces();
         final int begin = input.getCursor();
-        if(!input.canRead()) return input.panic(begin,translation(I18nKeys.NBT.EXPECT_VALUE));
+        if(!input.canRead()) return input.panic(begin,translation(NBTI18n.EXPECT_VALUE));
 
         switch (input.peek()){
             case 'B':
@@ -119,7 +120,7 @@ public strictfp class SNBTReader {
             final int begin = input.getCursor();
             final NBTBase value = this.readValue('i');
             if(type == -1) type = value.getId();
-            else if(value.getId() != type) return input.panic(begin, translation(I18nKeys.NBT.LIST_MISMATCH)
+            else if(value.getId() != type) return input.panic(begin, translation(NBTI18n.LIST_MISMATCH)
                     .arg(NBTBase.NBT_TYPES[type],NBTBase.NBT_TYPES[value.getId()]));
             list.appendTag(value);
             if(shouldExit(']')) break;
@@ -139,7 +140,7 @@ public strictfp class SNBTReader {
             final int begin = input.getCursor();
             final NBTBase value = this.readValue(cp);
             if(value.getId() != type && value.getId() > type) //对于整型类型，id越大，范围越大，小范围装不了大范围
-                return input.panic(begin, translation(I18nKeys.NBT.ARR_MISMATCH).arg(NBTBase.NBT_TYPES[type],NBTBase.NBT_TYPES[value.getId()]));
+                return input.panic(begin, translation(NBTI18n.ARR_MISMATCH).arg(NBTBase.NBT_TYPES[type],NBTBase.NBT_TYPES[value.getId()]));
             final NBTPrimitive primitive = (NBTPrimitive) value;
             if(cp == 'b') array.add(primitive.getByte());
             else if(cp == 'l') array.add(primitive.getLong());
@@ -167,10 +168,10 @@ public strictfp class SNBTReader {
         input.skipWhitespaces();
         final int begin = input.getCursor();
         final String key;
-        if(!input.canRead()) return input.panic(begin,translation(I18nKeys.NBT.EXPECT_KEY));
+        if(!input.canRead()) return input.panic(begin,translation(NBTI18n.EXPECT_KEY));
         if(input.peek() == '"' || input.peek() == '\'') key = input.readString();
         else key = readUnquotedString();
-        if(begin == input.getCursor() || key.isEmpty()) return input.panic(begin,translation(I18nKeys.NBT.EMPTY_KEY));
+        if(begin == input.getCursor() || key.isEmpty()) return input.panic(begin,translation(NBTI18n.EMPTY_KEY));
         return key;
     }
 
@@ -185,7 +186,7 @@ public strictfp class SNBTReader {
     @Nonnull
     public NBTBase readValue(final char defaultNumType) throws NickelException {
         input.skipWhitespaces();
-        if(!input.canRead()) return input.panic(input.getCursor(),translation(I18nKeys.NBT.EXPECT_VALUE));
+        if(!input.canRead()) return input.panic(input.getCursor(),translation(NBTI18n.EXPECT_VALUE));
         switch (input.peek()){
             case '{': return readCompound();
             case '[': return readListOrArray();
@@ -202,7 +203,7 @@ public strictfp class SNBTReader {
         final String raw = readUnquotedString();
         switch (raw) {
             case "":
-                return input.panic(begin, translation(I18nKeys.NBT.EXPECT_VALUE));
+                return input.panic(begin, translation(NBTI18n.EXPECT_VALUE));
             case "true":
                 return new NBTTagByte((byte) 1);
             case "false":
@@ -223,7 +224,7 @@ public strictfp class SNBTReader {
                     return parseFloat(begin,raw);
                 }
             }catch (final NumberFormatException e){
-                return input.panic(begin,I18nKeys.NBT.invalidNum(raw,e));
+                return input.panic(begin, NBTI18n.invalidNum(raw,e));
             }
         }else return new NBTTagString(raw);
     }
@@ -233,13 +234,13 @@ public strictfp class SNBTReader {
         final List<NBTBase> args = readFunctionArguments();
         final NBTBase[] argsArr = args.toArray(new NBTBase[0]);
         final @Nullable SNBTOperation func = SNBTOperations.resolve(name,argsArr);
-        if(func == null) return input.panic(begin,I18nKeys.NBT.optUndefined(name,args));
+        if(func == null) return input.panic(begin, NBTI18n.optUndefined(name,args));
         try{
             return func.invoke(argsArr);
         }catch (final NickelRuntimeException e){
-            return input.panic(begin,I18nKeys.NBT.optFailed(func).hoverTo(HoverEvents.SHOW_TEXT).content(e.getInformation().provide()));
+            return input.panic(begin, NBTI18n.optFailed(func).hoverTo(HoverEvents.SHOW_TEXT).content(e.getInformation().provide()));
         }catch (final Exception e){
-            return input.panic(begin,I18nKeys.NBT.optFailed(func).hoverTo(HoverEvents.SHOW_TEXT).content(e.getLocalizedMessage()));
+            return input.panic(begin, NBTI18n.optFailed(func).hoverTo(HoverEvents.SHOW_TEXT).content(e.getLocalizedMessage()));
         }
     }
 
@@ -276,7 +277,7 @@ public strictfp class SNBTReader {
             final int digit = Character.digit(c,radix);
             if(canSign && cursor==0 && (c == '+' || c == '-')) continue ;
             else if(digit != -1){
-                if(checkZero && zero) return input.panic(begin + cursor,I18nKeys.NBT.INVALID_0); //已经有前导0
+                if(checkZero && zero) return input.panic(begin + cursor, NBTI18n.INVALID_0); //已经有前导0
                 if(digit == 0 && !inDigit) zero = true; //第一个0可以接受
                 inDigit = true;
                 continue ;
@@ -296,15 +297,15 @@ public strictfp class SNBTReader {
                     }
                 }
             }
-            return input.panic(begin+cursor,I18nKeys.NBT.intInvalidChar(radix,c));
+            return input.panic(begin+cursor, NBTI18n.intInvalidChar(radix,c));
         }
         final char type;
         if(hasMark){
             if(raw.length() == cursor+1) type = defaultType;
             else if(raw.length() == cursor+2) type = getIntType(begin+cursor+1,raw.charAt(cursor+1));
-            else return input.panic(begin+cursor+2,I18nKeys.NBT.intEscape(cursor+2,raw)); //最后最多两个字母了
+            else return input.panic(begin+cursor+2, NBTI18n.intEscape(cursor+2,raw)); //最后最多两个字母了
         }else if(raw.length() > cursor+1)
-            return input.panic(begin+cursor+1,I18nKeys.NBT.intEscape(cursor+1,raw));  //没符号标记，数字后必须最多只剩下一个字母
+            return input.panic(begin+cursor+1, NBTI18n.intEscape(cursor+1,raw));  //没符号标记，数字后必须最多只剩下一个字母
         else if(raw.length() == cursor +1) type = getIntType(begin+cursor,raw.charAt(cursor));
         else type = defaultType;
         final String val = raw.substring(0,cursor).replace("_","");
@@ -313,7 +314,7 @@ public strictfp class SNBTReader {
             case 's': return new NBTTagShort((short) (unsigned?validateRange(begin,Long.parseUnsignedLong(val,radix),0,65535):Short.parseShort(val,radix)));
             case 'i': return new NBTTagInt(unsigned?Integer.parseUnsignedInt(val,radix):Integer.parseInt(val,radix));
             case 'l': return new NBTTagLong(unsigned?Long.parseUnsignedLong(val,radix):Long.parseLong(val,radix));
-            default:return input.panic(begin,translation(I18nKeys.NBT.INT_INVALID_TYPE,type));
+            default:return input.panic(begin,translation(NBTI18n.INT_INVALID_TYPE,type));
         }
     }
 
@@ -327,15 +328,15 @@ public strictfp class SNBTReader {
         switch (type){
             case 'f':{
                 final float res = Float.parseFloat(val);
-                if(Float.isInfinite(res) || Float.isNaN(res)) return input.panic(begin,I18nKeys.NBT.INFINITY);
+                if(Float.isInfinite(res) || Float.isNaN(res)) return input.panic(begin, NBTI18n.INFINITY);
                 return new NBTTagFloat(res);
             }
             case 'd':{
                 final double res = Double.parseDouble(val); //那些.1f、.1d、1.f、1.d、1ef之类的写法Java原生支持
-                if(Double.isInfinite(res) || Double.isNaN(res)) return input.panic(begin,I18nKeys.NBT.INFINITY);
+                if(Double.isInfinite(res) || Double.isNaN(res)) return input.panic(begin, NBTI18n.INFINITY);
                 return new NBTTagDouble(res);
             }
-            default:return input.panic(begin,translation(I18nKeys.NBT.FLOAT_INVALID_TYPE,type));
+            default:return input.panic(begin,translation(NBTI18n.FLOAT_INVALID_TYPE,type));
         }
     }
 
@@ -351,7 +352,7 @@ public strictfp class SNBTReader {
         while (i>=0 && raw.charAt(i) == '0') i--;
         if(i == loc -1 && (loc >= raw.length()-1 || Character.digit(raw.charAt(loc+1),radix) == -1)) return loc; //单个0也在最后，是没问题的，否则0后面接了数字
         if(i < 0 || raw.charAt(i) != '.' && Character.digit(raw.charAt(i),radix) == -1)
-            return input.panic(begin+i+1,I18nKeys.NBT.INVALID_0);//这一串0最前面不是数字或小数点，是非法的前导0
+            return input.panic(begin+i+1, NBTI18n.INVALID_0);//这一串0最前面不是数字或小数点，是非法的前导0
         else return i+1;
     }
 
@@ -361,7 +362,7 @@ public strictfp class SNBTReader {
         while (i>=0 && raw.charAt(i) == '_') i--;
         while (j < raw.length() && raw.charAt(j) == '_') j++;
         if(i >= 0 && Character.digit(raw.charAt(i),radix) != -1 && j < raw.length() && Character.digit(raw.charAt(j),radix) != -1) return j;
-        else return input.panic(begin+loc,I18nKeys.NBT.INVALID_NUM_SPLIT);
+        else return input.panic(begin+loc, NBTI18n.INVALID_NUM_SPLIT);
     }
 
     private char getIntType(final int begin,final char cp) throws NickelException{
@@ -372,7 +373,7 @@ public strictfp class SNBTReader {
             case 'S': return 's';
             case 'l':
             case 'L': return  'l';
-            default:return input.panic(begin,translation(I18nKeys.NBT.INT_INVALID_TYPE,cp));
+            default:return input.panic(begin,translation(NBTI18n.INT_INVALID_TYPE,cp));
         }
     }
 
@@ -383,13 +384,13 @@ public strictfp class SNBTReader {
             case 'F': return 'f';
             case 'd':
             case 'D': return 'd';
-            default:return input.panic(begin+raw.length()-1,translation(I18nKeys.NBT.FLOAT_INVALID_TYPE,c));
+            default:return input.panic(begin+raw.length()-1,translation(NBTI18n.FLOAT_INVALID_TYPE,c));
         }
     }
 
     private long validateRange(final int begin,final long num,final long min,final long max) throws NickelException{
-        if(num<min) return input.panic(begin,I18nKeys.NBT.tooMin(num,min));
-        if(num>max) return input.panic(begin,I18nKeys.NBT.tooMax(num,max));
+        if(num<min) return input.panic(begin, NBTI18n.tooMin(num,min));
+        if(num>max) return input.panic(begin, NBTI18n.tooMax(num,max));
         return num;
     }
 
@@ -404,7 +405,7 @@ public strictfp class SNBTReader {
 
     public void expect(final int cp) throws NickelException {
         if(input.skipIf(cp)) return;
-        if(!input.canRead()) input.panic(input.getCursor(), I18nKeys.NBT.EOF);
+        if(!input.canRead()) input.panic(input.getCursor(), NBTI18n.EOF);
         else input.panic(input.getCursor(), I18nKeys.Syntax.unexpected(cp,input.peek()));
     }
 

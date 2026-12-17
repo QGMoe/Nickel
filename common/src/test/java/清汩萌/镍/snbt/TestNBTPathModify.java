@@ -27,8 +27,8 @@
 
 package 清汩萌.镍.snbt;
 
-import moe.qingu.nickel.I18nKeys;
 import moe.qingu.nickel.command.exception.NickelRuntimeException;
+import moe.qingu.nickel.nbt.i18n.NBTPathI18n;
 import moe.qingu.nickel.nbt.path.NBTPath;
 import net.minecraft.command.CommandException;
 import net.minecraft.nbt.NBTBase;
@@ -144,7 +144,7 @@ public final class TestNBTPathModify extends 镍测试 {
      */
     @Test
     public void setMultiTest() throws CommandException {
-        assertThrowsKey(I18nKeys.NBTPath.SET_FOUND_MULTI,
+        assertThrowsKey(NBTPathI18n.SET_FOUND_MULTI,
                 () -> path("players[{id:1}].seen").set(root,new NBTTagByte((byte) 1),false));
         Assertions.assertEquals(2,path("players[{id:1}].seen").set(root,new NBTTagByte((byte) 1),true));
     }
@@ -155,11 +155,11 @@ public final class TestNBTPathModify extends 镍测试 {
      */
     @Test
     public void setFailuresTest() throws CommandException {
-        assertThrowsKey(I18nKeys.NBTPath.SET_EMPTY,
+        assertThrowsKey(NBTPathI18n.SET_EMPTY,
                 () -> new NBTPath().set(root,new NBTTagInt(1),false));
-        assertThrowsKey(I18nKeys.NBTPath.SET_NOT_FOUND,
+        assertThrowsKey(NBTPathI18n.SET_NOT_FOUND,
                 () -> path("nosuch.key").set(root,new NBTTagInt(1),false));
-        assertThrowsKey(I18nKeys.NBTPath.SET_UNSUPPORTED,
+        assertThrowsKey(NBTPathI18n.SET_UNSUPPORTED,
                 () -> path("pos.values()").set(root,new NBTTagInt(1),false));
     }
 
@@ -169,10 +169,10 @@ public final class TestNBTPathModify extends 镍测试 {
      */
     @Test
     public void setTagFilterTest() throws CommandException {
-        assertThrowsKey(I18nKeys.NBTPath.SET_TAG_MISVALUE,
+        assertThrowsKey(NBTPathI18n.SET_TAG_MISVALUE,
                 () -> path("pos{x:9}").set(root,new NBTTagCompound(),false));
         Assertions.assertEquals(1,path("pos{x:1}").set(root,new NBTTagCompound(),false)); //过滤匹配则替换
-        assertThrowsKey(I18nKeys.NBTPath.SET_TAG_MISMATCH,
+        assertThrowsKey(NBTPathI18n.SET_TAG_MISMATCH,
                 () -> path("name.sub").set(root,new NBTTagInt(1),false)); //父是字符串
     }
 
@@ -186,11 +186,11 @@ public final class TestNBTPathModify extends 镍测试 {
         Assertions.assertEquals("z",root.getTagList("list",8).getStringTagAt(0));
         Assertions.assertEquals(1,path("list[-1]").set(root,new NBTTagString("w"),false));
         Assertions.assertEquals("w",root.getTagList("list",8).getStringTagAt(2));
-        assertThrowsKey(I18nKeys.NBTPath.SET_INDEX_LIST_OUT,
+        assertThrowsKey(NBTPathI18n.SET_INDEX_LIST_OUT,
                 () -> path("list[5]").set(root,new NBTTagString("x"),false));
-        assertThrowsKey(I18nKeys.NBTPath.SET_INDEX_NO_TYPE,
+        assertThrowsKey(NBTPathI18n.SET_INDEX_NO_TYPE,
                 () -> path("list[0]").set(root,new NBTTagInt(1),false));
-        assertThrowsKey(I18nKeys.NBTPath.SET_INDEX_MISMATCH,
+        assertThrowsKey(NBTPathI18n.SET_INDEX_MISMATCH,
                 () -> path("pos[0]").set(root,new NBTTagInt(1),false));
     }
 
@@ -202,14 +202,14 @@ public final class TestNBTPathModify extends 镍测试 {
     public void setIndexArrayTest() throws CommandException {
         Assertions.assertEquals(1,path("bytes[0]").set(root,new NBTTagByte((byte) 9),false));
         Assertions.assertEquals(9,((NBTTagByteArray) root.getTag("bytes")).getByteArray()[0]);
-        assertThrowsKey(I18nKeys.NBTPath.SET_INDEX_NO_BYTE,
+        assertThrowsKey(NBTPathI18n.SET_INDEX_NO_BYTE,
                 () -> path("bytes[0]").set(root,new NBTTagInt(1),false));
-        assertThrowsKey(I18nKeys.NBTPath.SET_INDEX_ARR_OUT,
+        assertThrowsKey(NBTPathI18n.SET_INDEX_ARR_OUT,
                 () -> path("bytes[3]").set(root,new NBTTagByte((byte) 1),false));
 
         Assertions.assertEquals(1,path("ints[1]").set(root,new NBTTagByte((byte) 5),false)); //id<=TAG_INT 的数值可写入
         Assertions.assertEquals(5,((NBTTagIntArray) root.getTag("ints")).getIntArray()[1]);
-        assertThrowsKey(I18nKeys.NBTPath.SET_INDEX_NO_INT,
+        assertThrowsKey(NBTPathI18n.SET_INDEX_NO_INT,
                 () -> path("ints[0]").set(root,new NBTTagLong(1L),false));
 
         Assertions.assertEquals(1,path("longs[1]").set(root,new NBTTagLong(1919810L),false)); //反射拿内部数组原地改
@@ -227,11 +227,11 @@ public final class TestNBTPathModify extends 镍测试 {
         replacement.setInteger("id",99);
         Assertions.assertEquals(2,path("players[{id:1}]").set(root,replacement,true));
         Assertions.assertEquals(99,root.getTagList("players",10).getCompoundTagAt(0).getInteger("id"));
-        assertThrowsKey(I18nKeys.NBTPath.SET_LIST_COM_NO_COMPOUND,
+        assertThrowsKey(NBTPathI18n.SET_LIST_COM_NO_COMPOUND,
                 () -> path("players[{id:2}]").set(root,new NBTTagInt(1),false));
-        assertThrowsKey(I18nKeys.NBTPath.SET_LIST_COM_NO_LIST_COM,
+        assertThrowsKey(NBTPathI18n.SET_LIST_COM_NO_LIST_COM,
                 () -> path("list[{x:1}]").set(root,new NBTTagCompound(),false));
-        assertThrowsKey(I18nKeys.NBTPath.SET_LIST_COM_MISMATCH,
+        assertThrowsKey(NBTPathI18n.SET_LIST_COM_MISMATCH,
                 () -> path("pos[{x:1}]").set(root,new NBTTagCompound(),false));
     }
 
@@ -266,9 +266,9 @@ public final class TestNBTPathModify extends 镍测试 {
         for(final byte b:((NBTTagByteArray) root.getTag("bytes")).getByteArray()) Assertions.assertEquals(7,b);
         Assertions.assertEquals(3,path("longs[]").set(root,new NBTTagInt(3),false)); //id<=TAG_LONG 的数值可写入
         Assertions.assertEquals(new NBTTagLong(3L),path("longs[0]").resolve(root).get(0));
-        assertThrowsKey(I18nKeys.NBTPath.SET_ALL_NO_BYTE,
+        assertThrowsKey(NBTPathI18n.SET_ALL_NO_BYTE,
                 () -> path("bytes[]").set(root,new NBTTagInt(1),false));
-        assertThrowsKey(I18nKeys.NBTPath.SET_ALL_MISMATCH,
+        assertThrowsKey(NBTPathI18n.SET_ALL_MISMATCH,
                 () -> path("pos[]").set(root,new NBTTagInt(1),false));
     }
 
@@ -309,19 +309,19 @@ public final class TestNBTPathModify extends 镍测试 {
     @Test
     public void insertFailuresTest() throws CommandException {
         Assertions.assertEquals(1,path("empty[0]").insert(root,new NBTTagInt(1),false)); //空列表下标 0 == tagCount，可插
-        assertThrowsKey(I18nKeys.NBTPath.INSERT_INDEX_OUT,
+        assertThrowsKey(NBTPathI18n.INSERT_INDEX_OUT,
                 () -> path("list[4]").insert(root,new NBTTagString("x"),false));
-        assertThrowsKey(I18nKeys.NBTPath.INSERT_INDEX_OUT,
+        assertThrowsKey(NBTPathI18n.INSERT_INDEX_OUT,
                 () -> path("list[-5]").insert(root,new NBTTagString("x"),false));
-        assertThrowsKey(I18nKeys.NBTPath.INSERT_INDEX_NO_TYPE,
+        assertThrowsKey(NBTPathI18n.INSERT_INDEX_NO_TYPE,
                 () -> path("list[0]").insert(root,new NBTTagInt(1),false));
-        assertThrowsKey(I18nKeys.NBTPath.INSERT_INDEX_MISMATCH,
+        assertThrowsKey(NBTPathI18n.INSERT_INDEX_MISMATCH,
                 () -> path("bytes[0]").insert(root,new NBTTagByte((byte) 1),false)); //数组不支持 insert
-        assertThrowsKey(I18nKeys.NBTPath.INSERT_UNSUPPORTED,
+        assertThrowsKey(NBTPathI18n.INSERT_UNSUPPORTED,
                 () -> path("name").insert(root,new NBTTagInt(1),false)); //末节点是标签节点
-        assertThrowsKey(I18nKeys.NBTPath.INSERT_EMPTY,
+        assertThrowsKey(NBTPathI18n.INSERT_EMPTY,
                 () -> new NBTPath().insert(root,new NBTTagInt(1),false));
-        assertThrowsKey(I18nKeys.NBTPath.INSERT_NOT_FOUND,
+        assertThrowsKey(NBTPathI18n.INSERT_NOT_FOUND,
                 () -> path("nosuch[0]").insert(root,new NBTTagInt(1),false));
     }
 
@@ -331,7 +331,7 @@ public final class TestNBTPathModify extends 镍测试 {
      */
     @Test
     public void insertMultiTest() throws CommandException {
-        assertThrowsKey(I18nKeys.NBTPath.INSERT_FOUND_MULTI,
+        assertThrowsKey(NBTPathI18n.INSERT_FOUND_MULTI,
                 () -> path("players[][0]").insert(root,new NBTTagInt(1),false));
         //players[] 扇出 3 个复合，对复合 insert 均失败但被吞，计数 0
         Assertions.assertEquals(0,path("players[][0]").insert(root,new NBTTagInt(1),true));
@@ -348,15 +348,15 @@ public final class TestNBTPathModify extends 镍测试 {
         Assertions.assertEquals(1,path("name").remove(root,false));
         Assertions.assertFalse(root.hasKey("name"));
         Assertions.assertEquals(0,path("pos.nosuch").remove(root,false)); //父命中、键不存在 → 0
-        assertThrowsKey(I18nKeys.NBTPath.REMOVE_NOT_FOUND,
+        assertThrowsKey(NBTPathI18n.REMOVE_NOT_FOUND,
                 () -> path("nosuch.b").remove(root,false)); //父路径无命中
-        assertThrowsKey(I18nKeys.NBTPath.REMOVE_TAG_MISVALUE,
+        assertThrowsKey(NBTPathI18n.REMOVE_TAG_MISVALUE,
                 () -> path("pos{x:9}").remove(root,false));
-        assertThrowsKey(I18nKeys.NBTPath.REMOVE_TAG_MISMATCH,
+        assertThrowsKey(NBTPathI18n.REMOVE_TAG_MISMATCH,
                 () -> path("count.sub").remove(root,false)); //父是整数标签，非复合
-        assertThrowsKey(I18nKeys.NBTPath.REMOVE_EMPTY,
+        assertThrowsKey(NBTPathI18n.REMOVE_EMPTY,
                 () -> new NBTPath().remove(root,false));
-        assertThrowsKey(I18nKeys.NBTPath.REMOVE_UNSUPPORTED,
+        assertThrowsKey(NBTPathI18n.REMOVE_UNSUPPORTED,
                 () -> path("pos.values()").remove(root,false));
     }
 
@@ -370,9 +370,9 @@ public final class TestNBTPathModify extends 镍测试 {
         final NBTTagList list = root.getTagList("list",8);
         Assertions.assertEquals(2,list.tagCount());
         Assertions.assertEquals("c",list.getStringTagAt(1));
-        assertThrowsKey(I18nKeys.NBTPath.SET_INDEX_LIST_OUT, //remove 越界复用 set 的键，为预期行为
+        assertThrowsKey(NBTPathI18n.SET_INDEX_LIST_OUT, //remove 越界复用 set 的键，为预期行为
                 () -> path("list[5]").remove(root,false));
-        assertThrowsKey(I18nKeys.NBTPath.REMOVE_INDEX_MISMATCH,
+        assertThrowsKey(NBTPathI18n.REMOVE_INDEX_MISMATCH,
                 () -> path("bytes[0]").remove(root,false));
     }
 
@@ -399,7 +399,7 @@ public final class TestNBTPathModify extends 镍测试 {
         Assertions.assertEquals(2,root.getTagList("adj",10).getCompoundTagAt(0).getInteger("k"));
 
         Assertions.assertEquals(0,path("list[{x:1}]").remove(root,false)); //字符串列表 → 0 不抛
-        assertThrowsKey(I18nKeys.NBTPath.REMOVE_LIST_COM_MISMATCH,
+        assertThrowsKey(NBTPathI18n.REMOVE_LIST_COM_MISMATCH,
                 () -> path("pos[{x:1}]").remove(root,false));
     }
 
@@ -410,7 +410,7 @@ public final class TestNBTPathModify extends 镍测试 {
     @Test
     public void removeAllEmptyListTest() throws CommandException {
         Assertions.assertEquals(0,path("empty[]").remove(root,false));
-        assertThrowsKey(I18nKeys.NBTPath.REMOVE_ALL_MISMATCH,
+        assertThrowsKey(NBTPathI18n.REMOVE_ALL_MISMATCH,
                 () -> path("bytes[]").remove(root,false));
     }
 

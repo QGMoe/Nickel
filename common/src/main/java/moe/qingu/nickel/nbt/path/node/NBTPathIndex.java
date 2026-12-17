@@ -27,8 +27,8 @@
 
 package moe.qingu.nickel.nbt.path.node;
 
-import moe.qingu.nickel.I18nKeys;
 import moe.qingu.nickel.command.exception.NickelRuntimeException;
+import moe.qingu.nickel.nbt.i18n.NBTPathI18n;
 import moe.qingu.nickel.nbt.NBTUtils;
 import net.minecraft.nbt.*;
 import net.minecraftforge.common.util.Constants;
@@ -86,45 +86,45 @@ public final class NBTPathIndex implements NBTPathModifiableNode{
         if(base instanceof NBTTagList){
             final NBTTagList list = (NBTTagList) base;
             final int i = index<0?list.tagCount()+index:index;
-            if(i<0 || i >= list.tagCount()) throw new NickelRuntimeException(translation(I18nKeys.NBTPath.SET_INDEX_LIST_OUT,i));
+            if(i<0 || i >= list.tagCount()) throw new NickelRuntimeException(translation(NBTPathI18n.SET_INDEX_LIST_OUT,i));
             if(list.getTagType() != 0 && replacement.getId() != list.getTagType())
-                throw new NickelRuntimeException(translation(I18nKeys.NBTPath.SET_INDEX_NO_TYPE)
+                throw new NickelRuntimeException(translation(NBTPathI18n.SET_INDEX_NO_TYPE)
                         .arg(NBTBase.NBT_TYPES[replacement.getId()],NBTBase.NBT_TYPES[list.getTagType()]));
             list.set(i,replacement.copy());
             return 1;
         }else if(base instanceof NBTTagByteArray){
             final byte[] array = ((NBTTagByteArray) base).getByteArray();
             final int i = index<0?array.length+index:index;
-            if(i<0 || i >= array.length) throw new NickelRuntimeException(translation(I18nKeys.NBTPath.SET_INDEX_ARR_OUT,i));
-            if(replacement.getId() != Constants.NBT.TAG_BYTE) throw new NickelRuntimeException(translation(I18nKeys.NBTPath.SET_INDEX_NO_BYTE));
+            if(i<0 || i >= array.length) throw new NickelRuntimeException(translation(NBTPathI18n.SET_INDEX_ARR_OUT,i));
+            if(replacement.getId() != Constants.NBT.TAG_BYTE) throw new NickelRuntimeException(translation(NBTPathI18n.SET_INDEX_NO_BYTE));
             array[i] = ((NBTTagByte)replacement).getByte();
             return 1;
         }else if(base instanceof NBTTagIntArray){
             final int[] array = ((NBTTagIntArray) base).getIntArray();
             final int i = index<0?array.length+index:index;
-            if(i<0 || i >= array.length) throw new NickelRuntimeException(translation(I18nKeys.NBTPath.SET_INDEX_ARR_OUT,i));
+            if(i<0 || i >= array.length) throw new NickelRuntimeException(translation(NBTPathI18n.SET_INDEX_ARR_OUT,i));
             if(replacement.getId() != 0 && replacement.getId() > Constants.NBT.TAG_INT)
-                throw new NickelRuntimeException(translation(I18nKeys.NBTPath.SET_INDEX_NO_INT));
+                throw new NickelRuntimeException(translation(NBTPathI18n.SET_INDEX_NO_INT));
             array[i] = ((NBTPrimitive)replacement).getInt();
             return 1;
         }else if(base instanceof NBTTagLongArray){
             final long[] array = NBTUtils.getLongArray((NBTTagLongArray) base);
             final int i = index<0?array.length+index:index;
-            if(i<0 || i >= array.length) throw new NickelRuntimeException(translation(I18nKeys.NBTPath.SET_INDEX_ARR_OUT,i));
+            if(i<0 || i >= array.length) throw new NickelRuntimeException(translation(NBTPathI18n.SET_INDEX_ARR_OUT,i));
             if(replacement.getId() != 0 && replacement.getId() > Constants.NBT.TAG_LONG)
-                throw new NickelRuntimeException(translation(I18nKeys.NBTPath.SET_INDEX_NO_LONG));
+                throw new NickelRuntimeException(translation(NBTPathI18n.SET_INDEX_NO_LONG));
             array[i] = ((NBTPrimitive)replacement).getLong();
             return 1;
-        }else throw new NickelRuntimeException(translation(I18nKeys.NBTPath.SET_INDEX_MISMATCH));
+        }else throw new NickelRuntimeException(translation(NBTPathI18n.SET_INDEX_MISMATCH));
     }
 
     public int insert(@Nonnull final NBTBase base, @Nonnull final NBTBase tag) throws NickelRuntimeException {
         if(base instanceof NBTTagList){
             final NBTTagList list = (NBTTagList) base;
             final int i = index<0?list.tagCount()+index:index;
-            if(i<0 || i > list.tagCount()) throw new NickelRuntimeException(translation(I18nKeys.NBTPath.INSERT_INDEX_OUT,i));
+            if(i<0 || i > list.tagCount()) throw new NickelRuntimeException(translation(NBTPathI18n.INSERT_INDEX_OUT,i));
             if(list.getTagType() != 0 && tag.getId() != list.getTagType())
-                throw new NickelRuntimeException(translation(I18nKeys.NBTPath.INSERT_INDEX_NO_TYPE)
+                throw new NickelRuntimeException(translation(NBTPathI18n.INSERT_INDEX_NO_TYPE)
                         .arg(NBTBase.NBT_TYPES[tag.getId()],NBTBase.NBT_TYPES[list.getTagType()]));
             final ArrayList<NBTBase> ca = cache.get();
             ca.clear();
@@ -132,7 +132,7 @@ public final class NBTPathIndex implements NBTPathModifiableNode{
             list.appendTag(tag.copy());
             for(int j=ca.size()-1;j>=0;j--) list.appendTag(ca.get(j));
             return 1;
-        } else throw new NickelRuntimeException(translation(I18nKeys.NBTPath.INSERT_INDEX_MISMATCH));
+        } else throw new NickelRuntimeException(translation(NBTPathI18n.INSERT_INDEX_MISMATCH));
     }
 
     @Override
@@ -140,16 +140,16 @@ public final class NBTPathIndex implements NBTPathModifiableNode{
         if(base instanceof NBTTagList){
             final NBTTagList list = (NBTTagList) base;
             final int i = index<0?list.tagCount()+index:index;
-            if(i<0 || i >= list.tagCount()) throw new NickelRuntimeException(translation(I18nKeys.NBTPath.SET_INDEX_LIST_OUT,i));
+            if(i<0 || i >= list.tagCount()) throw new NickelRuntimeException(translation(NBTPathI18n.SET_INDEX_LIST_OUT,i));
             list.removeTag(i);
             return 1;
-        }else throw new NickelRuntimeException(translation(I18nKeys.NBTPath.REMOVE_INDEX_MISMATCH));
+        }else throw new NickelRuntimeException(translation(NBTPathI18n.REMOVE_INDEX_MISMATCH));
     }
 
     @Nonnull
     @Override
     public String getLocalName() {
-        return I18nKeys.NBTPath.NODE_INDEX;
+        return NBTPathI18n.NODE_INDEX;
     }
 
     @Override

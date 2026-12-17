@@ -27,9 +27,9 @@
 
 package moe.qingu.nickel.nbt.path.node;
 
-import moe.qingu.nickel.I18nKeys;
 import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.exception.NickelRuntimeException;
+import moe.qingu.nickel.nbt.i18n.NBTPathI18n;
 import moe.qingu.nickel.nbt.path.method.NBTPathArgsProcessor;
 import moe.qingu.nickel.nbt.path.method.NBTPathMethod;
 import moe.qingu.nickel.nbt.path.method.NBTPathMethods;
@@ -52,7 +52,7 @@ public class NBTPathMethodNode implements NBTPathNode{
     private final Object obj;
 
     public NBTPathMethodNode(final int begin,
-                             final @Nonnull InputReader input,
+                             final @Nonnull InputReader<?> input,
                              final @Nonnull String name,
                              final @Nonnull NBTBase[] args)
             throws NoSuchMethodException, NickelException {
@@ -73,10 +73,10 @@ public class NBTPathMethodNode implements NBTPathNode{
             try {
                 handle = processor.process(args);
             } catch (final NickelRuntimeException e){
-                input.panic(begin,I18nKeys.NBTPath.methodProcessFailed(processor).hoverTo(HoverEvents.SHOW_TEXT).content(e.getInformation().provide()));
+                input.panic(begin, NBTPathI18n.methodProcessFailed(processor).hoverTo(HoverEvents.SHOW_TEXT).content(e.getInformation().provide()));
                 throw new RuntimeException("Impossible",e);
             }catch (final Exception e){
-                input.panic(begin,I18nKeys.NBTPath.methodProcessFailed(processor).hoverTo(HoverEvents.SHOW_TEXT).content(e.getLocalizedMessage()));
+                input.panic(begin, NBTPathI18n.methodProcessFailed(processor).hoverTo(HoverEvents.SHOW_TEXT).content(e.getLocalizedMessage()));
                 throw new RuntimeException("Impossible",e);
             }
             this.obj = processor;
@@ -94,7 +94,7 @@ public class NBTPathMethodNode implements NBTPathNode{
     @Nonnull
     @Override
     public String getLocalName() {
-        return I18nKeys.NBTPath.NODE_METHOD;
+        return NBTPathI18n.NODE_METHOD;
     }
 
     @Override

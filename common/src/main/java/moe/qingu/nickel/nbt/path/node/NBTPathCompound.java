@@ -27,7 +27,7 @@
 
 package moe.qingu.nickel.nbt.path.node;
 
-import moe.qingu.nickel.I18nKeys;
+import moe.qingu.nickel.nbt.i18n.NBTPathI18n;
 import moe.qingu.nickel.nbt.matcher.NBTCompoundMatcher;
 import net.minecraft.nbt.NBTBase;
 
@@ -59,7 +59,7 @@ public final class NBTPathCompound implements NBTPathProvidableNode {
     @Nonnull
     @Override
     public String getLocalName() {
-        return I18nKeys.NBTPath.NODE_COMPOUND;
+        return NBTPathI18n.NODE_COMPOUND;
     }
 
     @Override

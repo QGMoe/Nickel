@@ -32,6 +32,13 @@ import javax.annotation.Nullable;
 import java.util.Objects;
 
 public final class TextStyle {
+    public static final TextStyle EMPTY = new TextStyle(
+            null,
+            (byte) 0,
+            null,
+            null,
+            null
+    );
     public static final TextStyle ROOT = new TextStyle(
             TextColor.WHITE,
             Decorations.underlined(
@@ -44,14 +51,10 @@ public final class TextStyle {
                                     Boolean.FALSE),
                             Boolean.FALSE),
                     Boolean.FALSE),
-            null, null,null);
-    public static final TextStyle EMPTY = new TextStyle(
-            null,
-            (byte) 0,
-            null,
-            null,
-            null
-    );
+            ClickEvents.EMPTY,
+            HoverEvents.EMPTY,
+            ShiftClickEvents.EMPTY);
+
 
     public final @Nullable TextColor color;
     public final byte decorations;
@@ -131,6 +134,40 @@ public final class TextStyle {
     @Nonnull
     public TextStyle onShiftClick(final @Nullable ShiftClickEvent event){
         return Objects.equals(event, this.onShiftClick)? this: new TextStyle(color, decorations, onClick, onHover, event);
+    }
+
+    public boolean isFullset(){
+        return this.color != null
+                && this.onHover != null
+                && this.onClick != null
+                && this.onShiftClick != null
+                && Decorations.bold(decorations) != null
+                && Decorations.italic(decorations) != null
+                && Decorations.underlined(decorations) != null
+                && Decorations.strikethrough(decorations) != null
+                && Decorations.obfuscated(decorations) != null;
+    }
+
+    public boolean isEmpty(){
+        return this.color == null
+                && this.onHover == null
+                && this.onClick == null
+                && this.onShiftClick == null
+                && Decorations.bold(decorations) == null
+                && Decorations.italic(decorations) == null
+                && Decorations.underlined(decorations) == null
+                && Decorations.strikethrough(decorations) == null
+                && Decorations.obfuscated(decorations) == null;
+    }
+
+    @Nonnull
+    public TextStyle merge(final @Nonnull TextStyle other){
+        final @Nullable TextColor c = this.color == null? other.color : this.color;
+        final byte d = Decorations.merge(this.decorations, other.decorations);
+        final @Nullable ClickEvent ce = this.onClick == null? other.onClick: this.onClick;
+        final @Nullable HoverEvent he = this.onHover == null? other.onHover: this.onHover;
+        final @Nullable ShiftClickEvent sce = this.onShiftClick == null? other.onShiftClick: this.onShiftClick;
+        return this.color(c).decorate(d).onClick(ce).onHover(he).onShiftClick(sce);
     }
 
     @Override

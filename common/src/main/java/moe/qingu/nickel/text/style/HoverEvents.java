@@ -27,10 +27,17 @@
 
 package moe.qingu.nickel.text.style;
 
+import moe.qingu.nickel.text.PlainText;
+
+import javax.annotation.Nonnull;
+
 public final class HoverEvents {
+    public static final int NOTHING = 0;
     public static final int SHOW_TEXT = 1;
     public static final int SHOW_ITEM = 2;
     public static final int SHOW_ENTITY = 3;
+
+    public static final @Nonnull HoverEvent EMPTY = new HoverEvent(NOTHING, new PlainText("", TextStyle.EMPTY));
 
     private HoverEvents(){}
 }

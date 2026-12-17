@@ -28,8 +28,13 @@
 package moe.qingu.nickel.text;
 
 import javax.annotation.Nonnull;
+import java.util.List;
 
 public interface ImmutableText extends IText{
+
+    @Nonnull
+    @Override
+    List<? extends ImmutableText> children();
 
     @Nonnull
     @Override

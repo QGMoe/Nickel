@@ -27,9 +27,9 @@
 
 package moe.qingu.nickel.nbt;
 
-import moe.qingu.nickel.I18nKeys;
 import moe.qingu.nickel.command.exception.NickelRuntimeException;
 import moe.qingu.nickel.command.node.parameter.generic.StringNode;
+import moe.qingu.nickel.nbt.i18n.NBTI18n;
 import moe.qingu.nickel.util.reflect.FieldAccessor;
 import net.minecraft.nbt.*;
 import net.minecraftforge.common.util.Constants;
@@ -95,7 +95,7 @@ public final class NBTUtils {
         try{
             reset(list);
         } catch (final @Nonnull IllegalAccessException e) {
-            throw new NickelRuntimeException(translation(I18nKeys.NBT.R_CT_LIST,list));
+            throw new NickelRuntimeException(translation(NBTI18n.R_CT_LIST,list));
         }
         return size;
     }
@@ -127,7 +127,7 @@ public final class NBTUtils {
         try {
             return (long[]) longArrField.get(longs);
         } catch (final @Nonnull IllegalAccessException e) {
-            throw new NickelRuntimeException(translation(I18nKeys.NBT.R_CT_LONG_ARR,longs))
+            throw new NickelRuntimeException(translation(NBTI18n.R_CT_LONG_ARR,longs))
                     .withCause(e);
         }
     }

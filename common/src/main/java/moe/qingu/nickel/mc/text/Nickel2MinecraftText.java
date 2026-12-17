@@ -84,7 +84,7 @@ public final class Nickel2MinecraftText {
     @Nullable
     public static TextFormatting toMinecraft(final @Nullable TextColor color){
         if(color == null) return null;
-        switch (color.color){
+        switch (color.rgb){
             case 0x000000: return TextFormatting.BLACK;
             case 0x0000AA: return TextFormatting.DARK_BLUE;
             case 0x00AA00: return TextFormatting.DARK_GREEN;

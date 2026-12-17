@@ -27,7 +27,7 @@
 
 package moe.qingu.nickel.command.node.parameter.generic.number;
 
-import moe.qingu.nickel.I18nKeys;
+import moe.qingu.nickel.text.i18n.I18nKeys;
 import moe.qingu.nickel.command.exception.syntax.NickelNumberException;
 import moe.qingu.nickel.command.node.IDocumentaryNode;
 import moe.qingu.nickel.command.utils.CommandBranch;
@@ -68,7 +68,7 @@ public class DoubleNode<S,B> extends NumberNode<Double,S,B> {
     }
 
     public static double getDoubleFromToken(final @Nonnull CommandBranch branch,
-                                            final @Nonnull IDocumentaryNode node,
+                                            final @Nonnull IDocumentaryNode<?,?> node,
                                             final @Nonnull String arg) throws NickelNumberException{
         try {
             final double val = Double.parseDouble(arg);
@@ -82,7 +82,7 @@ public class DoubleNode<S,B> extends NumberNode<Double,S,B> {
     }
 
     public static double getDoubleFromToken(final @Nonnull CommandBranch branch,
-                                            final @Nonnull IDocumentaryNode node,
+                                            final @Nonnull IDocumentaryNode<?,?> node,
                                             final double minValue,
                                             final double maxValue,
                                             final @Nonnull String arg) throws NickelNumberException{

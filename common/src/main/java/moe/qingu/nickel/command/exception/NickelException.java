@@ -38,4 +38,9 @@ public abstract class NickelException extends Exception{
 
     @Nonnull
     public abstract IText getSuggestInfo();
+
+    @Override
+    public String getMessage() {
+        return getSuggestInfo().toString();
+    }
 }

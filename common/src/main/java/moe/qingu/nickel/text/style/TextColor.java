@@ -49,10 +49,10 @@ public final class TextColor {
     public static final TextColor YELLOW       = new TextColor(0xFFFF55);
     public static final TextColor WHITE        = new TextColor(0xFFFFFF);
 
-    public final int color;
+    public final int rgb;
 
-    private TextColor(final int color) {
-        this.color = color & 0xFFFFFF;
+    private TextColor(final int rgb) {
+        this.rgb = rgb & 0xFFFFFF;
     }
 
     @Nonnull
@@ -79,13 +79,27 @@ public final class TextColor {
         }
     }
 
+    public int distanceTo(final @Nonnull TextColor color){
+        return distanceTo(color.rgb);
+    }
+
+    public int distanceTo(final int rgb){
+        final int r = (rgb >>> 16) & 0xFF;
+        final int g = (rgb >>> 8) & 0xFF;
+        final int b = rgb & 0xFF;
+        final int R = (this.rgb >>> 16) & 0xFF;
+        final int G = (this.rgb >>> 8) & 0xFF;
+        final int B = this.rgb & 0xFF;
+        return Math.abs(R-r) + Math.abs(G-g) + Math.abs(B-b);
+    }
+
     @Override
     public int hashCode() {
-        return color;
+        return rgb;
     }
 
     @Override
     public boolean equals(final @Nullable Object obj) {
-        return obj instanceof TextColor && ((TextColor) obj).color == this.color;
+        return obj instanceof TextColor && ((TextColor) obj).rgb == this.rgb;
     }
 }

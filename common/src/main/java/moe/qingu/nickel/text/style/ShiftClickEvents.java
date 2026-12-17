@@ -27,8 +27,15 @@
 
 package moe.qingu.nickel.text.style;
 
+import org.apache.commons.lang3.StringUtils;
+
+import javax.annotation.Nonnull;
+
 public final class ShiftClickEvents {
+    public static final int NOTHING = 0;
     public static final int INSERT_INPUT = 1;
+
+    public static final @Nonnull ShiftClickEvent EMPTY = new ShiftClickEvent(NOTHING, StringUtils.EMPTY);
 
     private ShiftClickEvents(){}
 }
