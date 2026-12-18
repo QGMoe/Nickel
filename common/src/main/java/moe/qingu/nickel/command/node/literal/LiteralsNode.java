@@ -31,6 +31,7 @@ import it.unimi.dsi.fastutil.objects.*;
 import moe.qingu.nickel.command.context.CommandContext;
 import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.exception.NickelPermissionException;
+import moe.qingu.nickel.command.node.*;
 import moe.qingu.nickel.reader.InputReader;
 import moe.qingu.nickel.command.suggestor.Suggestion;
 import moe.qingu.nickel.text.builder.TextBuilder;
@@ -38,10 +39,6 @@ import moe.qingu.nickel.command.context.ExecuteContext;
 import moe.qingu.nickel.command.context.SuggestContext;
 import moe.qingu.nickel.command.exception.NickelCommandException;
 import moe.qingu.nickel.command.exception.syntax.NickelSyntaxException;
-import moe.qingu.nickel.command.node.ICommandNode;
-import moe.qingu.nickel.command.node.IDocumentaryNode;
-import moe.qingu.nickel.command.node.IOptionalNode;
-import moe.qingu.nickel.command.node.ISmartNode;
 import moe.qingu.nickel.command.builder.literal.LiteralsNodeBuilder;
 import moe.qingu.nickel.command.node.functional.PermitNode;
 import moe.qingu.nickel.command.utils.CommandBranch;
@@ -52,6 +49,7 @@ import javax.annotation.Nullable;
 import java.util.*;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import static moe.qingu.nickel.text.Texts.plain;
 import static moe.qingu.nickel.text.Texts.translation;
@@ -96,15 +94,24 @@ public class LiteralsNode<S,B> extends PermitNode<S,B> implements IOptionalNode<
         else return true;
     }
 
+    @Nullable
+    protected ICommandNode<? super S,? super B> decideNext(final @Nonnull InputReader<? extends S> input) throws NickelSyntaxException {
+        if(!input.isRemainingEmpty()){
+            final int i = input.getCursor();
+            @Nullable ICommandNode<? super S,? super B> n = literal2Node.get(input.readToken());
+            if(n == null && optional){
+                input.setCursor(i);
+                return childNode;
+            } else return n;
+        }else if(!optional) throw new NickelSyntaxException(curBranch,this);
+        return childNode;
+    }
+
     @Override
     public void execute(@Nonnull final InputReader<? extends S> input, @Nonnull final ExecuteContext<? extends S> context) throws NickelException {
         if(!checkPermission(context)) throw new NickelPermissionException();
 
-        final @Nullable ICommandNode<? super S,? super B> node;
-        if(!input.isRemainingEmpty()){
-            node = literal2Node.get(input.readToken());
-        }else if(!optional) throw new NickelSyntaxException(curBranch,this);
-        else node = childNode;
+        final @Nullable ICommandNode<? super S,? super B> node = decideNext(input);
 
         if(!checkPermission(context, node)) throw new NickelPermissionException();
 
@@ -127,15 +134,19 @@ public class LiteralsNode<S,B> extends PermitNode<S,B> implements IOptionalNode<
         if(!checkPermission(context)) return null;
 
         if(!input.isRemainingEmpty()){
+            final int begin = input.getCursor();
             final String token = input.readToken();
             if(!input.canRead()){
-                return new Suggestion(this,literal2Node.keySet().stream()
-                        .filter(literal -> literal.startsWith(token))
-                        .sorted()
-                        .collect(Collectors.toList()));
+                return new Suggestion(this, Stream.concat(literal2Node.keySet().stream()
+                                .filter(literal -> literal.startsWith(token)),
+                                getDefaultSuggestion(context, token, begin))
+                                .sorted().collect(Collectors.toList()));
             }else {
                 @Nullable ICommandNode<? super S,? super B> nextNode = literal2Node.get(token);
-                if(nextNode == null && optional) nextNode = childNode;
+                if(nextNode == null && optional){
+                    input.setCursor(begin);
+                    nextNode = childNode;
+                }
 
                 if(nextNode == null || !checkPermission(context, nextNode)) return null;
 
@@ -145,7 +156,31 @@ public class LiteralsNode<S,B> extends PermitNode<S,B> implements IOptionalNode<
                     return context.enter(nextNode);
                 }
             }
-        }else return new Suggestion(this, new ArrayList<>(literal2Node.keySet()));
+        }else return new Suggestion(this,
+                Stream.concat(literal2Node.keySet().stream(), getDefaultSuggestion(context, "", input.getCursor()))
+                        .collect(Collectors.toList()));
+    }
+
+    @Nonnull
+    protected Stream<String> getDefaultSuggestion(@Nonnull final SuggestContext<? extends S,? extends B> context,
+                                                  final @Nonnull String token,
+                                                  final int begin) throws NickelException {
+        final int i = context.input.getCursor();
+        try {
+            context.input.setCursor(begin);
+            final @Nullable Suggestion child;
+            if(optional && !(childNode instanceof LeafNode) && childNode != null) {
+                final @Nullable CommandBranch branch = node2Branch.get(childNode);
+                if (branch == null || branch == curBranch) child = context.enter(childNode);
+                else try (final @Nonnull CommandContext.ContextStack<?> ignored = context.enter(branch)) {
+                    child = context.enter(childNode);
+                }
+            }else child = null;
+            return child == null? Stream.empty(): child.getSuggestions().stream()
+                    .filter(s -> s.startsWith(token));
+        }finally {
+            context.input.setCursor(i);
+        }
     }
 
     @Override
@@ -155,11 +190,23 @@ public class LiteralsNode<S,B> extends PermitNode<S,B> implements IOptionalNode<
 
     @Override
     public boolean claims(@Nonnull final InputReader<? extends S> input) {
-        if(!input.isRemainingEmpty()) return literal2Node.containsKey(input.readToken());
-        else if(optional && childNode != null)
-            if(childNode instanceof ISmartNode) return ((ISmartNode<? super S,? super B>) childNode).claims(input); //检查默认节点是否匹配，注意这时候已经没有还未解析的参数了
-            else return true; //否则认为始终匹配
-        else return false;
+        if(!input.isRemainingEmpty()){
+            final int i = input.getCursor();
+            try{
+                if(literal2Node.containsKey(input.readToken())) return true;
+            }finally {
+                input.setCursor(i);
+            }
+        }
+        return ifChildClaims(input);
+    }
+
+    protected boolean ifChildClaims(@Nonnull final InputReader<? extends S> input){
+        if(!optional) return false;
+        if(childNode == null) return false;
+        if(childNode instanceof LeafNode) return input.isRemainingEmpty();
+        if(childNode instanceof ISmartNode) return ((ISmartNode<? super S,? super B>) childNode).claims(input); //检查默认节点是否匹配
+        else return true;
     }
 
     @Nonnull
@@ -174,7 +221,10 @@ public class LiteralsNode<S,B> extends PermitNode<S,B> implements IOptionalNode<
         node2literals.forEach((n, literals) -> {
             if(node2Branch.containsKey(n)) return;
             final CommandBranch branch = n.branch();
-            branch.appendDocument(plain(literals.stream().sorted().collect(Collectors.joining(IDocumentaryNode.SPLIT_NODE_SPLIT))));
+            if(n == this.childNode) branch.appendDocument(plain(IDocumentaryNode.OPTIONAL_FORMAT_BEGIN+
+                    literals.stream().sorted().collect(Collectors.joining(IDocumentaryNode.SPLIT_NODE_SPLIT))
+                    +IDocumentaryNode.OPTIONAL_FORMAT_END));
+            else branch.appendDocument(plain(literals.stream().sorted().collect(Collectors.joining(IDocumentaryNode.SPLIT_NODE_SPLIT))));
             node2Branch.put(n, branch);
         });
         if(!node2Branch.containsKey(childNode)) Optional.ofNullable(childNode)
