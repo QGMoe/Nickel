@@ -141,7 +141,7 @@ public final class GenericText extends Text{
             case TYPE_DOUBLE: return Double.toString(Double.longBitsToDouble(data));
             case TYPE_FLOAT: return Float.toString(Float.intBitsToFloat((int) data));
             case TYPE_CHAR: return String.valueOf((char) data);
-            case TYPE_BOOL: return String.valueOf(data == 0);
+            case TYPE_BOOL: return String.valueOf(data != 0);
             case TYPE_CODEPOINT: return new String(Character.toChars((int) data));
             case TYPE_UNSIGNED_LONG: return Long.toUnsignedString(data);
             case TYPE_COMPLEX: return "("+ Float.intBitsToFloat((int) (data >>> 32)) + ", " + Float.intBitsToFloat((int) data) + ")";

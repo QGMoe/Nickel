@@ -9,6 +9,7 @@ module moe.qingu.nickel {
     // 不用担心，这里其实是正确的
     // 目前没有办法安慰 IDEA
 
+    exports moe.qingu.nickel;
     exports moe.qingu.nickel.command;
     exports moe.qingu.nickel.command.argument;
     exports moe.qingu.nickel.command.builder;

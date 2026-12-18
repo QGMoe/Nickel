@@ -27,7 +27,7 @@
 
 package moe.qingu.nickel.mc.command.node;
 
-import moe.qingu.nickel.NickelAPI;
+import moe.qingu.nickel.mc.NickelAPIMod;
 import moe.qingu.nickel.command.exception.*;
 import moe.qingu.nickel.mc.command.source.McServerCommandSource;
 import moe.qingu.nickel.mc.command.source.McSuggestionBackground;
@@ -98,7 +98,7 @@ public class ServerCommandNode extends MinecraftCommandNode<McServerCommandSourc
         } catch (final @Nonnull Throwable t) {
             if(isPlayer) msg = plain(Objects.toString(t.getMessage())).color(TextColor.RED);
         }finally {
-            if(isPlayer) NickelAPI.CHANNEL.sendTo(
+            if(isPlayer) NickelAPIMod.CHANNEL.sendTo(
                     new PacketSuggestionReminder(msg==null?
                             suggests == null || suggests.getFrom() == null?null: wrap(suggests.getFrom().getDocument())
                                     .color(TextColor.AQUA):
