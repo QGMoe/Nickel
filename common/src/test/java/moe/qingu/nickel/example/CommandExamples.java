@@ -191,7 +191,7 @@ public final class CommandExamples {
                                     return;
                                 }else{
                                     acceptor2request.inverse().remove(request);
-                                    requestor2request.remove(self);
+                                    requestor2request.inverse().remove(request);
                                 }
                             }
                             plain("No ta request for you currently").color(TextColor.RED).sendTo(ctx.source);
@@ -247,18 +247,19 @@ public final class CommandExamples {
                                     }else{
                                         if(to.world != self.world){
                                             self.dismountRidingEntity(); // or else may occur problems
-                                            self.changeDimension(ctx.source.getWorld().provider.getDimension(),
+                                            self.changeDimension(to.world.provider.getDimension(),
                                                     (world, entity, yaw) ->
                                                             entity.setLocationAndAngles(to.posX, to.posY, to.posZ,
                                                                     to.rotationYaw, to.rotationPitch));
-                                            plain("You have teleported to ")
-                                                    .append(plain(to.getName()).bold(true))
-                                                    .sendTo(ctx.source);
-                                            plain(self.getName()).bold(true)
-                                                    .append(plain(" have teleported to you").bold(false))
-                                                    .sendTo(new MinecraftTextReceiver(to));
                                         }
                                         self.connection.setPlayerLocation(to.posX, to.posY, to.posZ, to.rotationYaw, to.rotationPitch);
+
+                                        plain("You have teleported to ")
+                                                .append(plain(to.getName()).bold(true))
+                                                .sendTo(ctx.source);
+                                        plain(self.getName()).bold(true)
+                                                .append(plain(" have teleported to you").bold(false))
+                                                .sendTo(new MinecraftTextReceiver(to));
                                     }
                                 })))
                         // You can set fallback on literals too
