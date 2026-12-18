@@ -30,7 +30,6 @@ package moe.qingu.nickel.command.builder.parameter.num;
 import moe.qingu.nickel.command.node.parameter.generic.number.NumberNode;
 
 import javax.annotation.Nonnull;
-import java.util.function.Function;
 
 /**
  * @author QiguaiAAAA
@@ -38,12 +37,9 @@ import java.util.function.Function;
 public class ComparableNumberNodeBuilder<S,B,N extends Number & Comparable<N>, T extends NumberNode<N,S,B>>
         extends NumberNodeBuilder<S,B,N,T> {
 
-    public ComparableNumberNodeBuilder(@Nonnull final String name, @Nonnull final Function<String, T> builder) {
+    public ComparableNumberNodeBuilder(@Nonnull final String name,
+                                       @Nonnull final NumberBuilder<N, T, S, B> builder) {
         super(name, builder);
-    }
-
-    public ComparableNumberNodeBuilder(@Nonnull final String parentName,@Nonnull final String childName, @Nonnull final Function<String, T> builder) {
-        super(parentName,childName, builder);
     }
 
     @Nonnull

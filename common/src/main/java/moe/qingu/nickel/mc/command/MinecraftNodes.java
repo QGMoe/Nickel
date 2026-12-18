@@ -118,7 +118,7 @@ public class MinecraftNodes<SOURCE extends McCommandSource, BACKGROUND extends M
         return this.<S,B>$int(ParameterNode.getInnerParameterName(itemStackNodeName,"count"))
                 .min(1)
                 .decorate((count,context) ->{
-                    context.get(itemStackNodeName, ItemStackNode::new).setCount(count);
+                    context.get(itemStackNodeName, this::$itemStack).setCount(count);
                     return count;
                 });
     }
@@ -130,7 +130,7 @@ public class MinecraftNodes<SOURCE extends McCommandSource, BACKGROUND extends M
                 .min(0)
                 .max((int) Short.MAX_VALUE)
                 .decorate((meta,context)->{
-                    context.get(itemStackNodeName,ItemStackNode::new).setItemDamage(meta);
+                    context.get(itemStackNodeName, this::$itemStack).setItemDamage(meta);
                     return meta;
                 });
     }

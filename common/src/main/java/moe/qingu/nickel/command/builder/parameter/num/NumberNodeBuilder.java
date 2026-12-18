@@ -27,26 +27,25 @@
 
 package moe.qingu.nickel.command.builder.parameter.num;
 
-import moe.qingu.nickel.command.builder.parameter.FunctionalParameterNodeBuilder;
+import moe.qingu.nickel.command.builder.parameter.ParameterNodeBuilder;
+import moe.qingu.nickel.command.node.ICommandNode;
 import moe.qingu.nickel.command.node.parameter.generic.number.NumberNode;
 
 import javax.annotation.Nonnull;
-import java.util.function.Function;
+import javax.annotation.Nullable;
 
 /**
  * @author QiguaiAAAA
  */
 public class NumberNodeBuilder<S, B,N extends Number, T extends NumberNode<N, S, B>>
-        extends FunctionalParameterNodeBuilder<S, B,N, T,NumberNodeBuilder<S, B,N,T>> {
+        extends ParameterNodeBuilder<S, B,N, T,NumberNodeBuilder<S, B,N,T>> {
+    protected final @Nonnull NumberBuilder<N, T, S, B> builder;
     protected N minValue;
     protected N maxValue;
 
-    public NumberNodeBuilder(@Nonnull final String name, @Nonnull final Function<String, T> builder) {
-        super(name, builder);
-    }
-
-    public NumberNodeBuilder(@Nonnull final String parentName,@Nonnull final String childName,@Nonnull final Function<String, T> builder){
-        super(parentName,childName,builder);
+    public NumberNodeBuilder(@Nonnull final String name, @Nonnull final NumberBuilder<N, T, S, B> builder) {
+        super(name);
+        this.builder = builder;
     }
 
     @Nonnull
@@ -63,10 +62,19 @@ public class NumberNodeBuilder<S, B,N extends Number, T extends NumberNode<N, S,
 
     @Nonnull
     @Override
-    public T build() {
-        final T instance = super.build();
-        if (maxValue != null) instance.setMaxValue(maxValue);
-        if (minValue != null) instance.setMinValue(minValue);
-        return instance;
+    protected final T buildInstance() {
+        return builder.build(name, optional, buildChildNode(), langKey, commentKey, minValue, maxValue);
+    }
+
+    public interface NumberBuilder<NUM extends Number, TYPE extends NumberNode<NUM, SOURCE, BACKGROUND>, SOURCE, BACKGROUND>{
+
+        @Nonnull
+        TYPE build(@Nonnull final String name,
+                   final boolean optional,
+                   @Nullable final ICommandNode<? super SOURCE,? super BACKGROUND> child,
+                   @Nullable final String localizedName,
+                   @Nullable final String comment,
+                   @Nullable final NUM minValue,
+                   @Nullable final NUM maxValue);
     }
 }
