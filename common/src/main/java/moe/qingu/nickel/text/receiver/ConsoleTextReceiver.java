@@ -87,7 +87,8 @@ public class ConsoleTextReceiver implements TextReceiver{
 
         int step = -1;
         int p = -1;
-        while (++step < 10){
+        calculate:while (true){
+            ++step;
             if(p >= 0){ // invoke add
                 if(size >= 12) throw new IndexOutOfBoundsException();
                 if(size >= 8) parasH |= (p << ((size - 8) << 3));
@@ -100,17 +101,17 @@ public class ConsoleTextReceiver implements TextReceiver{
                 case 0:
                     if(merged.color == null){
                         step = 4;
-                    }else if (mode == ColorMode.OLD) {
+                    }else if (mode == ColorMode.BITS8) {
                         p = toANSIColor(merged.color);
                         step = 4;
                     }else p = 38;
                     continue;
                 case 1:
-                    if (mode == ColorMode.COMPATIBLE) p = 5;
+                    if (mode == ColorMode.BITS256) p = 5;
                     else p = 2;
                     continue;
                 case 2:
-                    if (mode == ColorMode.COMPATIBLE){
+                    if (mode == ColorMode.BITS256){
                         p = to256Color(merged.color);
                         step = 4;
                     } else p = (merged.color.rgb >>> 16) & 0xFF;
@@ -133,7 +134,7 @@ public class ConsoleTextReceiver implements TextReceiver{
                 case 8:
                     p = Decorations.strikethrough(decorations) == null? -1: Decorations.strikethrough(decorations)? 9:29;
                     continue;
-                default:break;
+                default:break calculate;
             }
         }
 
@@ -232,8 +233,8 @@ public class ConsoleTextReceiver implements TextReceiver{
     }
 
     public enum ColorMode{
-        OLD,
-        COMPATIBLE,
+        BITS8,
+        BITS256,
         RGB
     }
 }

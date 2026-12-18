@@ -98,16 +98,21 @@ public final class ExecuteContext<S> extends CommandContext<S>{
     //
 
     public float getFloat(@Nonnull final String key){
-        return (float) contexts.get(key);
+        return ((Number) contexts.get(key)).floatValue();
     }
 
     public double getDouble(@Nonnull final String key){
-        return (double) contexts.get(key);
+        return ((Number) contexts.get(key)).doubleValue();
     }
 
     public int getInt(@Nonnull final String key){
-        return (int) contexts.get(key);
+        return ((Number) contexts.get(key)).intValue();
     }
+
+    public long getLong(@Nonnull final String key){
+        return ((Number) contexts.get(key)).longValue();
+    }
+
 
     @Nonnull
     public Map<String, Object> getContexts() {

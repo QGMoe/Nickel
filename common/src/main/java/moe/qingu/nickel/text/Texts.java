@@ -31,11 +31,6 @@ import moe.qingu.nickel.text.builder.PlainTextBuilder;
 import moe.qingu.nickel.text.builder.TextBuilder;
 import moe.qingu.nickel.text.builder.TranslationTextBuilder;
 import moe.qingu.nickel.text.builder.WrapTextBuilder;
-import moe.qingu.nickel.text.builder.hover.HoverEventBuilder;
-import net.minecraft.block.Block;
-import net.minecraft.entity.Entity;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
 
 import javax.annotation.Nonnull;
 
@@ -66,75 +61,4 @@ public final class Texts {
         return new TranslationTextBuilder(key).arg(args);
     }
 
-    public final static class Shows{
-
-        @Nonnull
-        public static PlainTextBuilder block(final @Nonnull Block block){
-            return plain(block.getLocalizedName()).hoverTo(Hovers.block(block));
-        }
-
-        @Nonnull
-        public static TranslationTextBuilder item(final @Nonnull Item item){
-            return translation(item.getTranslationKey()).hoverTo(Hovers.item(item));
-        }
-
-        @Nonnull
-        public static TranslationTextBuilder itemStack(final @Nonnull ItemStack stack){
-            return translation(stack.getTranslationKey()).hoverTo(Hovers.itemStack(stack));
-        }
-
-        @Nonnull
-        public static PlainTextBuilder entity(final @Nonnull Entity entity){
-            return plain(entity.getName()).hoverTo(Hovers.entity(entity));
-        }
-    }
-
-    public final static class Hovers{
-        private Hovers(){}
-
-        @Nonnull
-        public static HoverEventBuilder.ShowItem item(){
-            return new HoverEventBuilder.ShowItem();
-        }
-
-        @Nonnull
-        public static HoverEventBuilder<?> item(final @Nonnull Item item){
-            return new HoverEventBuilder.ShowItem().of(item);
-        }
-
-        @Nonnull
-        public static HoverEventBuilder<?> item(final @Nonnull Item item,final int count){
-            return new HoverEventBuilder.ShowItem().of(item,count);
-        }
-
-        @Nonnull
-        public static HoverEventBuilder<?> itemStack(final @Nonnull ItemStack stack){
-            return new HoverEventBuilder.ShowItem().of(stack);
-        }
-
-        @Nonnull
-        public static HoverEventBuilder<?> block(final @Nonnull Block block){
-            return new HoverEventBuilder.ShowItem().of(block);
-        }
-
-        @Nonnull
-        public static HoverEventBuilder.ShowText text(){
-            return new HoverEventBuilder.ShowText();
-        }
-
-        @Nonnull
-        public static HoverEventBuilder.ShowText text(final @Nonnull TextBuilder<?> builder){
-            return new HoverEventBuilder.ShowText().append(builder);
-        }
-
-        @Nonnull
-        public static HoverEventBuilder.ShowEntity entity(){
-            return new HoverEventBuilder.ShowEntity();
-        }
-
-        @Nonnull
-        public static HoverEventBuilder<?> entity(final @Nonnull Entity entity){
-            return new HoverEventBuilder.ShowEntity().of(entity);
-        }
-    }
 }

@@ -27,6 +27,7 @@
 
 package moe.qingu.nickel.command.argument;
 
+import moe.qingu.nickel.command.context.ExecuteContext;
 import moe.qingu.nickel.command.exception.NickelException;
 
 import javax.annotation.Nonnull;
@@ -44,6 +45,11 @@ public class Argument<T> implements ArgumentTypeSource<T> {
     @Nonnull
     public T cast(final @Nonnull Object obj) throws NickelException {
         return type.cast(obj);
+    }
+
+    @Nonnull
+    public T get(final @Nonnull ExecuteContext<?> context) throws NickelException {
+        return context.get(this);
     }
 
     @Nonnull

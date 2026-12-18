@@ -38,7 +38,7 @@ import static moe.qingu.nickel.util.reflect.FieldAccessorFactory.CONSTRUCTOR;
  */
 public interface FieldAccessor {
 
-    static @Nonnull FieldAccessor of(final Field field) throws IllegalAccessException, InvocationTargetException, InstantiationException {
+    static @Nonnull FieldAccessor of(final @Nonnull Field field) throws IllegalAccessException, InvocationTargetException, InstantiationException {
         return CONSTRUCTOR.newInstance(field);
     }
 

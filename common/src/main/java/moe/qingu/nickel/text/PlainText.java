@@ -74,7 +74,7 @@ public final class PlainText extends Text{
 
     @Nonnull
     @Override
-    public Text withChildren(@Nonnull final Text... children) {
+    public PlainText withChildren(@Nonnull final Text... children) {
         return new PlainText(content, style, children);
     }
 }

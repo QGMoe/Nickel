@@ -100,7 +100,7 @@ public abstract class TextBuilder<S extends TextBuilder<S>> implements IText {
     }
 
     @Nonnull
-    public final S hoverTo(@Nullable final HoverEventBuilder<?> builder){
+    public final S hoverTo(@Nullable final HoverEventBuilder builder){
         return hoverTo(builder==null?null:builder.build());
     }
 

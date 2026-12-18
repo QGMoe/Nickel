@@ -20,13 +20,18 @@
 
 package moe.qingu.nickel.example;
 
+import com.google.common.collect.BiMap;
+import com.google.common.collect.HashBiMap;
 import moe.qingu.nickel.command.argument.Argument;
 import moe.qingu.nickel.mc.command.argument.ArgumentEntities;
 import moe.qingu.nickel.command.exception.NickelRuntimeException;
 import moe.qingu.nickel.command.node.functional.PrinterNode;
+import moe.qingu.nickel.mc.text.receiver.MinecraftTextReceiver;
+import moe.qingu.nickel.text.style.TextColor;
 import net.minecraft.command.ICommand;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraftforge.fluids.Fluid;
@@ -37,12 +42,14 @@ import net.minecraftforge.items.ItemHandlerHelper;
 import net.minecraftforge.server.permission.DefaultPermissionLevel;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.util.Collections;
-import java.util.List;
+import java.util.*;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.BiFunction;
+import java.util.function.Function;
 import java.util.function.Supplier;
 
 import static moe.qingu.nickel.mc.command.MinecraftNodes.Server.N;
@@ -51,6 +58,8 @@ import static moe.qingu.nickel.text.Texts.translation;
 
 @SuppressWarnings("unused")
 public final class CommandExamples {
+
+    private CommandExamples(){}
 
     public static void helloworld(final @Nonnull FMLServerStartingEvent event){
         N.command("helloworld")
@@ -91,11 +100,11 @@ public final class CommandExamples {
 
     @Nonnull
     public static ICommand calculator(){
-        final Argument<String> method = new Argument<>("method", String.class);
+        final Argument<String> $method = new Argument<>("method", String.class);
         final PrinterNode.Printer<Object> calculator = ctx -> {
             final BigDecimal a = ctx.get("a", N::$decimal);
             final BigDecimal b = ctx.get("b", N::$decimal);
-            final String m = ctx.get(method);
+            final String m = ctx.get($method);
             final BigDecimal res;
             switch (m) {
                 case "+":
@@ -119,12 +128,128 @@ public final class CommandExamples {
                 .require(2)
                 .then(N.$decimal("a")
                         .suggestRaw(suggestRandomNumber)
-                        .then(method.of(N::$token)
+                        .then($method.of(N::$token)
                                 .allow("+","-","*","/","x")
                                 .decorate(s -> "x".equals(s)? "*": s)
                                 .then(N.$decimal("b")
                                         .suggestRaw(suggestRandomNumber)
                                         .then(N.print(calculator)))))
+                .build();
+    }
+
+    /**
+     * An example to create a simple /ta command via Nickel
+     */
+    @Nonnull
+    public static ICommand ta(){
+        /*
+          Function to create a ta request
+         */
+        final Function<Long, BiFunction<Long, Boolean, Boolean>> createRequest = createTime -> new BiFunction<Long, Boolean, Boolean>() {
+            long endTime = createTime + 180L * 20L;
+            boolean accepted = false;
+
+            @Override
+            @Nullable
+            public Boolean apply(final @Nonnull Long currentTime,final @Nonnull Boolean tryAccept) {
+                if(tryAccept){
+                    if(currentTime > endTime) return Boolean.FALSE;
+                    else if(accepted) return null;
+                    endTime = currentTime + 180L * 20L;
+                    accepted = true;
+                    return Boolean.TRUE;
+                }else return accepted && currentTime <= endTime;
+            }
+        };
+
+        final BiMap<EntityPlayerMP, BiFunction<Long, Boolean, Boolean>> requestor2request = HashBiMap.create();
+        final BiMap<EntityPlayerMP, BiFunction<Long, Boolean, Boolean>> acceptor2request = HashBiMap.create();
+
+        return N.command("ta")
+                .require(0)
+                .requirePlayer(true)
+                .require("command.ta").comment("Permission to use /ta").done()
+                .registerMissingPermissions()
+                .then(N.literals("ok")
+                        .require("command.ta.accept").comment("Permission to accept ta request").done()
+                        .registerMissingPermissions()
+                        .then(N.execute(ctx ->{
+                            final EntityPlayerMP self = ctx.source.getSenderAsPlayer();
+                            final @Nullable BiFunction<Long, Boolean, Boolean> request = acceptor2request.get(self);
+                            if(request != null){
+                                final @Nullable Boolean res = request.apply(ctx.source.getWorld().getTotalWorldTime(), Boolean.TRUE);
+                                if(res == Boolean.TRUE) {
+                                    plain("Accepted").color(TextColor.GREEN).sendTo(ctx.source);
+                                    final EntityPlayerMP requestor = requestor2request.inverse().get(request);
+                                    plain("Your ta request have been requested")
+                                            .color(TextColor.GREEN)
+                                            .sendTo(new MinecraftTextReceiver(requestor));
+                                    return;
+                                }else if(res == null){
+                                    plain("You have accepted it already").color(TextColor.GOLD).sendTo(ctx.source);
+                                    return;
+                                }else{
+                                    acceptor2request.remove(self);
+                                    requestor2request.remove(self);
+                                }
+                            }
+                            plain("No ta request for you currently").color(TextColor.RED).sendTo(ctx.source);
+                        }))
+                        .when("->")
+                        .require("command.ta.request").comment("Permission to send ta request").done()
+                        .registerMissingPermissions()
+                        .then(N.$player("name")
+                                .allowPlayerName(true)
+                                .allowUUID(false)
+                                .comment("Select a player you want to teleport to, or tp to a player")
+                                .suggestRaw(ctx ->
+                                        Arrays.asList(ctx.source.getServer().getPlayerList()
+                                                .getOnlinePlayerNames()))
+                                .asOptional()
+                                // A fallback can set the default value of an optional argument
+                                .fallback((n, ctx) -> {
+                                    final EntityPlayerMP self = ctx.source.getSenderAsPlayer();
+                                    final BiFunction<Long, Boolean, Boolean> request = requestor2request.get(self);
+                                    if(request == null) return Collections.singletonList(self);
+                                    final EntityPlayerMP to = acceptor2request.inverse().get(request);
+                                    if(to == null){
+                                        requestor2request.remove(self);
+                                        return Collections.singletonList(self);
+                                    }
+                                    return Collections.singletonList(to);
+                                })
+                                // A decoration can process the argument once it has parsed or fallback
+                                .decorate((lists, ctx) ->{
+                                    if(lists.isEmpty() || lists.get(0) == ctx.source.getSenderAsPlayer())
+                                        throw new NickelRuntimeException(
+                                                plain("You don't have /ta request now! Please Select a valid player!"));
+                                    return lists;
+                                })
+                                .then(N.execute(ctx ->{
+                                    final EntityPlayerMP self = ctx.source.getSenderAsPlayer();
+                                    final EntityPlayerMP to = (EntityPlayerMP) ArgumentEntities.getEntity(ctx, "name");
+
+                                    final BiFunction<Long, Boolean, Boolean> request = requestor2request.get(self);
+                                    if(request == null || !request.apply(ctx.source.getWorld().getTotalWorldTime(), Boolean.FALSE)){
+                                        final BiFunction<Long, Boolean, Boolean> newRequest =
+                                                createRequest.apply(ctx.source.getWorld().getTotalWorldTime());
+                                        requestor2request.put(self, request);
+                                        acceptor2request.put(to, request);
+                                        plain("You have asked "+ to.getName() +" to teleport there").sendTo(ctx.source);
+                                        plain(self.getName() +
+                                                " asks you if he/she can teleport here." +
+                                                " You have 180s to accept it by ")
+                                                .append(plain("/ta ok.").color(TextColor.GOLD).bold(true))
+                                                .sendTo(new MinecraftTextReceiver(to));
+                                    }else{
+                                        self.setPositionAndUpdate(to.posX, to.posY, to.posZ);
+                                        self.setWorld(to.world);
+                                        plain("You have teleported to "+to.getName()).sendTo(ctx.source);
+                                        plain(self.getName()+" have teleported to you").sendTo(new MinecraftTextReceiver(to));
+                                    }
+                                })))
+                        // You can set fallback on literals too
+                        .fallback("->"))
                 .build();
     }
 }

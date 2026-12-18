@@ -35,7 +35,7 @@ import moe.qingu.nickel.command.exception.syntax.NickelSyntaxException;
 import moe.qingu.nickel.command.node.ICommandNode;
 import moe.qingu.nickel.command.node.IDocumentaryNode;
 import moe.qingu.nickel.command.utils.CommandBranch;
-import moe.qingu.nickel.text.IText;
+import moe.qingu.nickel.text.provider.TextProvider;
 import moe.qingu.nickel.util.NickelEnvironment;
 
 import javax.annotation.Nonnull;
@@ -329,7 +329,7 @@ public final class InputReader<S> {
     }
 
     @Nonnull
-    public <T> T panic(final @Nonnull IText text) throws NickelException {
+    public <T> T panic(final @Nonnull TextProvider text) throws NickelException {
         if(context == null) throw new NickelRuntimeException(translation("nickel.command.exception.runtime.unknown",text));
         final @Nullable ICommandNode<? super S,?> curNode = context.getCurrentNode();
         final @Nullable CommandBranch curBranch = context.getCurrentBranch();
@@ -346,7 +346,7 @@ public final class InputReader<S> {
     }
 
     @Nonnull
-    public <T> T panic(final int loc,final @Nonnull IText text) throws NickelException {
+    public <T> T panic(final int loc,final @Nonnull TextProvider text) throws NickelException {
         try{
             panic(text);
         }catch (final NickelSyntaxException e){

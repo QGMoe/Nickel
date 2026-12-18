@@ -27,6 +27,8 @@
 
 package moe.qingu.nickel.text.style;
 
+import org.apache.commons.lang3.Validate;
+
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
@@ -53,6 +55,19 @@ public final class TextColor {
 
     private TextColor(final int rgb) {
         this.rgb = rgb & 0xFFFFFF;
+    }
+
+    @Nonnull
+    public static TextColor of(final int r, final int g, final int b){
+        Validate.inclusiveBetween(0, 255, r);
+        Validate.inclusiveBetween(0, 255, g);
+        Validate.inclusiveBetween(0, 255, b);
+        return of((r << 16) | (g << 8) | b);
+    }
+
+    @Nonnull
+    public static TextColor of(final byte r, final byte g, final byte b){
+        return of(((r & 0xFF) << 16) | ((g & 0xFF) << 8) | (b & 0xFF));
     }
 
     @Nonnull

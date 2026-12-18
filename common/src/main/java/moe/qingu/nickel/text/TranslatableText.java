@@ -68,7 +68,18 @@ public final class TranslatableText extends Text {
     private static ImmutableList<ImmutableText> formaliseElements(final @Nullable Object[] elements){
         return elements == null || elements.length == 0? null:
                 ImmutableList.copyOf(Arrays.stream(elements)
-                        .map(e -> e instanceof IText? ((IText)e).toImmutable() : new PlainText(Objects.toString(e), TextStyle.EMPTY))
+                        .map(e -> {
+                            if(e instanceof IText) return ((IText)e).toImmutable();
+                            else if(e instanceof Long) return GenericText.of((Long) e, TextStyle.EMPTY);
+                            else if(e instanceof Integer) return GenericText.of((Integer) e, TextStyle.EMPTY);
+                            else if(e instanceof Short) return GenericText.of((Short) e,TextStyle.EMPTY);
+                            else if(e instanceof Byte) return GenericText.of((Byte) e,TextStyle.EMPTY);
+                            else if(e instanceof Character) return GenericText.of((Character) e, TextStyle.EMPTY);
+                            else if(e instanceof Double) return GenericText.of((Double) e, TextStyle.EMPTY);
+                            else if(e instanceof Float) return GenericText.of((Float) e, TextStyle.EMPTY);
+                            else if(e instanceof Boolean) return GenericText.of((Boolean) e, TextStyle.EMPTY);
+                            else return new PlainText(Objects.toString(e), TextStyle.EMPTY);
+                        })
                         .toArray(ImmutableText[]::new));
     }
 

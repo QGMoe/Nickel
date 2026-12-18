@@ -31,13 +31,6 @@ import moe.qingu.nickel.text.IText;
 import moe.qingu.nickel.text.builder.TextBuilder;
 import moe.qingu.nickel.text.style.HoverEvent;
 import moe.qingu.nickel.text.style.HoverEvents;
-import net.minecraft.block.Block;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityList;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.util.ResourceLocation;
 
 import javax.annotation.Nonnull;
 import java.util.function.Function;
@@ -48,20 +41,13 @@ import static moe.qingu.nickel.text.Texts.wrap;
 /**
  * @author QGMoe
  */
-public interface HoverEventBuilder<S extends HoverEventBuilder<S>> {
-
-    int getAction();
+public interface HoverEventBuilder {
 
     @Nonnull
     HoverEvent build();
 
-    final class ShowText implements HoverEventBuilder<ShowText>{
+    final class ShowText implements HoverEventBuilder {
         private TextBuilder<?> content;
-
-        @Override
-        public int getAction() {
-            return HoverEvents.SHOW_TEXT;
-        }
 
         @Nonnull
         public ShowText append(final @Nonnull IText text){
@@ -76,78 +62,6 @@ public interface HoverEventBuilder<S extends HoverEventBuilder<S>> {
         public HoverEvent build() {
             if(content == null) throw new IllegalStateException();
             return new HoverEvent(HoverEvents.SHOW_TEXT, content);
-        }
-    }
-
-    final class ShowItem implements HoverEventBuilder<ShowItem>{
-        private ItemStack stack;
-
-        @Override
-        public int getAction() {
-            return HoverEvents.SHOW_ITEM;
-        }
-
-        @Nonnull
-        public HoverEventBuilder<?> of(@Nonnull final Item item){
-            this.stack = new ItemStack(item,1);
-            return this;
-        }
-
-        @Nonnull
-        public HoverEventBuilder<?> of(@Nonnull final Item item,final int count){
-            this.stack = new ItemStack(item,count);
-            return this;
-        }
-
-        @Nonnull
-        public HoverEventBuilder<?> of(@Nonnull final ItemStack stack){
-            this.stack = stack;
-            return this;
-        }
-
-        @Nonnull
-        public HoverEventBuilder<?> of(@Nonnull final Block block){
-            return of(Item.getItemFromBlock(block));
-        }
-
-        @Nonnull
-        @Override
-        @Deprecated
-        public HoverEvent build() {
-            if(stack == null) throw new IllegalStateException();
-            return new HoverEvent(HoverEvents.SHOW_ITEM,plain(stack.writeToNBT(new NBTTagCompound()).toString()));
-        }
-    }
-
-    final class ShowEntity implements HoverEventBuilder<ShowEntity>{
-        private Entity entity;
-
-        @Override
-        public int getAction() {
-            return HoverEvents.SHOW_ENTITY;
-        }
-
-        @Nonnull
-        public HoverEventBuilder<?> of(@Nonnull final Entity entity){
-            this.entity = entity;
-            return this;
-        }
-
-        /**
-         * @see Entity#getHoverEvent()
-         */
-        @Nonnull
-        @Override
-        public HoverEvent build() {
-            if(entity == null) throw new IllegalStateException();
-            final NBTTagCompound nbt = new NBTTagCompound();
-            final ResourceLocation id = EntityList.getKey(entity);
-
-            nbt.setString("id", entity.getCachedUniqueIdString());
-            if (id != null) nbt.setString("type", id.toString());
-            nbt.setString("name", entity.getName());
-
-            return new HoverEvent(HoverEvents.SHOW_ENTITY, plain(nbt.toString()));
         }
     }
 
