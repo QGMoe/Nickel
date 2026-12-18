@@ -30,10 +30,11 @@ package moe.qingu.nickel.command.node.logic;
 import moe.qingu.nickel.command.builder.logic.CommandLogic;
 import moe.qingu.nickel.command.context.SuggestContext;
 import moe.qingu.nickel.command.exception.NickelException;
+import moe.qingu.nickel.command.node.ICommandNode;
 import moe.qingu.nickel.command.suggestor.Suggestion;
 import moe.qingu.nickel.reader.InputReader;
 import moe.qingu.nickel.command.context.ExecuteContext;
-import moe.qingu.nickel.command.node.NoSplitNode;
+import moe.qingu.nickel.command.node.StemNode;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -41,7 +42,7 @@ import javax.annotation.Nullable;
 /**
  * @author QiguaiAAAA
  */
-public final class RelayLogicNode<S,B> extends NoSplitNode<S,B> implements LogicNode<S,B> {
+public final class RelayLogicNode<S,B> extends StemNode<S,B> implements LogicNode<S,B> {
 
     private final @Nullable CommandLogic<? super S> preparation;
     private final @Nullable CommandLogic<? super S> before;
@@ -51,7 +52,9 @@ public final class RelayLogicNode<S,B> extends NoSplitNode<S,B> implements Logic
     public RelayLogicNode(@Nullable final CommandLogic<? super S> preparation,
                           @Nullable final CommandLogic<? super S> before,
                           @Nullable final CommandLogic<? super S> after,
-                          @Nullable final CommandLogic<? super S> cleaner) {
+                          @Nullable final CommandLogic<? super S> cleaner,
+                          @Nullable final ICommandNode<? super S, ? super B> childNode) {
+        super(childNode);
         this.preparation = preparation;
         this.before = before;
         this.after = after;

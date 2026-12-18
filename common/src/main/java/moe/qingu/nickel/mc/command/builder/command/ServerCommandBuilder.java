@@ -92,9 +92,7 @@ public class ServerCommandBuilder extends MinecraftCommandBuilder<McServerComman
     @Override
     public ServerCommandNode build(){
         builder.doRegisterPermissions();
-        final ServerCommandNode command = new ServerCommandNode(name);
-        command.setAliases(aliases.stream().distinct().sorted().collect(Collectors.toList()));
-        command.setChildNode(buildChildNode());
+        final ServerCommandNode command = new ServerCommandNode(name, aliases.stream().distinct().sorted().collect(Collectors.toList()), buildChildNode());
         command.setCheckPermissionFunction(buildPermitPredicate());
         if(usage != null) command.setUsage(usage);
         command.init();

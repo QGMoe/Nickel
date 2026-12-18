@@ -30,15 +30,16 @@ package moe.qingu.nickel.command.node;
 import moe.qingu.nickel.command.utils.CommandBranch;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 
 /**
  * @author QiguaiAAAA
  */
-public abstract class NoSplitNode<S,B> implements ICommandNode<S,B> {
-    protected ICommandNode<? super S,? super B> childNode;
+public abstract class StemNode<S,B> implements ICommandNode<S,B> {
+    protected final @Nullable ICommandNode<? super S,? super B> childNode;
 
-    public void setChildNode(final ICommandNode<? super S,? super B> child){
-        childNode = child;
+    protected StemNode(final @Nullable ICommandNode<? super S, ? super B> childNode) {
+        this.childNode = childNode;
     }
 
     @Nonnull

@@ -30,8 +30,8 @@ package moe.qingu.nickel.command.node.parameter;
 import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.exception.NickelScanEOFSignal;
 import moe.qingu.nickel.command.argument.ArgumentTypeSource;
+import moe.qingu.nickel.command.node.*;
 import moe.qingu.nickel.reader.InputReader;
-import moe.qingu.nickel.command.node.ISmartNode;
 import moe.qingu.nickel.command.suggestor.Suggestion;
 import moe.qingu.nickel.command.suggestor.Suggestor;
 import moe.qingu.nickel.text.builder.TextBuilder;
@@ -39,35 +39,31 @@ import moe.qingu.nickel.text.style.HoverEvents;
 import moe.qingu.nickel.command.context.ExecuteContext;
 import moe.qingu.nickel.command.context.SuggestContext;
 import moe.qingu.nickel.command.exception.NickelCommandException;
-import moe.qingu.nickel.command.node.IDocumentaryNode;
-import moe.qingu.nickel.command.node.IOptionalNode;
-import moe.qingu.nickel.command.node.NoSplitNode;
 import moe.qingu.nickel.command.utils.CommandBranch;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.lang.reflect.Type;
 import java.util.Collections;
+import java.util.Objects;
 
 import static moe.qingu.nickel.text.Texts.plain;
 import static moe.qingu.nickel.text.Texts.translation;
 
 /**
- * 当参数为必选的时候，例如对于一个数字参数，检测的方法比较简单，直接检测当前字符串是否是一个数字。如果不是就不匹配。
- * 当参数为可选的时候，情况就比较复杂。对于例如：<br/>
- * /give [数量] <玩家> <br/>
- * 我们希望 /give 111 @p 和 /give @p 能够同时工作。数量会发现 @p 不匹配，于是采用默认值，走 /give <玩家>。而 111 会被认为是一个合理的数值，走 /give [数量] <玩家>。
- * 但更多情况下，例如 /give [玩家] <物品> 就不能很好的工作，因为对于 apple，其可能被认为是叫做 apple 的玩家，也有可能是 {@link net.minecraft.init.Items#APPLE}
- * 所以非必要，应确保可选参数之后都是可选的参数，以避免混淆。
+ * 参数节点是一种也只能是一种一元节点
  * @author QGMoe
  */
-public abstract class ParameterNode<P,S,B> extends NoSplitNode<S,B>
+public abstract class ParameterNode<P,S,B> extends StemNode<S,B>
         implements IOptionalNode<S,B>, IDocumentaryNode<S,B>, ISmartNode<S,B>, ArgumentTypeSource<P> {
+
     public static final String PARAMETER_INNER_NAME_SPLIT = "￥";
-    protected final String name;
-    protected @Nullable String localizedName = null;
-    protected @Nullable String comment = null;
-    protected boolean optional;
+
+    protected final @Nonnull String name;
+    protected final boolean optional;
+
+    protected final @Nullable String localizedName;
+    protected final @Nullable String comment;
 
     protected @Nullable DefaultParser<P,? super S> defaultParser;
     protected @Nullable Suggestor<P,? super S,? super B> suggestProvider;
@@ -75,50 +71,56 @@ public abstract class ParameterNode<P,S,B> extends NoSplitNode<S,B>
 
     protected CommandBranch currentBranch;
 
-    public ParameterNode(@Nonnull final String name) {
-        this.name = name;
+    protected ParameterNode(@Nonnull final String name,
+                            final boolean optional,
+                            @Nullable final ICommandNode<? super S,? super B> child,
+                            @Nullable final String localizedName,
+                            @Nullable final String comment) {
+        super(child);
+        this.name = Objects.requireNonNull(name);
+        this.optional = optional;
+        this.localizedName = localizedName;
+        this.comment = comment;
     }
 
     /*
      * ------------------
-     *       功能区
+     *       核心区
      * ------------------
      */
 
     @Override
-    public void execute(@Nonnull final InputReader<? extends S> input,
+    public final void execute(@Nonnull final InputReader<? extends S> input,
                         @Nonnull final ExecuteContext<? extends S> context) throws NickelException {
         if(childNode == null) return;
-        bindArgument(input,context);
-        this.executeChild(context);
-    }
-
-    protected void executeChild(@Nonnull final ExecuteContext<? extends S> context) throws NickelException{
+        resolve(input,context);
         context.enter(this.childNode);
     }
 
     @Nullable
     @Override
-    public Suggestion suggest(@Nonnull final InputReader<? extends S> input,
+    public final Suggestion suggest(@Nonnull final InputReader<? extends S> input,
                               @Nonnull final SuggestContext<? extends S,? extends B> context) throws NickelException {
         input.skipWhitespaces();
         final int begin = input.getCursor();
-        if(!input.canRead()) if(suggestProvider!=null) return new Suggestion(this,suggestProvider.provide(this,input,begin,context));
-        else return new Suggestion(this, Collections.emptyList());
+        if(!input.canRead()) {
+            if(suggestProvider!=null) return new Suggestion(this, suggestProvider.provide(this,input,begin,context));
+            else return new Suggestion(this, Collections.emptyList());
+        }
 
         try {
             scan(input);
-        } catch (final NickelScanEOFSignal ignored) {}
+        } catch (final @Nonnull NickelScanEOFSignal ignored) {}
         if(input.canRead()) return this.childNode != null ? context.enter(childNode):null; //存在之后的节点内容
 
         input.setCursor(begin);
-        if(suggestProvider != null) return new Suggestion(this,suggestProvider.provide(this,input,begin,context));
-        else return new Suggestion(this,Collections.emptyList());
+        if(suggestProvider != null) return new Suggestion(this,suggestProvider.provide(this, input, begin, context));
+        else return new Suggestion(this, Collections.emptyList());
     }
 
-    protected final boolean bindArgument(@Nonnull final InputReader<? extends S> input,
-                                         @Nonnull final ExecuteContext<? extends S> context) throws NickelException{
-        final P parsedArg;
+    protected final void resolve(@Nonnull final InputReader<? extends S> input,
+                                 @Nonnull final ExecuteContext<? extends S> context) throws NickelException{
+        final @Nonnull P parsedArg;
         final boolean valid;
 
         final int cur = input.getCursor();
@@ -130,20 +132,32 @@ public abstract class ParameterNode<P,S,B> extends NoSplitNode<S,B>
 
         if(valid){
             parsedArg = parse(input);
-            putParsedArgument(parsedArg,context);
-            return true;
+            bind(parsedArg, context);
         }else if(defaultParser!=null){
-            parsedArg = defaultParser.parser(this,context);
-            putParsedArgument(parsedArg,context);
-            return false;
-        }
-        throw new NickelCommandException(currentBranch).withSource(this).withAppendix(translation("nickel.command.parameter.base.default_not_found"));
+            parsedArg = defaultParser.parser(this, context);
+            bind(parsedArg, context);
+        }else throw new NickelCommandException(currentBranch).withSource(this)
+                .withAppendix(translation("nickel.command.parameter.base.default_not_found"));
     }
 
-    protected final void putParsedArgument(final P parsedArgument,
-                                           final @Nonnull ExecuteContext<? extends S> context) throws NickelException {
+    protected final void bind(final @Nonnull P parsedArgument,
+                              final @Nonnull ExecuteContext<? extends S> context) throws NickelException {
         context.put(name,decorator==null?parsedArgument:decorator.decorate(parsedArgument,context));
     }
+
+    @Nonnull
+    @Override
+    public final CommandBranch branch() {
+        this.currentBranch = super.branch();
+        currentBranch.appendDocument(getDocument());
+        return currentBranch;
+    }
+
+    /*
+     * ------------------
+     *       实现区
+     * ------------------
+     */
 
     /**
      * 检查当前的命令参数是否符合当前参数的语法格式。
@@ -156,88 +170,77 @@ public abstract class ParameterNode<P,S,B> extends NoSplitNode<S,B>
      */
     public abstract boolean accepts(@Nonnull final InputReader<? extends S> input) throws NickelException;
 
+    /**
+     * 基于输入的内容解析参数
+     * @param input 输入内容
+     * @return 解析好的参数
+     * @throws NickelException 解析出错时抛出
+     */
+    @Nonnull
     public abstract P parse(@Nonnull final InputReader<? extends S> input) throws NickelException;
 
+    /**
+     * 检查输入的内容并确定自己的范围
+     * @param input 输入内容
+     * @throws NickelException 语法错误时抛出
+     * @throws NickelScanEOFSignal 参数未完成输入时抛出 {@link NickelScanEOFSignal}
+     */
     public abstract void scan(@Nonnull final InputReader<? extends S> input) throws NickelException, NickelScanEOFSignal;
 
+    /**
+     * 所有参数都是 {@link ISmartNode}，这意味着可以参与 {@link moe.qingu.nickel.command.node.functional.SmartSplitNode} 的路由
+     * @param input 当前命令的输入。
+     * @return 是否认为匹配到这个参数节点，并交给 {@link #execute(InputReader, ExecuteContext)}
+     * @see moe.qingu.nickel.command.node.functional.SmartSplitNode
+     */
+    @Override
+    public boolean claims(@Nonnull final InputReader<? extends S> input) {
+        try {
+            return accepts(input);
+        }catch (final NickelException ignore){
+            return false;
+        }
+    }
+
+    /**
+     * 序列化给定的参数值为可以被 {@link #parse(InputReader)} 和 {@link #scan(InputReader)} 正确解析的字符串
+     * 主要用于 {@link moe.qingu.nickel.command.suggestor.SerialiseSuggestor}
+     * 这是一个用于改善构建命令体验的功能，不实现也没关系
+     * @param p 一个输入的解析好的参数
+     * @return 一个应当能够被正确解析的字符串
+     */
+    @Nonnull
     public String serialise(@Nonnull final P p){
         return p.toString();
     }
 
-    @Nonnull
-    @Override
-    public CommandBranch branch() {
-        this.currentBranch = super.branch();
-        currentBranch.appendDocument(getDocument());
-        return currentBranch;
-    }
-
     /*
-     * ---------------------------
-     *
-     *    Getter And Setter
-     *
-     * ---------------------------
+     * ------------------
+     *       文档区
+     * ------------------
      */
-
-    public static String getInnerParameterName(@Nonnull final String parent,@Nonnull final String child){
-        return parent+PARAMETER_INNER_NAME_SPLIT+child;
-    }
-
-    public void setTranslationKey(@Nonnull final String localizedName) {
-        this.localizedName = localizedName;
-    }
-
-    public void setComment(@Nullable final String comment) {
-        this.comment = comment;
-    }
-
-    public void setOptional(boolean optional) {
-        this.optional = optional;
-    }
-
-    public void setDefaultParser(@Nullable final DefaultParser<P,? super S> defaultParser) {
-        this.defaultParser = defaultParser;
-    }
-
-    public void setSuggestProvider(@Nullable final Suggestor<P,? super S,? super B> suggestProvider) {
-        this.suggestProvider = suggestProvider;
-    }
-
-    public void setDecorator(@Nullable final Decorator<P, ? super S> decorator) {
-        this.decorator = decorator;
-    }
-
-    @Nonnull
-    public String getName() {
-        return name;
-    }
-
-    @Nonnull
-    public String getTranslationKey(){
-        return localizedName==null?name:localizedName;
-    }
-
-    @Nonnull
-    public CommandBranch getCurrentBranch() {
-        return currentBranch;
-    }
-
 
     /**
-     * 获取参数的类型
-     * @return 参数的类型
+     * 获取参数的详细类型，如果 {@link P} 是一个含泛型参数，最好覆盖这玩意
+     * 可以使用 {@link com.google.common.reflect.TypeToken}
+     * @return 参数的详细类型
      */
+    @SuppressWarnings("UnstableApiUsage")
     @Nonnull
     public Type getType(){
         return getTypeClass();
     }
 
+    /**
+     * 获取参数的基本类型，也就是 {@link P#getClass()}
+     * 如果有泛型可能需要用强转
+     * @return 参数的类型
+     */
     @Nonnull
     public abstract Class<P> getTypeClass();
 
     /**
-     * 获取参数的类型的本地化键名，用于聊天框信息展示
+     * 获取参数的类型的本地化键名，不覆盖的话就会根据 {@link #getType()} 直接使用参数的基本名称
      * @return 类型的本地化键名
      */
     @Nonnull
@@ -260,28 +263,61 @@ public abstract class ParameterNode<P,S,B> extends NoSplitNode<S,B>
         return text;
     }
 
+    /*
+     * ---------------------------
+     *
+     *    Getter And Setter
+     *
+     * ---------------------------
+     */
+
+    public final void setDefaultParser(@Nullable final DefaultParser<P,? super S> defaultParser) {
+        this.defaultParser = defaultParser;
+    }
+
+    public final void setSuggestProvider(@Nullable final Suggestor<P,? super S,? super B> suggestProvider) {
+        this.suggestProvider = suggestProvider;
+    }
+
+    public final void setDecorator(@Nullable final Decorator<P, ? super S> decorator) {
+        this.decorator = decorator;
+    }
+
+    @Nonnull
+    public final String getName() {
+        return name;
+    }
+
+    @Nonnull
+    public final String getTranslationKey(){
+        return localizedName==null?name:localizedName;
+    }
+
+    @Nonnull
+    public final CommandBranch getCurrentBranch() {
+        return currentBranch;
+    }
+
     @Override
-    public boolean isOptional() {
+    public final boolean isOptional() {
         return optional;
     }
 
     /*
-     * ----------------------------
-     *          Smart Node
-     * ----------------------------
+     * ------------------
+     *       Tools
+     * ------------------
      */
 
-    @Override
-    public boolean claims(@Nonnull final InputReader<? extends S> input) {
-        try {
-            return accepts(input);
-        }catch (final NickelException ignore){
-            return false;
-        }
+    @Nonnull
+    public static String getInnerParameterName(@Nonnull final String parent, @Nonnull final String child){
+        if(child.contains(PARAMETER_INNER_NAME_SPLIT)) throw new IllegalArgumentException(child);
+        return parent+PARAMETER_INNER_NAME_SPLIT+child;
     }
 
     @FunctionalInterface
     public interface DefaultParser<T,S>{
-        T parser(@Nonnull final ParameterNode<T,?,?> node,@Nonnull final ExecuteContext<? extends S> context) throws NickelException;
+        T parser(@Nonnull final ParameterNode<T,?,?> node,
+                 @Nonnull final ExecuteContext<? extends S> context) throws NickelException;
     }
 }

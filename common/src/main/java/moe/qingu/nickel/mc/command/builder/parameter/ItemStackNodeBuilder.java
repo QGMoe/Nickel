@@ -41,7 +41,7 @@ public class ItemStackNodeBuilder<S,B> extends ParameterNodeBuilder<S,B,ItemStac
     protected int count = 1;
     protected short meta = 0;
 
-    public ItemStackNodeBuilder(@Nonnull String name) {
+    public ItemStackNodeBuilder(@Nonnull final String name) {
         super(name);
     }
 
@@ -66,8 +66,7 @@ public class ItemStackNodeBuilder<S,B> extends ParameterNodeBuilder<S,B,ItemStac
     @Nonnull
     @Override
     protected ItemStackNode<S,B> buildInstance() {
-        final ItemStackNode<S,B> node = new ItemStackNode<>(name);
-        node.setAllowNBT(allowNBT);
+        final ItemStackNode<S,B> node = new ItemStackNode<>(name, allowNBT, optional, buildChildNode(), langKey, commentKey);
         node.setCount(count);
         node.setMeta(meta);
         return node;

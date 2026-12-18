@@ -28,6 +28,7 @@
 package moe.qingu.nickel.mc.command.node.parameter;
 
 import moe.qingu.nickel.command.exception.syntax.NickelNumberException;
+import moe.qingu.nickel.command.node.ICommandNode;
 import moe.qingu.nickel.command.node.parameter.TokenizeParameterNode;
 import moe.qingu.nickel.command.node.parameter.generic.number.DoubleNode;
 import moe.qingu.nickel.mc.command.source.McCommandSource;
@@ -39,12 +40,12 @@ import net.minecraft.command.CommandBase;
 import net.minecraft.command.NumberInvalidException;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 
 /**
  * @author QiguaiAAAA
  */
-public abstract class MinecraftVec3Node<T,S extends McCommandSource,B extends McSuggestionBackground>
-        extends TokenizeParameterNode.Multi<T,S,B> {
+public abstract class MinecraftVec3Node<T,S extends McCommandSource,B extends McSuggestionBackground> extends TokenizeParameterNode.Multi<T,S,B> {
     /**
      *  若第一个参数为数字，则说明为坐标。不会检查参数长度是否满足条件，因为若检查则会导致歧义。
      */
@@ -59,8 +60,12 @@ public abstract class MinecraftVec3Node<T,S extends McCommandSource,B extends Mc
 
     protected boolean doCenterBlock = false;
 
-    public MinecraftVec3Node(@Nonnull final String name) {
-        super(name);
+    protected MinecraftVec3Node(@Nonnull final String name,
+                                final boolean optional,
+                                @Nullable final ICommandNode<? super S,? super B> child,
+                                @Nullable final String localizedName,
+                                @Nullable final String comment) {
+        super(name, optional, child, localizedName, comment);
     }
 
     @Override
@@ -68,7 +73,7 @@ public abstract class MinecraftVec3Node<T,S extends McCommandSource,B extends Mc
         return DEFAULT_CLAIMER.test(input);
     }
 
-    public void setDoCenterBlock(final boolean doCenterBlock) {
+    public final void setDoCenterBlock(final boolean doCenterBlock) {
         this.doCenterBlock = doCenterBlock;
     }
 

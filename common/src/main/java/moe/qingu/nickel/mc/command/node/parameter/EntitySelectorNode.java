@@ -29,6 +29,7 @@ package moe.qingu.nickel.mc.command.node.parameter;
 
 import com.google.common.reflect.TypeToken;
 import moe.qingu.nickel.command.exception.NickelException;
+import moe.qingu.nickel.command.node.ICommandNode;
 import moe.qingu.nickel.mc.command.exception.NickelRawMCException;
 import moe.qingu.nickel.command.node.parameter.TokenizeParameterNode;
 import moe.qingu.nickel.mc.command.source.McServerCommandSource;
@@ -39,6 +40,7 @@ import net.minecraft.entity.Entity;
 import moe.qingu.nickel.command.context.CommandContext;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 import java.lang.reflect.Type;
 import java.util.*;
 
@@ -55,49 +57,31 @@ public class EntitySelectorNode<S extends McServerCommandSource, B> extends Toke
             Arrays.asList("@s", "@a", "@p", "@r", "@e", context.source.getSender().getName()));
 
     @SuppressWarnings("UnstableApiUsage")
-    protected static final TypeToken<List<Entity>> Token = new TypeToken<List<Entity>>(List.class) {};
-    protected boolean allowPlayerName = true;
-    protected boolean allowUUID = true;
-    protected boolean requireSingleEntity = false;
-    protected @Nonnull Class<? extends Entity> matchTarget = Entity.class;
+    protected static final TypeToken<List<Entity>> Token = new TypeToken<List<Entity>>() {};
 
-    public EntitySelectorNode(@Nonnull String name) {
-        super(name);
+    protected final boolean allowPlayerName;
+    protected final boolean allowUUID;
+    protected final @Nonnull Class<? extends Entity> matchTarget;
+    protected boolean requireSingleEntity = false;
+
+    public EntitySelectorNode(@Nonnull final String name,
+                              @Nonnull final Class<? extends Entity> target,
+                              final boolean allowPlayerName,
+                              final boolean allowUUID,
+                              final boolean optional,
+                              @Nullable final ICommandNode<? super S,? super B> child,
+                              @Nullable final String localizedName,
+                              @Nullable final String comment) {
+        super(name, optional, child, localizedName, comment);
+        this.matchTarget = target;
+        this.allowPlayerName = allowPlayerName;
+        this.allowUUID = allowUUID;
         setDefaultParser(DEFAULT_PARSER);
         setSuggestProvider(DEFAULT_SUGGESTOR);
     }
 
-    public void setAllowPlayerName(final boolean allowPlayerName) {
-        this.allowPlayerName = allowPlayerName;
-    }
-
-    public void setAllowUUID(final boolean allowUUID) {
-        this.allowUUID = allowUUID;
-    }
-
     public void setRequireSingleEntity(final boolean requireSingleEntity) {
         this.requireSingleEntity = requireSingleEntity;
-    }
-
-    public void setMatchTarget(@Nonnull final Class<? extends Entity> matchTarget) {
-        this.matchTarget = matchTarget;
-    }
-
-    public boolean isPlayerNameAllowed() {
-        return allowPlayerName;
-    }
-
-    public boolean isUUIDAllowed() {
-        return allowUUID;
-    }
-
-    public boolean isRequireSingleEntity() {
-        return requireSingleEntity;
-    }
-
-    @Nonnull
-    public Class<? extends Entity> getMatchTarget() {
-        return matchTarget;
     }
 
     @Nonnull
@@ -123,7 +107,7 @@ public class EntitySelectorNode<S extends McServerCommandSource, B> extends Toke
     @Override
     public List<Entity> parse(@Nonnull final String arg, @Nonnull final CommandContext<? extends S> context) throws NickelException {
         try {
-            if(isRequireSingleEntity())
+            if(requireSingleEntity)
                 return Collections.singletonList(EntitySelector.matchOneEntity(context.source.getSender(), arg, matchTarget));
             return EntitySelector.matchEntities(context.source.getSender(),arg,matchTarget);
         }catch (final @Nonnull CommandException e){
@@ -133,10 +117,10 @@ public class EntitySelectorNode<S extends McServerCommandSource, B> extends Toke
 
     @Override
     public boolean accepts(@Nonnull final String arg, @Nonnull CommandContext<? extends S> context) throws NickelException{
-        if(isPlayerNameAllowed()) return true;
+        if(allowPlayerName) return true;
 
         if(arg.startsWith("@")) return true;
-        if(!isUUIDAllowed()) return false;
+        if(!allowUUID) return false;
 
         try {
             UUID.fromString(arg);

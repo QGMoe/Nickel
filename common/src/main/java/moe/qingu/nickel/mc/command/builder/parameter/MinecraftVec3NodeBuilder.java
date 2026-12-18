@@ -48,10 +48,6 @@ public abstract class MinecraftVec3NodeBuilder<S extends McCommandSource,
         super(name);
     }
 
-    public MinecraftVec3NodeBuilder(@Nonnull final String parentName,@Nonnull final String childName){
-        super(parentName,childName);
-    }
-
     @Nonnull
     public MinecraftVec3NodeBuilder<S,B,T,N> center(final boolean doCenterBlock){
         this.doCenter = doCenterBlock;
@@ -73,14 +69,10 @@ public abstract class MinecraftVec3NodeBuilder<S extends McCommandSource,
             super(name);
         }
 
-        public BlockPos(@Nonnull final String parentName,@Nonnull final String childName){
-            super(parentName, childName);
-        }
-
         @Nonnull
         @Override
         protected BlockPosNode<S,B> buildInstance() {
-            return new BlockPosNode<>(name);
+            return new BlockPosNode<>(name, optional, buildChildNode(), langKey, commentKey);
         }
     }
 
@@ -91,14 +83,10 @@ public abstract class MinecraftVec3NodeBuilder<S extends McCommandSource,
             super(name);
         }
 
-        public Vec3d(@Nonnull final String parentName,@Nonnull final String childName){
-            super(parentName,childName);
-        }
-
         @Nonnull
         @Override
         protected Vec3dNode<S,B> buildInstance() {
-            return new Vec3dNode<>(name);
+            return new Vec3dNode<>(name, optional, buildChildNode(), langKey, commentKey);
         }
     }
 

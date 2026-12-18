@@ -35,12 +35,14 @@ import moe.qingu.nickel.command.builder.logic.CommandLogic;
 import moe.qingu.nickel.command.node.ICommandNode;
 import moe.qingu.nickel.command.node.ISmartNode;
 import moe.qingu.nickel.command.node.functional.SmartSplitNode;
+import org.apache.commons.lang3.tuple.Pair;
 
 import javax.annotation.Nonnull;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.BiConsumer;
+import java.util.stream.Collectors;
 
 import static moe.qingu.nickel.command.Nodes.N;
 
@@ -109,10 +111,12 @@ public abstract class SmartSplitNodeBuilder<SOURCE, BACKGROUND, SELF extends Sma
 
     @Nonnull
     public SmartSplitNode<SOURCE, BACKGROUND> build() {
-        final SmartSplitNode<SOURCE, BACKGROUND> node = new SmartSplitNode<>();
-        smarts.forEach(builder -> node.addSmartNode(builder.build(), builder.checker));
-        if(defaultBuilder != null) node.setChildNode(defaultBuilder.build());
-        return node;
+        final List<Pair<ISmartNode<? super SOURCE,? super BACKGROUND>, Claimer<? super SOURCE>>> nodeList =
+                smarts.stream()
+                        .map(builder -> Pair.<ISmartNode<? super SOURCE,? super BACKGROUND>, Claimer<? super SOURCE>>
+                                of(builder.build(), builder.checker))
+                        .collect(Collectors.toList());
+        return new SmartSplitNode<>(nodeList ,defaultBuilder != null? defaultBuilder.build(): null);
     }
 
     public class SmartNodeInnerBuilder<T extends ISmartNode<? super SOURCE,? super BACKGROUND>>{

@@ -30,6 +30,7 @@ package moe.qingu.nickel.mc.command.node.parameter;
 import moe.qingu.nickel.command.context.CommandContext;
 import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.exception.syntax.NickelSyntaxException;
+import moe.qingu.nickel.command.node.ICommandNode;
 import moe.qingu.nickel.command.node.IDocumentaryNode;
 import moe.qingu.nickel.command.suggestor.DirectSuggestor;
 import moe.qingu.nickel.command.utils.CommandBranch;
@@ -52,8 +53,13 @@ public class ItemSelectorNode<S,B> extends ForgeRegistryEntryNode<Item, S, B> {
 
     public static final DefaultParser<Item, Object> DEFAULT_PARSER = (node, context) -> Items.AIR;
     public static final DirectSuggestor.Static<Item> DEFAULT_SUGGESTOR = createSuggestProviderFromRegistry(Item.REGISTRY);
-    public ItemSelectorNode(@Nonnull String name) {
-        super(name);
+
+    public ItemSelectorNode(@Nonnull final String name,
+                            final boolean optional,
+                            @Nullable final ICommandNode<? super S,? super B> child,
+                            @Nullable final String localizedName,
+                            @Nullable final String comment) {
+        super(name, optional, child, localizedName, comment);
         setDefaultParser(DEFAULT_PARSER);
         setSuggestProvider(DEFAULT_SUGGESTOR);
     }

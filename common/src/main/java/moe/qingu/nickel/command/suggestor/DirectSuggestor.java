@@ -51,7 +51,7 @@ interface DirectSuggestor<P,S,B> extends Suggestor<P,S,B> {
 
     @Nonnull
     static <P> Static<P> of(final @Nonnull List<String> data) {
-        return new Static<>(data);
+        return new Static<>(new ArrayList<>(data));
     }
 
     @Nonnull
@@ -61,7 +61,7 @@ interface DirectSuggestor<P,S,B> extends Suggestor<P,S,B> {
 
     @Nonnull
     static <P> Static<P> of(final @Nonnull String... data) {
-        return of(Arrays.stream(data));
+        return of(Arrays.asList(data));
     }
 
     @Nonnull

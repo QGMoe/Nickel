@@ -27,6 +27,8 @@
 
 package moe.qingu.nickel.command.node.parameter.generic;
 
+import com.google.common.collect.ImmutableSet;
+import moe.qingu.nickel.command.node.ICommandNode;
 import moe.qingu.nickel.text.i18n.I18nKeys;
 import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.exception.NickelScanEOFSignal;
@@ -37,7 +39,6 @@ import moe.qingu.nickel.command.utils.Acceptor;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
-import java.util.HashSet;
 import java.util.Set;
 import java.util.regex.Pattern;
 
@@ -46,7 +47,7 @@ import static moe.qingu.nickel.text.Texts.translation;
 /**
  * @author QiguaiAAAA
  */
-public class StringNode<S,B> extends ParameterNode<String,S,B> {
+public final class StringNode<S,B> extends ParameterNode<String,S,B> {
     public static final Acceptor<Object> CHECK_WHITELIST = (self, input) -> {
         checkList(((StringNode<?,?>)self).readContent(input),((StringNode<?,?>) self).whitelist,false,input.getContext());
         return true;
@@ -60,14 +61,32 @@ public class StringNode<S,B> extends ParameterNode<String,S,B> {
         return true;
     };
 
-    protected Mode mode = Mode.STRING;
-    protected Set<String> whitelist = null;
-    protected Set<String> blacklist = null;
-    protected Pattern pattern = null;
-    protected Acceptor<Object> checker = Acceptor.REQUIRE_ONE_TOKEN;
+    private final @Nonnull Mode mode;
+    private final @Nullable Set<String> whitelist;
+    private final @Nullable Set<String> blacklist;
+    private final @Nullable Pattern pattern;
+    private final @Nonnull Acceptor<Object> checker;
 
-    public StringNode(@Nonnull final String name) {
-        super(name);
+    public StringNode(@Nonnull final String name,
+                      @Nonnull final Mode mode,
+                      final boolean optional,
+                      @Nullable final ICommandNode<? super S,? super B> child,
+                      @Nullable final String localizedName,
+                      @Nullable final String comment,
+                      @Nullable final Set<String> wl,
+                      @Nullable final Set<String> bl,
+                      @Nullable final Pattern p) {
+        super(name, optional, child, localizedName, comment);
+        this.mode = mode;
+        this.whitelist = wl == null || wl.isEmpty()? null: ImmutableSet.copyOf(wl);
+        this.blacklist = bl == null || bl.isEmpty()? null: ImmutableSet.copyOf(bl);
+        this.pattern = p;
+
+        @Nonnull Acceptor<Object> checker = Acceptor.REQUIRE_ONE_TOKEN;
+        if(whitelist != null && !whitelist.isEmpty()) checker = checker.and(CHECK_WHITELIST);
+        if(blacklist != null && !blacklist.isEmpty()) checker = checker.and(CHECK_BLACKLIST);
+        if(pattern != null) checker = checker.and(CHECK_PATTERN);
+        this.checker = checker;
     }
 
     public static void checkList(final @Nonnull String str,
@@ -97,33 +116,6 @@ public class StringNode<S,B> extends ParameterNode<String,S,B> {
         }
     }
 
-    public void setMode(final @Nonnull Mode mode) {
-        this.mode = mode;
-    }
-
-    public void addAllowValue(@Nonnull final String content){
-        if(whitelist == null) whitelist = new HashSet<>();
-        whitelist.add(content);
-    }
-
-    public void addDisallowedValue(@Nonnull final String content){
-        if(blacklist == null) blacklist = new HashSet<>();
-        blacklist.add(content);
-    }
-
-    public void setPattern(@Nullable final Pattern pattern){
-        this.pattern = pattern;
-    }
-
-    @Nonnull
-    public StringNode<S,B> refresh(){
-        checker = Acceptor.REQUIRE_ONE_TOKEN;
-        if(whitelist != null && !whitelist.isEmpty()) checker = checker.and(CHECK_WHITELIST);
-        if(blacklist != null && !blacklist.isEmpty()) checker = checker.and(CHECK_BLACKLIST);
-        if(pattern != null) checker = checker.and(CHECK_PATTERN);
-        return this;
-    }
-
     @Nonnull
     @Override
     public Class<String> getTypeClass() {
@@ -145,17 +137,10 @@ public class StringNode<S,B> extends ParameterNode<String,S,B> {
         return checker.check(this,input);
     }
 
+    @Nonnull
     @Override
     public String parse(@Nonnull final InputReader<? extends S> input) throws NickelException {
-        switch (mode){
-            case TOKEN: return input.readToken();
-            case GREED: return input.readRemaining();
-            default:{
-                final String res = input.readString();
-                if(input.canRead() && !Character.isWhitespace(input.peek())) input.panic(input.getCursor(),I18nKeys.Syntax.NO_SPLIT);
-                return res;
-            }
-        }
+        return mode.parse(input);
     }
 
     @Override
@@ -192,25 +177,48 @@ public class StringNode<S,B> extends ParameterNode<String,S,B> {
 
     public enum Mode{
         STRING{
+            @Nonnull
             @Override
-            public void scan(@Nonnull final InputReader<?> input) throws NickelException, NickelScanEOFSignal {
+            public final String parse(@Nonnull final InputReader<?> input) throws NickelException {
+                final String res = input.readString();
+                if(input.canRead() && !Character.isWhitespace(input.peek())) input.panic(input.getCursor(),I18nKeys.Syntax.NO_SPLIT);
+                return res;
+            }
+
+            @Override
+            public final void scan(@Nonnull final InputReader<?> input) throws NickelException, NickelScanEOFSignal {
                 input.scanString();
                 if(input.canRead() && !Character.isWhitespace(input.peek())) input.panic(input.getCursor(),I18nKeys.Syntax.NO_SPLIT);
             }
         },
         TOKEN{
+            @Nonnull
+            @Override
+            public String parse(@Nonnull final InputReader<?> input) throws NickelException {
+                return input.readToken();
+            }
+
             @Override
             public void scan(@Nonnull final InputReader<?> input) throws NickelException, NickelScanEOFSignal {
                 input.skipContents();
             }
         },
         GREED{
+            @Nonnull
+            @Override
+            public String parse(@Nonnull final InputReader<?> input) throws NickelException {
+                return input.readRemaining();
+            }
+
             @Override
             public void scan(@Nonnull final InputReader<?> input) {
                 input.setCursor(input.getLength());
             }
         };
 
-        public void scan(final @Nonnull InputReader<?> input) throws NickelException,NickelScanEOFSignal{}
+        @Nonnull
+        public abstract String parse(final @Nonnull InputReader<?> input) throws NickelException;
+
+        public abstract void scan(final @Nonnull InputReader<?> input) throws NickelException,NickelScanEOFSignal;
     }
 }

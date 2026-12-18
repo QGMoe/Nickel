@@ -75,8 +75,6 @@ public class RelayLogicNodeBuilder<SOURCE, BACKGROUND, SELF extends RelayLogicNo
     @Nonnull
     @Override
     public RelayLogicNode<SOURCE, BACKGROUND> build() {
-        final RelayLogicNode<SOURCE, BACKGROUND> node = new RelayLogicNode<>(funcPrepare, funcBefore, funcAfter, funcCleanup);
-        node.setChildNode(buildChildNode());
-        return node;
+        return new RelayLogicNode<>(funcPrepare, funcBefore, funcAfter, funcCleanup, buildChildNode());
     }
 }

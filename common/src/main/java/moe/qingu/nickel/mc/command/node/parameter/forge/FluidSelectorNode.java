@@ -28,6 +28,7 @@
 package moe.qingu.nickel.mc.command.node.parameter.forge;
 
 import moe.qingu.nickel.command.exception.NickelException;
+import moe.qingu.nickel.command.node.ICommandNode;
 import moe.qingu.nickel.command.node.parameter.TokenizeParameterNode;
 import moe.qingu.nickel.command.suggestor.DirectSuggestor;
 import moe.qingu.nickel.command.suggestor.Suggestor;
@@ -36,6 +37,7 @@ import net.minecraftforge.fluids.FluidRegistry;
 import moe.qingu.nickel.command.context.CommandContext;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 
 import static moe.qingu.nickel.text.Texts.translation;
 
@@ -46,8 +48,12 @@ public class FluidSelectorNode<S, B> extends TokenizeParameterNode.Single<Fluid,
 
     public static final Suggestor<Fluid,Object,Object> DEFAULT_SUGGESTOR = DirectSuggestor.of(FluidRegistry.getRegisteredFluids().keySet());
 
-    public FluidSelectorNode(@Nonnull final String name) {
-        super(name);
+    public FluidSelectorNode(@Nonnull final String name,
+                             final boolean optional,
+                             @Nullable final ICommandNode<? super S,? super B> child,
+                             @Nullable final String localizedName,
+                             @Nullable final String comment) {
+        super(name, optional, child, localizedName, comment);
         setSuggestProvider(DEFAULT_SUGGESTOR);
     }
 
@@ -70,6 +76,7 @@ public class FluidSelectorNode<S, B> extends TokenizeParameterNode.Single<Fluid,
         return "nickel.command.parameter.forge.fluid";
     }
 
+    @Nonnull
     @Override
     public String serialise(@Nonnull final Fluid fluid) {
         return fluid.getName();

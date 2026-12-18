@@ -29,27 +29,29 @@ package moe.qingu.nickel.command.node.parameter.generic.number;
 
 import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.exception.syntax.NickelNumberException;
+import moe.qingu.nickel.command.node.ICommandNode;
 import moe.qingu.nickel.command.node.parameter.TokenizeParameterNode;
 import moe.qingu.nickel.command.context.CommandContext;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 
 /**
  * @author QiguaiAAAA
  */
 public abstract class NumberNode<T extends Number,S,B> extends TokenizeParameterNode.Single<T,S,B> {
-    protected T minValue;
-    protected T maxValue;
+    protected final T minValue;
+    protected final T maxValue;
 
-    public NumberNode(@Nonnull final String name) {
-        super(name);
-    }
-
-    public void setMinValue(@Nonnull final T minValue) {
+    protected NumberNode(@Nonnull final String name,
+                         final boolean optional,
+                         @Nullable final ICommandNode<? super S,? super B> child,
+                         @Nullable final String localizedName,
+                         @Nullable final String comment,
+                         @Nullable final T minValue,
+                         @Nullable final T maxValue) {
+        super(name, optional, child, localizedName, comment);
         this.minValue = minValue;
-    }
-
-    public void setMaxValue(@Nonnull final T maxValue) {
         this.maxValue = maxValue;
     }
 

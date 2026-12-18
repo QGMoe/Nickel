@@ -29,6 +29,7 @@ package moe.qingu.nickel.mc.command.node.parameter.nbt;
 
 import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.exception.NickelScanEOFSignal;
+import moe.qingu.nickel.command.node.ICommandNode;
 import moe.qingu.nickel.command.node.parameter.ParameterNode;
 import moe.qingu.nickel.reader.InputReader;
 import moe.qingu.nickel.nbt.SNBTReader;
@@ -37,6 +38,7 @@ import moe.qingu.nickel.nbt.SNBTScanner;
 import net.minecraft.nbt.NBTTagCompound;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 
 import static moe.qingu.nickel.text.Texts.translation;
 import static moe.qingu.nickel.util.StringUtils.stringOf;
@@ -45,8 +47,13 @@ import static moe.qingu.nickel.util.StringUtils.stringOf;
  * @author QGMoe
  */
 public class NBTCompoundNode<S,B> extends ParameterNode<NBTTagCompound,S,B> {
-    public NBTCompoundNode(@Nonnull final String name) {
-        super(name);
+
+    public NBTCompoundNode(@Nonnull final String name,
+                           final boolean optional,
+                           @Nullable final ICommandNode<? super S,? super B> child,
+                           @Nullable final String localizedName,
+                           @Nullable final String comment) {
+        super(name, optional, child, localizedName, comment);
     }
 
     @Nonnull
@@ -72,6 +79,7 @@ public class NBTCompoundNode<S,B> extends ParameterNode<NBTTagCompound,S,B> {
         }else return false;
     }
 
+    @Nonnull
     @Override
     public NBTTagCompound parse(@Nonnull final InputReader<? extends S> input) throws NickelException {
         input.skipWhitespaces();

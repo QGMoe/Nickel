@@ -34,6 +34,7 @@ import moe.qingu.nickel.mc.command.node.parameter.EntitySelectorNode;
 
 import javax.annotation.Nonnull;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * @author QiguaiAAAA
@@ -50,19 +51,21 @@ public class EntitySelectorNodeBuilder<S extends McServerCommandSource,B>
         super(name);
     }
 
-    public EntitySelectorNodeBuilder(@Nonnull final String parentName,@Nonnull final String childName){
-        super(parentName,childName);
-    }
-
     @Nonnull
     public EntitySelectorNodeBuilder<S,B> target(final @Nonnull Class<? extends Entity> targetClass){
-        target = targetClass;
+        target = Objects.requireNonNull(targetClass);
         return this;
     }
 
     @Nonnull
     public EntitySelectorNodeBuilder<S,B> asSingle(){
         single = true;
+        return this;
+    }
+
+    @Nonnull
+    public EntitySelectorNodeBuilder<S,B> asMulti(){
+        single = false;
         return this;
     }
 
@@ -81,11 +84,9 @@ public class EntitySelectorNodeBuilder<S extends McServerCommandSource,B>
     @Nonnull
     @Override
     protected EntitySelectorNode<S,B> buildInstance() {
-        final EntitySelectorNode<S,B> node = new EntitySelectorNode<>(name);
-        node.setAllowUUID(allowUUID);
-        node.setMatchTarget(target);
+        final EntitySelectorNode<S,B> node = new EntitySelectorNode<>(name, target, allowPlayerName, allowUUID, optional,
+                buildChildNode(), langKey, commentKey);
         node.setRequireSingleEntity(single);
-        node.setAllowPlayerName(allowPlayerName);
         return node;
     }
 }

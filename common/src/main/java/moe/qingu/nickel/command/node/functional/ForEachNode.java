@@ -29,11 +29,12 @@ package moe.qingu.nickel.command.node.functional;
 
 import com.google.common.annotations.Beta;
 import moe.qingu.nickel.command.exception.NickelException;
+import moe.qingu.nickel.command.node.ICommandNode;
 import moe.qingu.nickel.reader.InputReader;
 import moe.qingu.nickel.command.suggestor.Suggestion;
 import moe.qingu.nickel.command.context.ExecuteContext;
 import moe.qingu.nickel.command.context.SuggestContext;
-import moe.qingu.nickel.command.node.NoSplitNode;
+import moe.qingu.nickel.command.node.StemNode;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -43,12 +44,14 @@ import java.util.function.BiFunction;
  * @author QiguaiAAAA
  */
 @Beta
-public class ForEachNode<T extends Iterable<P>,P,S,B> extends NoSplitNode<S,B>{
+public class ForEachNode<T extends Iterable<P>,P,S,B> extends StemNode<S,B> {
 
-    protected final String key;
-    protected BiFunction<T,? super ExecuteContext<? extends S>,Iterable<P>> transformFunc;
+    protected final @Nonnull String key;
+    protected @Nullable BiFunction<T,? super ExecuteContext<? extends S>,Iterable<P>> transformFunc;
 
-    public ForEachNode(@Nonnull final String contextKey){
+    public ForEachNode(@Nonnull final String contextKey,
+                       @Nullable final ICommandNode<? super S,? super B> child){
+        super(child);
         this.key = contextKey;
     }
 

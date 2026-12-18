@@ -69,9 +69,8 @@ public class LiteralNodeBuilder<SOURCE, BACKGROUND, SELF extends LiteralNodeBuil
     @Nonnull
     @Override
     public LiteralNode<SOURCE, BACKGROUND> build() {
-        final LiteralNode<SOURCE, BACKGROUND> node = new LiteralNode<>(name);
+        final LiteralNode<SOURCE, BACKGROUND> node = new LiteralNode<>(name, buildChildNode());
         node.setChecker(buildPermitPredicate());
-        node.setChildNode(buildChildNode());
         return node;
     }
 

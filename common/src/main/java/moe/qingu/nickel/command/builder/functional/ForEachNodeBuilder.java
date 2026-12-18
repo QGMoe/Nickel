@@ -78,9 +78,8 @@ public class ForEachNodeBuilder<
     @Nonnull
     @Override
     public ForEachNode<FROM, TO, SOURCE, BACKGROUND> build() {
-        final ForEachNode<FROM,TO, SOURCE, BACKGROUND> instance = new ForEachNode<>(key);
-        instance.setChildNode(buildChildNode());
-        if(transformer != null) instance.setTransformer(transformer);
+        final ForEachNode<FROM,TO, SOURCE, BACKGROUND> instance = new ForEachNode<>(key, buildChildNode());
+        instance.setTransformer(transformer);
         return instance;
     }
 }

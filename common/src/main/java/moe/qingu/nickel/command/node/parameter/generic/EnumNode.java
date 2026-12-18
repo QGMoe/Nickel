@@ -30,9 +30,11 @@ package moe.qingu.nickel.command.node.parameter.generic;
 import moe.qingu.nickel.command.context.CommandContext;
 import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.exception.syntax.NickelSyntaxException;
+import moe.qingu.nickel.command.node.ICommandNode;
 import moe.qingu.nickel.command.node.parameter.TokenizeParameterNode;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 
 /**
  * @author QGMoe
@@ -41,8 +43,13 @@ public class EnumNode<T extends Enum<T>,S,B> extends TokenizeParameterNode.Singl
     protected final Class<T> t;
     protected String typeTranslationKey;
 
-    public EnumNode(@Nonnull final String name,@Nonnull final Class<T> cls) {
-        super(name);
+    public EnumNode(@Nonnull final String name,
+                    @Nonnull final Class<T> cls,
+                    final boolean optional,
+                    @Nullable final ICommandNode<? super S,? super B> child,
+                    @Nullable final String localizedName,
+                    @Nullable final String comment) {
+        super(name, optional, child, localizedName, comment);
         this.t = cls;
     }
 

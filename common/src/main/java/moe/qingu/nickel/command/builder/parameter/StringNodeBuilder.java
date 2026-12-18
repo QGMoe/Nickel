@@ -41,18 +41,14 @@ import java.util.stream.Stream;
 /**
  * @author QiguaiAAAA
  */
-public class StringNodeBuilder<S,B> extends ParameterNodeBuilder<S,B,String, StringNode<S,B>,StringNodeBuilder<S,B>> {
-    protected StringNode.Mode mode = StringNode.Mode.STRING;
-    protected Pattern pattern;
-    protected Set<String> whitelist;
-    protected Set<String> blacklist;
+public final class StringNodeBuilder<S,B> extends ParameterNodeBuilder<S,B,String, StringNode<S,B>,StringNodeBuilder<S,B>> {
+    private @Nonnull StringNode.Mode mode = StringNode.Mode.STRING;
+    private @Nullable Pattern pattern;
+    private @Nullable Set<String> whitelist;
+    private @Nullable Set<String> blacklist;
 
     public StringNodeBuilder(@Nonnull final String name) {
         super(name);
-    }
-
-    public StringNodeBuilder(@Nonnull final String parentName,@Nonnull final String childName){
-        super(parentName, childName);
     }
 
     @Nonnull
@@ -67,8 +63,14 @@ public class StringNodeBuilder<S,B> extends ParameterNodeBuilder<S,B,String, Str
     }
 
     @Nonnull
-    public StringNodeBuilder<S,B> pattern(@Nonnull final Pattern pattern){
+    public StringNodeBuilder<S,B> pattern(@Nullable final Pattern pattern){
         this.pattern = pattern;
+        return this;
+    }
+
+    @Nonnull
+    public StringNodeBuilder<S,B> allow(){
+        this.whitelist = null;
         return this;
     }
 
@@ -81,7 +83,8 @@ public class StringNodeBuilder<S,B> extends ParameterNodeBuilder<S,B,String, Str
 
     @Nonnull
     public StringNodeBuilder<S,B> allow(@Nonnull final String... values){
-        for (@Nullable String s : values) {
+        Objects.requireNonNull(values);
+        for (@Nullable final String s : values) {
             allow(Objects.requireNonNull(s));
         }
         return this;
@@ -95,6 +98,12 @@ public class StringNodeBuilder<S,B> extends ParameterNodeBuilder<S,B,String, Str
     }
 
     @Nonnull
+    public StringNodeBuilder<S,B> deny(){
+        this.blacklist = null;
+        return this;
+    }
+
+    @Nonnull
     public StringNodeBuilder<S,B> deny(@Nonnull final String value){
         if(blacklist == null) blacklist = new HashSet<>();
         blacklist.add(Objects.requireNonNull(value));
@@ -103,7 +112,8 @@ public class StringNodeBuilder<S,B> extends ParameterNodeBuilder<S,B,String, Str
 
     @Nonnull
     public StringNodeBuilder<S,B> deny(@Nonnull final String... values){
-        for (@Nullable String value : values) {
+        Objects.requireNonNull(values);
+        for (@Nullable final String value : values) {
             deny(Objects.requireNonNull(value));
         }
         return this;
@@ -119,18 +129,15 @@ public class StringNodeBuilder<S,B> extends ParameterNodeBuilder<S,B,String, Str
     @Nonnull
     @Override
     protected StringNode<S,B> buildInstance() {
-        final StringNode<S,B> node = new StringNode<>(name);
-        node.setPattern(pattern);
-        node.setMode(mode);
-        if(whitelist != null) whitelist.forEach(node::addAllowValue);
-        if(blacklist != null) blacklist.forEach(node::addDisallowedValue);
+        final StringNode<S,B> node = new StringNode<>(name, mode, optional, buildChildNode(), langKey, commentKey,
+                whitelist, blacklist, pattern);
         if(suggestProvider == USE_DEFAULT_SUGGESTOR && whitelist != null){
             Stream<String> stream = whitelist.stream();
             if(blacklist != null) stream = stream.filter(v -> !blacklist.contains(v));
             if(pattern != null) stream = stream.filter(v -> pattern.matcher(v).matches());
             final Stream<String> allowedValues = stream.sorted();
-            suggestRaw(allowedValues);
+            suggestRawFrom(allowedValues);
         }
-        return node.refresh();
+        return node;
     }
 }

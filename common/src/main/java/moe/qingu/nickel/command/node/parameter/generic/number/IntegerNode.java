@@ -27,6 +27,7 @@
 
 package moe.qingu.nickel.command.node.parameter.generic.number;
 
+import moe.qingu.nickel.command.node.ICommandNode;
 import moe.qingu.nickel.text.i18n.I18nKeys;
 import moe.qingu.nickel.command.exception.syntax.NickelNumberException;
 import moe.qingu.nickel.command.node.IDocumentaryNode;
@@ -41,11 +42,15 @@ import javax.annotation.Nullable;
 public class IntegerNode<S,B> extends NumberNode<Integer,S,B> {
     public static final DefaultParser<Integer,Object> DEFAULT_PARSER = (node, context) -> 0;
 
-    public IntegerNode(@Nonnull String name) {
-        super(name);
+    public IntegerNode(@Nonnull final String name,
+                       final boolean optional,
+                       @Nullable final ICommandNode<? super S, ? super B> child,
+                       @Nullable final String localizedName,
+                       @Nullable final String comment,
+                       @Nullable final Integer minValue,
+                       @Nullable final Integer maxValue) {
+        super(name, optional, child, localizedName, comment, minValue, maxValue);
         setDefaultParser(DEFAULT_PARSER);
-        setMinValue(Integer.MIN_VALUE);
-        setMaxValue(Integer.MAX_VALUE);
     }
 
     @Nonnull

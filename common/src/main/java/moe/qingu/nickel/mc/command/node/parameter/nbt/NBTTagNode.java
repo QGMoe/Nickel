@@ -27,6 +27,7 @@
 
 package moe.qingu.nickel.mc.command.node.parameter.nbt;
 
+import moe.qingu.nickel.command.node.ICommandNode;
 import moe.qingu.nickel.text.i18n.I18nKeys;
 import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.exception.NickelScanEOFSignal;
@@ -37,13 +38,19 @@ import moe.qingu.nickel.reader.InputReader;
 import net.minecraft.nbt.NBTBase;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 
 /**
  * @author QGMoe
  */
 public class NBTTagNode<S,B> extends ParameterNode<NBTBase,S,B> {
-    public NBTTagNode(@Nonnull final String name) {
-        super(name);
+
+    public NBTTagNode(@Nonnull final String name,
+                      final boolean optional,
+                      @Nullable final ICommandNode<? super S,? super B> child,
+                      @Nullable final String localizedName,
+                      @Nullable final String comment) {
+        super(name, optional, child, localizedName, comment);
     }
 
     @Override
@@ -51,6 +58,7 @@ public class NBTTagNode<S,B> extends ParameterNode<NBTBase,S,B> {
         return Acceptor.REQUIRE_ONE_TOKEN.check(this,input);
     }
 
+    @Nonnull
     @Override
     public NBTBase parse(@Nonnull final InputReader<? extends S> input) throws NickelException {
         input.skipWhitespaces();

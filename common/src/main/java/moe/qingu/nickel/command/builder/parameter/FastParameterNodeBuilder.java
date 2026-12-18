@@ -30,7 +30,6 @@ package moe.qingu.nickel.command.builder.parameter;
 import moe.qingu.nickel.command.node.parameter.ParameterNode;
 
 import javax.annotation.Nonnull;
-import java.util.function.Function;
 
 /**
  * @author QiguaiAAAA
@@ -38,13 +37,8 @@ import java.util.function.Function;
 public final class FastParameterNodeBuilder<SOURCE, BACKGROUND, PARA, TYPE extends ParameterNode<PARA, SOURCE, BACKGROUND>>
         extends FunctionalParameterNodeBuilder<SOURCE, BACKGROUND, PARA, TYPE, FastParameterNodeBuilder<SOURCE, BACKGROUND, PARA, TYPE>>{
 
-    public FastParameterNodeBuilder(@Nonnull final String name, @Nonnull final Function<String, TYPE> builder) {
+    public FastParameterNodeBuilder(@Nonnull final String name,
+                                    @Nonnull final FunctionalBuilder<TYPE, SOURCE, BACKGROUND> builder) {
         super(name, builder);
-    }
-
-    public FastParameterNodeBuilder(@Nonnull final String parentName,
-                                    @Nonnull final String childName,
-                                    @Nonnull final Function<String, TYPE> builder){
-        super(parentName,childName,builder);
     }
 }

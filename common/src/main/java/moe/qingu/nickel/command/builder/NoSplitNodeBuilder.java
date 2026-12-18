@@ -28,7 +28,7 @@
 package moe.qingu.nickel.command.builder;
 
 import moe.qingu.nickel.command.node.ICommandNode;
-import moe.qingu.nickel.command.node.NoSplitNode;
+import moe.qingu.nickel.command.node.StemNode;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -37,7 +37,7 @@ import javax.annotation.Nullable;
  * @author QiguaiAAAA
  */
 public abstract class NoSplitNodeBuilder<SOURCE, BACKGROUND,
-        NODE extends NoSplitNode<SOURCE, BACKGROUND>,
+        NODE extends StemNode<SOURCE, BACKGROUND>,
         SELF extends NoSplitNodeBuilder<SOURCE, BACKGROUND, NODE, SELF>>{
     protected INodeBuilder<? super SOURCE,? super BACKGROUND, ? extends ICommandNode<? super SOURCE,? super BACKGROUND>> childNode;
     protected ICommandNode<? super SOURCE,? super BACKGROUND> bakedChildNode;
@@ -64,7 +64,7 @@ public abstract class NoSplitNodeBuilder<SOURCE, BACKGROUND,
     public abstract NODE build();
 
     public abstract static class Outer<SOURCE, BACKGROUND,
-            NODE extends NoSplitNode<SOURCE, BACKGROUND>,
+            NODE extends StemNode<SOURCE, BACKGROUND>,
             SELF extends Outer<SOURCE, BACKGROUND, NODE, SELF>>
             extends NoSplitNodeBuilder<SOURCE, BACKGROUND, NODE, SELF> implements INodeBuilder<SOURCE, BACKGROUND, NODE>{}
 }

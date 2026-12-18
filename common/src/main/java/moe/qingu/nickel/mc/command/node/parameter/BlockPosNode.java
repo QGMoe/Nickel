@@ -29,6 +29,7 @@ package moe.qingu.nickel.mc.command.node.parameter;
 
 import com.google.common.collect.Lists;
 import moe.qingu.nickel.command.exception.syntax.NickelNumberException;
+import moe.qingu.nickel.command.node.ICommandNode;
 import moe.qingu.nickel.mc.command.source.McCommandSource;
 import moe.qingu.nickel.mc.command.source.McSuggestionBackground;
 import moe.qingu.nickel.command.suggestor.TokenizeSuggestor;
@@ -37,6 +38,7 @@ import net.minecraft.util.math.BlockPos;
 import moe.qingu.nickel.command.context.CommandContext;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 import java.util.Collections;
 import java.util.List;
 
@@ -66,8 +68,12 @@ public class BlockPosNode<S extends McCommandSource, B extends McSuggestionBackg
         return suggests;
     });
 
-    public BlockPosNode(@Nonnull String name) {
-        super(name);
+    public BlockPosNode(@Nonnull final String name,
+                        final boolean optional,
+                        @Nullable final ICommandNode<? super S,? super B> child,
+                        @Nullable final String localizedName,
+                        @Nullable final String comment) {
+        super(name, optional, child, localizedName, comment);
         setDefaultParser(DEFAULT_PARSER);
         setSuggestProvider(DEFAULT_SUGGESTOR);
     }
@@ -97,6 +103,7 @@ public class BlockPosNode<S extends McCommandSource, B extends McSuggestionBackg
         return "nickel.command.parameter.minecraft.block_pos";
     }
 
+    @Nonnull
     @Override
     public String serialise(@Nonnull final BlockPos pos) {
         return String.format("%s %s %s", pos.getX(),pos.getY(),pos.getZ());

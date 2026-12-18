@@ -52,9 +52,7 @@ public class ClientCommandBuilder extends MinecraftCommandBuilder<McClientComman
     @Nonnull
     @Override
     public ClientCommandNode build() {
-        final ClientCommandNode command = new ClientCommandNode(name);
-        command.setAliases(aliases.stream().distinct().sorted().collect(Collectors.toList()));
-        command.setChildNode(buildChildNode());
+        final ClientCommandNode command = new ClientCommandNode(name, aliases.stream().distinct().sorted().collect(Collectors.toList()), buildChildNode());
         if(usage != null) command.setUsage(usage);
         command.init();
         return command;

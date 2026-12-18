@@ -61,7 +61,7 @@ import static moe.qingu.nickel.text.Texts.translation;
  * - 没有提供参数，且当前节点可选<br/>
  *   - 若默认节点是{@link ISmartNode}，则会检查默认节点是否匹配<br/>
  *   - 否则总是认为匹配成功<br/>
- * 当为可选的时候，应当通过 {@link #setChildNode(ICommandNode)} 来设置默认的子节点
+ * 当为可选的时候，应当设置默认的子节点
  * @see LiteralNode
  * @see LiteralsNodeBuilder
  * @author QGMoe
@@ -76,7 +76,9 @@ public class LiteralsNode<S,B> extends PermitNode<S,B> implements IOptionalNode<
 
     public LiteralsNode(final @Nonnull Map<? extends ICommandNode<? super S,? super B>, Set<String>> node2literals,
                         final @Nonnull Map<? extends ICommandNode<? super S,? super B>, Predicate<? super CommandContext<? extends S>>> node2predicate,
-                        final boolean optional) {
+                        final boolean optional,
+                        final @Nullable ICommandNode<? super S, ? super B> childNode) {
+        super(childNode);
         this.optional = optional;
         node2literals.forEach((n, s)-> s.forEach(l -> {
             if(literal2Node.containsKey(l)) throw new IllegalArgumentException("duplicated key "+l);

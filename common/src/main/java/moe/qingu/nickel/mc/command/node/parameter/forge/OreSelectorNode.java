@@ -28,6 +28,7 @@
 package moe.qingu.nickel.mc.command.node.parameter.forge;
 
 import moe.qingu.nickel.command.exception.NickelException;
+import moe.qingu.nickel.command.node.ICommandNode;
 import moe.qingu.nickel.command.node.parameter.TokenizeParameterNode;
 import moe.qingu.nickel.command.suggestor.DirectSuggestor;
 import moe.qingu.nickel.command.suggestor.Suggestor;
@@ -37,6 +38,7 @@ import moe.qingu.nickel.command.context.CommandContext;
 import moe.qingu.nickel.mc.util.oredict.OreDictionaryEntry;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 
 import static moe.qingu.nickel.text.Texts.translation;
 
@@ -47,8 +49,12 @@ public class OreSelectorNode<S, B> extends TokenizeParameterNode.Single<OreDicti
 
     public static final Suggestor<OreDictionaryEntry,Object,Object> DEFAULT_SUGGESTOR = DirectSuggestor.of(OreDictionary.getOreNames());
 
-    public OreSelectorNode(@Nonnull final String name) {
-        super(name);
+    public OreSelectorNode(@Nonnull final String name,
+                           final boolean optional,
+                           @Nullable final ICommandNode<? super S,? super B> child,
+                           @Nullable final String localizedName,
+                           @Nullable final String comment) {
+        super(name, optional, child, localizedName, comment);
         setSuggestProvider(DEFAULT_SUGGESTOR);
     }
 
@@ -64,6 +70,7 @@ public class OreSelectorNode<S, B> extends TokenizeParameterNode.Single<OreDicti
         return "nickel.command.parameter.forge.ore_directory";
     }
 
+    @Nonnull
     @Override
     public String serialise(@Nonnull final OreDictionaryEntry entry) {
         return entry.getName();
@@ -80,6 +87,7 @@ public class OreSelectorNode<S, B> extends TokenizeParameterNode.Single<OreDicti
     /**
      * @see OreDictionary#registerOreImpl(String, ItemStack)
      */
+    @SuppressWarnings("JavadocReference")
     @Override
     public boolean accepts(@Nonnull final String token, @Nonnull final CommandContext<? extends S> context) throws NickelException {
         if("Unknown".equals(token)) return context.input.panic(translation("nickel.command.parameter.ore_directory.invalid",token));

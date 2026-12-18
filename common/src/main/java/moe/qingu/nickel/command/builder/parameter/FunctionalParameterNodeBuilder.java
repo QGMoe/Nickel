@@ -27,10 +27,11 @@
 
 package moe.qingu.nickel.command.builder.parameter;
 
+import moe.qingu.nickel.command.node.ICommandNode;
 import moe.qingu.nickel.command.node.parameter.ParameterNode;
 
 import javax.annotation.Nonnull;
-import java.util.function.Function;
+import javax.annotation.Nullable;
 
 /**
  * @author QiguaiAAAA
@@ -39,24 +40,27 @@ public class FunctionalParameterNodeBuilder<SOURCE, BACKGROUND, PARA, TYPE exten
         SELF extends FunctionalParameterNodeBuilder<SOURCE, BACKGROUND, PARA, TYPE, SELF>>
         extends ParameterNodeBuilder<SOURCE, BACKGROUND, PARA, TYPE, SELF> {
 
-    protected final Function<String, TYPE> builder;
+    protected final @Nonnull FunctionalBuilder<TYPE, SOURCE, BACKGROUND> builder;
 
     public FunctionalParameterNodeBuilder(@Nonnull final String name,
-                                          @Nonnull final Function<String, TYPE> builder) {
+                                          @Nonnull final FunctionalBuilder<TYPE, SOURCE, BACKGROUND> builder) {
         super(name);
-        this.builder = builder;
-    }
-
-    public FunctionalParameterNodeBuilder(@Nonnull final String parentName,
-                                          @Nonnull final String childName,
-                                          @Nonnull final Function<String, TYPE> builder) {
-        super(parentName,childName);
         this.builder = builder;
     }
 
     @Nonnull
     @Override
     protected final TYPE buildInstance() {
-        return builder.apply(name);
+        return builder.build(name, optional, buildChildNode(), langKey, commentKey);
+    }
+
+    public interface FunctionalBuilder<TYPE, SOURCE, BACKGROUND>{
+
+        @Nonnull
+        TYPE build(@Nonnull final String name,
+                   final boolean optional,
+                   @Nullable final ICommandNode<? super SOURCE,? super BACKGROUND> child,
+                   @Nullable final String localizedName,
+                   @Nullable final String comment);
     }
 }

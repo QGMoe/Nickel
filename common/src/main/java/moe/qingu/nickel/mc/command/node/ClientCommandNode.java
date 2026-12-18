@@ -30,6 +30,7 @@ package moe.qingu.nickel.mc.command.node;
 import moe.qingu.nickel.command.context.ExecuteContext;
 import moe.qingu.nickel.command.context.SuggestContext;
 import moe.qingu.nickel.command.exception.NickelException;
+import moe.qingu.nickel.command.node.ICommandNode;
 import moe.qingu.nickel.mc.command.source.McClientCommandSource;
 import moe.qingu.nickel.mc.command.source.McSuggestionBackground;
 import moe.qingu.nickel.command.suggestor.Suggestion;
@@ -58,8 +59,11 @@ import static moe.qingu.nickel.text.Texts.wrap;
 
 @SideOnly(Side.CLIENT)
 public class ClientCommandNode extends MinecraftCommandNode<McClientCommandSource> {
-    public ClientCommandNode(@Nonnull final String name) {
-        super(name);
+
+    public ClientCommandNode(@Nonnull final String name,
+                             @Nonnull final List<String> aliases,
+                             @Nullable final ICommandNode<? super McClientCommandSource, ? super McSuggestionBackground> childNode) {
+        super(name, aliases, childNode);
     }
 
     @Override

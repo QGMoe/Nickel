@@ -27,11 +27,13 @@
 
 package moe.qingu.nickel.mc.command.node;
 
+import com.google.common.collect.ImmutableList;
 import moe.qingu.nickel.command.context.CommandContext;
 import moe.qingu.nickel.command.context.ExecuteContext;
 import moe.qingu.nickel.command.context.SuggestContext;
 import moe.qingu.nickel.command.exception.NickelException;
-import moe.qingu.nickel.command.node.NoSplitNode;
+import moe.qingu.nickel.command.node.ICommandNode;
+import moe.qingu.nickel.command.node.StemNode;
 import moe.qingu.nickel.mc.command.exception.NickelRawMCException;
 import moe.qingu.nickel.mc.command.source.McCommandSource;
 import moe.qingu.nickel.mc.command.source.McSuggestionBackground;
@@ -46,25 +48,24 @@ import org.apache.commons.lang3.StringUtils;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import javax.annotation.OverridingMethodsMustInvokeSuper;
-import java.util.Collections;
 import java.util.List;
 
 import static moe.qingu.nickel.mc.text.Nickel2MinecraftText.toMinecraft;
 
-public abstract class MinecraftCommandNode<S extends McCommandSource> extends NoSplitNode<S, McSuggestionBackground> implements ICommand {
+public abstract class MinecraftCommandNode<S extends McCommandSource> extends StemNode<S, McSuggestionBackground> implements ICommand {
     protected static final String EXAMPLE_USAGE = "example usage";
 
-    protected final String name;
-    protected List<String> aliases = Collections.emptyList();
-    protected String usage = EXAMPLE_USAGE;
+    protected final @Nonnull String name;
+    protected final @Nonnull ImmutableList<String> aliases;
+    protected @Nonnull String usage = EXAMPLE_USAGE;
     protected @Nullable CommandBranch branch;
 
-    protected MinecraftCommandNode(final @Nonnull String name) {
+    protected MinecraftCommandNode(final @Nonnull String name,
+                                   final @Nonnull List<String> aliases,
+                                   final @Nullable ICommandNode<? super S, ? super McSuggestionBackground> childNode) {
+        super(childNode);
         this.name = name;
-    }
-
-    public final void setAliases(@Nonnull final List<String> aliases){
-        this.aliases = aliases;
+        this.aliases = ImmutableList.copyOf(aliases);
     }
 
     public final void setUsage(final @Nonnull String usage) {

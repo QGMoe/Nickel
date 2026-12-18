@@ -50,29 +50,29 @@ public interface SerialiseSuggestor<P,S,B> extends Suggestor<P,S,B> {
     }
 
     @Nonnull
-    static <P> Static<P> of(final @Nonnull List<P> data) {
-        return new Static<>(data);
+    static <P> Static<P> ofList(final @Nonnull List<P> data) {
+        return new Static<>(new ArrayList<>(data));
     }
 
     @Nonnull
-    static <P> Static<P> of(final @Nonnull Stream<P> data) {
+    static <P> Static<P> ofStream(final @Nonnull Stream<P> data) {
         return new Static<>(data.collect(Collectors.toList()));
     }
 
     @Nonnull
+    static <P> Static<P> ofIterable(final @Nonnull Iterable<P> data) {
+        return ofStream(StreamSupport.stream(data.spliterator(), false));
+    }
+
+    @Nonnull
+    static <P> Static<P> ofIterator(final @Nonnull Iterator<P> data) {
+        return ofStream(StreamSupport.stream(Spliterators.spliteratorUnknownSize(data, Spliterator.ORDERED), false));
+    }
+
+    @Nonnull
     @SafeVarargs
-    static <P> Static<P> of(final @Nonnull P... data) {
-        return of(Arrays.asList(data));
-    }
-
-    @Nonnull
-    static <P> Static<P> of(final @Nonnull Iterable<P> data) {
-        return of(StreamSupport.stream(data.spliterator(), false));
-    }
-
-    @Nonnull
-    static <P> Static<P> of(final @Nonnull Iterator<P> data) {
-        return of(StreamSupport.stream(Spliterators.spliteratorUnknownSize(data, Spliterator.ORDERED), false));
+    static <P> Static<P> ofArray(final @Nonnull P... data) {
+        return ofList(Arrays.asList(data));
     }
 
     @Nonnull

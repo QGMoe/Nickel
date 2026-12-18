@@ -28,6 +28,7 @@
 package moe.qingu.nickel.mc.command.node.parameter.forge;
 
 import moe.qingu.nickel.command.exception.NickelException;
+import moe.qingu.nickel.command.node.ICommandNode;
 import moe.qingu.nickel.command.node.parameter.TokenizeParameterNode;
 import moe.qingu.nickel.command.suggestor.DirectSuggestor;
 import moe.qingu.nickel.reader.InputReader;
@@ -40,13 +41,19 @@ import moe.qingu.nickel.command.utils.Claimers;
 import moe.qingu.nickel.command.utils.Acceptor;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 
 /**
  * @author QiguaiAAAA
  */
 public abstract class ForgeRegistryEntryNode<E extends IForgeRegistryEntry<E>, S,B> extends TokenizeParameterNode.Single<E,S,B> {
-    public ForgeRegistryEntryNode(@Nonnull final String name) {
-        super(name);
+
+    protected ForgeRegistryEntryNode(@Nonnull final String name,
+                                     final boolean optional,
+                                     @Nullable final ICommandNode<? super S,? super B> child,
+                                     @Nullable final String localizedName,
+                                     @Nullable final String comment) {
+        super(name, optional, child, localizedName, comment);
     }
 
     @Override
@@ -66,6 +73,7 @@ public abstract class ForgeRegistryEntryNode<E extends IForgeRegistryEntry<E>, S
     @Nonnull
     public abstract IForgeRegistry<E> getRegistry();
 
+    @Nonnull
     @Override
     public String serialise(@Nonnull final E e) {
         final ResourceLocation r = getRegistry().containsValue(e)?getRegistry().getKey(e):e.getRegistryName();

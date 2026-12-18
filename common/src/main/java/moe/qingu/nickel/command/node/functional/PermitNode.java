@@ -29,12 +29,13 @@ package moe.qingu.nickel.command.node.functional;
 
 import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.exception.NickelPermissionException;
+import moe.qingu.nickel.command.node.ICommandNode;
 import moe.qingu.nickel.reader.InputReader;
 import moe.qingu.nickel.command.suggestor.Suggestion;
 import moe.qingu.nickel.command.context.CommandContext;
 import moe.qingu.nickel.command.context.ExecuteContext;
 import moe.qingu.nickel.command.context.SuggestContext;
-import moe.qingu.nickel.command.node.NoSplitNode;
+import moe.qingu.nickel.command.node.StemNode;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -44,11 +45,15 @@ import java.util.function.Predicate;
 /**
  * @author QiguaiAAAA
  */
-public class PermitNode<S,B> extends NoSplitNode<S,B> {
+public class PermitNode<S,B> extends StemNode<S,B> {
     public static final Predicate<CommandContext<?>> PERMIT_ALL = context -> true;
     public static final Predicate<CommandContext<?>> REJECT_ALL = context -> false;
 
     protected @Nonnull Predicate<? super CommandContext<? extends S>> checker = REJECT_ALL;
+
+    public PermitNode(@Nullable final ICommandNode<? super S, ? super B> childNode) {
+        super(childNode);
+    }
 
     @Nonnull
     public static <S> Predicate<? super CommandContext<? extends S>> combinePredicates(

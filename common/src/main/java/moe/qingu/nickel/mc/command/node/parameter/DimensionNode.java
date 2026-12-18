@@ -28,6 +28,7 @@
 package moe.qingu.nickel.mc.command.node.parameter;
 
 import moe.qingu.nickel.command.exception.NickelException;
+import moe.qingu.nickel.command.node.ICommandNode;
 import moe.qingu.nickel.command.node.parameter.TokenizeParameterNode;
 import moe.qingu.nickel.command.node.parameter.generic.number.IntegerNode;
 import moe.qingu.nickel.mc.command.source.McServerCommandSource;
@@ -39,6 +40,7 @@ import net.minecraftforge.common.DimensionManager;
 import moe.qingu.nickel.command.context.CommandContext;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 
 import static moe.qingu.nickel.text.Texts.translation;
 
@@ -49,10 +51,14 @@ public class DimensionNode<S extends McServerCommandSource,B> extends TokenizePa
     public static final DefaultParser<World,McServerCommandSource> DEFAULT_PARSER =
             (node, context) -> context.source.getWorld();
     public static final Suggestor<World,Object,Object> DEFAULT_SUGGESTOR =
-            SerialiseSuggestor.<World>of(DimensionManager.getWorlds()).with(DirectSuggestor.of("~"));
+            SerialiseSuggestor.<World>ofArray(DimensionManager.getWorlds()).with(DirectSuggestor.of("~"));
 
-    public DimensionNode(@Nonnull final String name) {
-        super(name);
+    public DimensionNode(@Nonnull final String name,
+                         final boolean optional,
+                         @Nullable final ICommandNode<? super S,? super B> child,
+                         @Nullable final String localizedName,
+                         @Nullable final String comment) {
+        super(name, optional, child, localizedName, comment);
         setDefaultParser(DEFAULT_PARSER);
         setSuggestProvider(DEFAULT_SUGGESTOR);
     }
@@ -78,6 +84,7 @@ public class DimensionNode<S extends McServerCommandSource,B> extends TokenizePa
         return "nickel.command.parameter.minecraft.dimension";
     }
 
+    @Nonnull
     @Override
     public String serialise(@Nonnull final World world) {
         return String.valueOf(world.provider.getDimension());

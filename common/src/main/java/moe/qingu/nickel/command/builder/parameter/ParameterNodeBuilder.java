@@ -38,43 +38,45 @@ import moe.qingu.nickel.command.suggestor.Suggestor;
 import moe.qingu.nickel.command.argument.ArgumentTypeSource;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.*;
 import java.util.stream.Stream;
 
 /**
  * 参数节点构建器
- * @author QiguaiAAAA
- * @param <PARA> 参数类型
- * @param <TYPE> 参数类型对应的参数节点类型
- * @param <SELF> 自身类型，用于 {@link #smart()}
+ * @param <SOURCE> 声明至少要求的命令源
+ * @param <BACKGROUND> 声明至少要求的建议背景
+ * @param <PARA> 声明参数类型
+ * @param <TYPE> 声明参数节点类型
+ * @param <SELF> CRTP 递归自身类型
  */
 public abstract class ParameterNodeBuilder<SOURCE, BACKGROUND, PARA,
         TYPE extends ParameterNode<PARA, SOURCE, BACKGROUND>,
         SELF extends ParameterNodeBuilder<SOURCE, BACKGROUND, PARA, TYPE, SELF>>
         extends NoSplitNodeBuilder.Outer<SOURCE,BACKGROUND,TYPE, SELF> implements ArgumentTypeSource<PARA> {
+
     public static final DirectSuggestor.Static<?> USE_DEFAULT_SUGGESTOR = DirectSuggestor.of("");
     public static final ParameterNode.DefaultParser<?,Object> USE_DEFAULT_PARSER =
             (node,context) -> null;
 
-    protected final String name;
-    protected String langKey;
-    protected String commentKey;
+    protected final @Nonnull String name;
+    protected @Nullable String langKey;
+    protected @Nullable String commentKey;
     protected boolean optional;
+
+    @Nullable
     @SuppressWarnings("unchecked")
-    protected ParameterNode.DefaultParser<PARA,? super SOURCE> parser = (ParameterNode.DefaultParser<PARA, ? super SOURCE>) USE_DEFAULT_PARSER;
+    protected ParameterNode.DefaultParser<PARA,? super SOURCE> fallback = (ParameterNode.DefaultParser<PARA, ? super SOURCE>) USE_DEFAULT_PARSER;
+    @Nullable
     @SuppressWarnings("unchecked")
-    protected Suggestor<PARA,? super SOURCE,? super BACKGROUND> suggestProvider =
-            (Suggestor<PARA,? super SOURCE, ? super BACKGROUND>) USE_DEFAULT_SUGGESTOR;
-    protected Decorator<PARA,? super SOURCE> decorator;
+    protected Suggestor<PARA,? super SOURCE,? super BACKGROUND> suggestProvider = (Suggestor<PARA,? super SOURCE, ? super BACKGROUND>) USE_DEFAULT_SUGGESTOR;
+    protected @Nullable Decorator<PARA,? super SOURCE> decorator;
 
     public ParameterNodeBuilder(@Nonnull final String name) {
         this.name = name;
-    }
-
-    public ParameterNodeBuilder(@Nonnull final String parentName,@Nonnull final String childName){
-        this(ParameterNode.getInnerParameterName(parentName, childName));
     }
 
     @SuppressWarnings("unchecked")
@@ -93,127 +95,142 @@ public abstract class ParameterNodeBuilder<SOURCE, BACKGROUND, PARA,
 
     @SuppressWarnings("unchecked")
     @Nonnull
-    public SELF fallback(@Nonnull final ParameterNode.DefaultParser<PARA,? super SOURCE> parser) {
-        this.parser = parser;
+    public SELF fallback(@Nullable final ParameterNode.DefaultParser<PARA,? super SOURCE> parser) {
+        this.fallback = parser;
         return (SELF) this;
     }
 
     @Nonnull
     @SuppressWarnings("unchecked")
     public SELF fallback(@Nonnull final PARA defaultValue){
-        this.parser = (node, context) -> defaultValue;
+        Objects.requireNonNull(defaultValue);
+        this.fallback = (node, context) -> defaultValue;
         return (SELF) this;
     }
 
     @SuppressWarnings("unchecked")
     @Nonnull
-    public SELF suggest(final Suggestor<PARA,? super SOURCE,? super BACKGROUND> suggestProvider) {
+    public SELF suggest() {
+        this.suggestProvider = (Suggestor<PARA,? super SOURCE, ? super BACKGROUND>) USE_DEFAULT_SUGGESTOR;
+        return (SELF) this;
+    }
+
+    @SuppressWarnings("unchecked")
+    @Nonnull
+    public SELF suggest(@Nonnull final Suggestor<PARA,? super SOURCE,? super BACKGROUND> suggestProvider) {
+        Objects.requireNonNull(suggestProvider);
         this.suggestProvider = suggestProvider;
         return (SELF) this;
     }
 
     @SuppressWarnings("unchecked")
     @Nonnull
-    public SELF suggest(final SerialiseSuggestor<PARA,? super SOURCE,? super BACKGROUND> suggestProvider) {
+    public SELF suggest(@Nonnull final SerialiseSuggestor<PARA,? super SOURCE,? super BACKGROUND> suggestProvider) {
+        Objects.requireNonNull(suggestProvider);
         this.suggestProvider = suggestProvider;
         return (SELF) this;
     }
 
     @Nonnull
-    public SELF suggest(final Function<? super SuggestContext<? extends SOURCE,? extends BACKGROUND>, List<PARA>> suggestProvider) {
-        return suggest((input,ctx)->suggestProvider.apply(ctx));
+    public SELF suggest(@Nonnull final Function<? super SuggestContext<? extends SOURCE,? extends BACKGROUND>, List<PARA>> suggestProvider) {
+        Objects.requireNonNull(suggestProvider);
+        return suggest((input,ctx)-> suggestProvider.apply(ctx));
     }
 
     @Nonnull
-    public SELF suggest(final Supplier<List<PARA>> suggestProvider) {
-        return suggest((input,ctx)->suggestProvider.get());
+    public SELF suggest(@Nonnull final Supplier<List<PARA>> suggestProvider) {
+        Objects.requireNonNull(suggestProvider);
+        return suggest((input,ctx)-> suggestProvider.get());
     }
 
     @Nonnull
-    public SELF suggest(final List<PARA> suggests) {
-        return suggest(SerialiseSuggestor.of(suggests));
+    public SELF suggestFrom(@Nonnull final Stream<PARA> suggests) {
+        Objects.requireNonNull(suggests);
+        return suggest(SerialiseSuggestor.ofStream(suggests));
     }
 
     @Nonnull
-    public SELF suggest(final Stream<PARA> suggests) {
-        return suggest(SerialiseSuggestor.of(suggests));
+    public SELF suggestFrom(@Nonnull final Iterable<PARA> suggests) {
+        Objects.requireNonNull(suggests);
+        if(suggests instanceof List) return suggest(SerialiseSuggestor.ofList((List<PARA>) suggests));
+        return suggest(SerialiseSuggestor.ofIterable(suggests));
     }
 
     @Nonnull
-    public SELF suggest(final Iterable<PARA> suggests) {
-        return suggest(SerialiseSuggestor.of(suggests));
-    }
-
-    @Nonnull
-    public SELF suggest(final Iterator<PARA> suggests) {
-        return suggest(SerialiseSuggestor.of(suggests));
+    public SELF suggestFrom(@Nonnull final Iterator<PARA> suggests) {
+        Objects.requireNonNull(suggests);
+        return suggest(SerialiseSuggestor.ofIterator(suggests));
     }
 
     @SafeVarargs
     @Nonnull
-    public final SELF suggest(final PARA... suggests) {
-        return suggest(SerialiseSuggestor.of(suggests));
+    public final SELF suggestFromArray(final @Nonnull PARA... suggests) {
+        Objects.requireNonNull(suggests);
+        return suggest(SerialiseSuggestor.ofArray(suggests));
     }
 
     @SuppressWarnings("unchecked")
     @Nonnull
-    public SELF suggestRaw(final DirectSuggestor<PARA,? super SOURCE,? super BACKGROUND> suggestProvider) {
+    public SELF suggestRaw(final @Nonnull DirectSuggestor<PARA,? super SOURCE,? super BACKGROUND> suggestProvider) {
+        Objects.requireNonNull(suggestProvider);
         this.suggestProvider = suggestProvider;
         return (SELF) this;
     }
 
     @Nonnull
-    public SELF suggestRaw(final Function<? super SuggestContext<? extends SOURCE,? extends BACKGROUND>, List<String>> suggestProvider) {
+    public SELF suggestRaw(final @Nonnull Function<? super SuggestContext<? extends SOURCE,? extends BACKGROUND>, List<String>> suggestProvider) {
+        Objects.requireNonNull(suggestProvider);
         return suggestRaw((input,ctx)->suggestProvider.apply(ctx));
     }
 
     @Nonnull
-    public SELF suggestRaw(final Supplier<List<String>> suggestProvider) {
+    public SELF suggestRaw(final @Nonnull Supplier<List<String>> suggestProvider) {
+        Objects.requireNonNull(suggestProvider);
         return suggestRaw((input,ctx)->suggestProvider.get());
     }
 
     @Nonnull
-    public SELF suggestRaw(final List<String> suggests) {
+    public SELF suggestRawFrom(final @Nonnull Stream<String> suggests) {
+        Objects.requireNonNull(suggests);
         return suggestRaw(DirectSuggestor.of(suggests));
     }
 
     @Nonnull
-    public SELF suggestRaw(final Stream<String> suggests) {
+    public SELF suggestRawFrom(final @Nonnull Iterable<String> suggests) {
+        Objects.requireNonNull(suggests);
+        if(suggests instanceof List) return suggest(DirectSuggestor.of((List<String>) suggests));
         return suggestRaw(DirectSuggestor.of(suggests));
     }
 
     @Nonnull
-    public SELF suggestRaw(final Iterable<String> suggests) {
+    public SELF suggestRawFrom(final @Nonnull Iterator<String> suggests) {
+        Objects.requireNonNull(suggests);
         return suggestRaw(DirectSuggestor.of(suggests));
     }
 
     @Nonnull
-    public SELF suggestRaw(final Iterator<String> suggests) {
-        return suggestRaw(DirectSuggestor.of(suggests));
-    }
-
-    @Nonnull
-    public SELF suggestRaw(final String... suggests){
+    public SELF suggestRawFrom(final @Nonnull String... suggests){
+        Objects.requireNonNull(suggests);
         return suggest(DirectSuggestor.of(suggests));
     }
 
     @Nonnull
     @SuppressWarnings("unchecked")
-    public SELF translate(@Nonnull final String key){
+    public SELF translate(@Nullable final String key){
         this.langKey = key;
         return (SELF) this;
     }
 
     @Nonnull
     @SuppressWarnings("unchecked")
-    public SELF comment(@Nonnull final String key){
+    public SELF comment(@Nullable final String key){
         this.commentKey = key;
         return (SELF) this;
     }
 
     @Nonnull
     @SuppressWarnings("unchecked")
-    public SELF clearDecorators(){
+    public SELF decorate(){
         this.decorator = null;
         return (SELF) this;
     }
@@ -221,6 +238,7 @@ public abstract class ParameterNodeBuilder<SOURCE, BACKGROUND, PARA,
     @Nonnull
     @SuppressWarnings("unchecked")
     public SELF decorate(@Nonnull final Decorator<PARA,? super SOURCE> decorator){
+        Objects.requireNonNull(decorator);
         if(this.decorator == null) this.decorator = decorator;
         else this.decorator = Decorator.chain(this.decorator, decorator);
         return (SELF) this;
@@ -229,6 +247,7 @@ public abstract class ParameterNodeBuilder<SOURCE, BACKGROUND, PARA,
     @Nonnull
     @SuppressWarnings("unchecked")
     public SELF decorate(@Nonnull final Decorator.Simple<PARA> decorator){
+        Objects.requireNonNull(decorator);
         if(this.decorator == null) this.decorator = decorator.toFull();
         else this.decorator = this.decorator.andThen(decorator);
         return (SELF) this;
@@ -245,21 +264,9 @@ public abstract class ParameterNodeBuilder<SOURCE, BACKGROUND, PARA,
     @Override
     public TYPE build() {
         final TYPE instance = buildInstance();
-        instance.setChildNode(buildChildNode());
-        if(parser != USE_DEFAULT_PARSER){
-            instance.setDefaultParser(parser);
-        }
         instance.setDecorator(decorator);
-        instance.setOptional(optional);
-        if(suggestProvider != USE_DEFAULT_SUGGESTOR){
-            instance.setSuggestProvider(suggestProvider);
-        }
-        if(langKey != null){
-            instance.setTranslationKey(langKey);
-        }
-        if(commentKey != null){
-            instance.setComment(commentKey);
-        }
+        if(fallback != USE_DEFAULT_PARSER) instance.setDefaultParser(fallback);
+        if(suggestProvider != USE_DEFAULT_SUGGESTOR) instance.setSuggestProvider(suggestProvider);
         return instance;
     }
 

@@ -28,6 +28,7 @@
 package moe.qingu.nickel.mc.command.node.parameter;
 
 import moe.qingu.nickel.command.exception.NickelException;
+import moe.qingu.nickel.command.node.ICommandNode;
 import moe.qingu.nickel.mc.command.exception.NickelRawMCException;
 import moe.qingu.nickel.command.node.parameter.TokenizeParameterNode;
 import moe.qingu.nickel.command.suggestor.TokenizeSuggestor;
@@ -79,8 +80,12 @@ public class BlockStateNode<S,B> extends TokenizeParameterNode.Single<IBlockStat
         return BlockSelectorNode.DEFAULT_SUGGESTOR.getData();
     });
 
-    public BlockStateNode(@Nonnull final String name) {
-        super(name);
+    public BlockStateNode(@Nonnull final String name,
+                          final boolean optional,
+                          @Nullable final ICommandNode<? super S,? super B> child,
+                          @Nullable final String localizedName,
+                          @Nullable final String comment) {
+        super(name, optional, child, localizedName, comment);
         setSuggestProvider(FULL_SUGGESTOR);
     }
 

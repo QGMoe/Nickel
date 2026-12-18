@@ -44,11 +44,6 @@ public class EnumNodeBuilder<S,B,E extends Enum<E>> extends ParameterNodeBuilder
         this.cls = type;
     }
 
-    public EnumNodeBuilder(@Nonnull final String parentName, @Nonnull final String childName,@Nonnull final Class<E> type) {
-        super(parentName, childName);
-        this.cls = type;
-    }
-
     @Nonnull
     public EnumNodeBuilder<S,B,E> translateType(final @Nullable String typeTranslationKey){
         this.typeTranslationKey = typeTranslationKey;
@@ -58,7 +53,7 @@ public class EnumNodeBuilder<S,B,E extends Enum<E>> extends ParameterNodeBuilder
     @Nonnull
     @Override
     protected EnumNode<E,S,B> buildInstance() {
-        final @Nonnull EnumNode<E,S,B> node = new EnumNode<>(name,cls);
+        final @Nonnull EnumNode<E,S,B> node = new EnumNode<>(name, cls, optional, buildChildNode(), langKey, commentKey);
         if(typeTranslationKey != null) node.setTypeTranslationKey(typeTranslationKey);
         return node;
     }

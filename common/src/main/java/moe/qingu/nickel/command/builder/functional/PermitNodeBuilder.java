@@ -59,9 +59,8 @@ public abstract class PermitNodeBuilder<
         @Nonnull
         @Override
         public PermitNode<S,B> build() {
-            final PermitNode<S,B> node = new PermitNode<>();
+            final PermitNode<S,B> node = new PermitNode<>(buildChildNode());
             node.setChecker(funcCheckPermission);
-            node.setChildNode(buildChildNode());
             return node;
         }
     }

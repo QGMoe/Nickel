@@ -29,6 +29,7 @@ package moe.qingu.nickel.command.node.literal;
 
 import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.exception.NickelPermissionException;
+import moe.qingu.nickel.command.node.ICommandNode;
 import moe.qingu.nickel.reader.InputReader;
 import moe.qingu.nickel.command.suggestor.Suggestion;
 import moe.qingu.nickel.text.builder.TextBuilder;
@@ -58,7 +59,9 @@ public class LiteralNode<S,B> extends PermitNode<S,B> implements ISmartNode<S,B>
 
     protected CommandBranch currentBranch;
 
-    public LiteralNode(@Nonnull final String literal){
+    public LiteralNode(@Nonnull final String literal,
+                       @Nullable final ICommandNode<? super S, ? super B> childNode){
+        super(childNode);
         this.literal= Objects.requireNonNull(literal);
     }
 

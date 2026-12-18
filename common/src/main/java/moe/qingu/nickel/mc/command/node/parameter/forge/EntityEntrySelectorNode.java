@@ -29,6 +29,7 @@ package moe.qingu.nickel.mc.command.node.parameter.forge;
 
 import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.exception.syntax.NickelSyntaxException;
+import moe.qingu.nickel.command.node.ICommandNode;
 import moe.qingu.nickel.command.suggestor.Suggestor;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fml.common.registry.EntityEntry;
@@ -48,8 +49,12 @@ public class EntityEntrySelectorNode<S,B> extends ForgeRegistryEntryNode<EntityE
     public static final Suggestor<EntityEntry,Object,Object> DEFAULT_SUGGESTOR =
             createSuggestProviderFromRegistry(ForgeRegistries.ENTITIES);
 
-    public EntityEntrySelectorNode(@Nonnull final String name) {
-        super(name);
+    public EntityEntrySelectorNode(@Nonnull final String name,
+                                   final boolean optional,
+                                   @Nullable final ICommandNode<? super S,? super B> child,
+                                   @Nullable final String localizedName,
+                                   @Nullable final String comment) {
+        super(name, optional, child, localizedName, comment);
         setSuggestProvider(DEFAULT_SUGGESTOR);
     }
 

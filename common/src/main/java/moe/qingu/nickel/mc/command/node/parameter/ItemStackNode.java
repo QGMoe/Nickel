@@ -29,6 +29,7 @@ package moe.qingu.nickel.mc.command.node.parameter;
 
 import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.exception.NickelScanEOFSignal;
+import moe.qingu.nickel.command.node.ICommandNode;
 import moe.qingu.nickel.reader.InputReader;
 import moe.qingu.nickel.command.node.parameter.ParameterNode;
 import moe.qingu.nickel.nbt.SNBTReader;
@@ -43,6 +44,7 @@ import moe.qingu.nickel.command.utils.Claimers;
 import moe.qingu.nickel.command.utils.Acceptor;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 
 /**
  * @author QiguaiAAAA
@@ -56,18 +58,20 @@ public class ItemStackNode<S,B> extends ParameterNode<ItemStack,S,B> {
     });
     public static final DirectSuggestor.Static<ItemStack> DEFAULT_SUGGESTOR = DirectSuggestor.of(ItemSelectorNode.DEFAULT_SUGGESTOR.getData());
 
-    protected boolean allowNBT = true;
+    protected final boolean allowNBT;
     protected int count = 1;
     protected int meta = 0;
 
-    public ItemStackNode(@Nonnull final String name) {
-        super(name);
+    public ItemStackNode(@Nonnull final String name,
+                         final boolean allowNBT,
+                         final boolean optional,
+                         @Nullable final ICommandNode<? super S,? super B> child,
+                         @Nullable final String localizedName,
+                         @Nullable final String comment) {
+        super(name, optional, child, localizedName, comment);
+        this.allowNBT = allowNBT;
         setDefaultParser(DEFAULT_PARSER);
         setSuggestProvider(DEFAULT_SUGGESTOR);
-    }
-
-    public void setAllowNBT(final boolean allowNBT) {
-        this.allowNBT = allowNBT;
     }
 
     public void setCount(final int count) {
@@ -90,6 +94,7 @@ public class ItemStackNode<S,B> extends ParameterNode<ItemStack,S,B> {
         return "nickel.command.parameter.minecraft.item_stack";
     }
 
+    @Nonnull
     @Override
     public ItemStack parse(@Nonnull final InputReader<? extends S> input) throws NickelException {
         if(!allowNBT){

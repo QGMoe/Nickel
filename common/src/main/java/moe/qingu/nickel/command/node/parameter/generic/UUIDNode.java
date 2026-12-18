@@ -27,6 +27,7 @@
 
 package moe.qingu.nickel.command.node.parameter.generic;
 
+import moe.qingu.nickel.command.node.ICommandNode;
 import moe.qingu.nickel.text.i18n.I18nKeys;
 import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.exception.syntax.NickelSyntaxException;
@@ -37,6 +38,7 @@ import moe.qingu.nickel.command.context.CommandContext;
 import moe.qingu.nickel.text.style.HoverEvents;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 import java.util.Collections;
 import java.util.UUID;
 
@@ -50,8 +52,12 @@ public class UUIDNode<S,B> extends TokenizeParameterNode.Single<UUID,S,B> {
     public static final SerialiseSuggestor<UUID, Object, Object> DEFAULT_SUGGESTOR =
             (args, context) -> Collections.singletonList(UUID.randomUUID());
 
-    public UUIDNode(@Nonnull String name) {
-        super(name);
+    public UUIDNode(@Nonnull final String name,
+                    final boolean optional,
+                    @Nullable final ICommandNode<? super S,? super B> child,
+                    @Nullable final String localizedName,
+                    @Nullable final String comment) {
+        super(name, optional, child, localizedName, comment);
         setDefaultParser(DEFAULT_PARSER);
         setSuggestProvider(DEFAULT_SUGGESTOR);
     }

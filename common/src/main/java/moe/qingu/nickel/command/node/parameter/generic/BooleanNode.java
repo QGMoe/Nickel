@@ -28,6 +28,7 @@
 package moe.qingu.nickel.command.node.parameter.generic;
 
 import moe.qingu.nickel.command.exception.NickelException;
+import moe.qingu.nickel.command.node.ICommandNode;
 import moe.qingu.nickel.reader.InputReader;
 import moe.qingu.nickel.command.node.parameter.ParameterNode;
 import moe.qingu.nickel.command.suggestor.SerialiseSuggestor;
@@ -35,6 +36,7 @@ import moe.qingu.nickel.command.utils.Claimer;
 import moe.qingu.nickel.command.utils.Acceptor;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 
 /**
  * @author QiguaiAAAA
@@ -51,10 +53,14 @@ public class BooleanNode<S,B> extends ParameterNode<Boolean,S,B> {
         }
     };
 
-    public static final SerialiseSuggestor<Boolean,Object,Object> DEFAULT_SUGGESTOR = SerialiseSuggestor.of(true,false);
+    public static final SerialiseSuggestor<Boolean,Object,Object> DEFAULT_SUGGESTOR = SerialiseSuggestor.ofArray(true,false);
 
-    public BooleanNode(@Nonnull final String name) {
-        super(name);
+    public BooleanNode(@Nonnull final String name,
+                       final boolean optional,
+                       @Nullable final ICommandNode<? super S,? super B> child,
+                       @Nullable final String localizedName,
+                       @Nullable final String comment) {
+        super(name, optional, child, localizedName, comment);
         setDefaultParser(DEFAULT_PARSER);
         setSuggestProvider(DEFAULT_SUGGESTOR);
     }
@@ -71,6 +77,7 @@ public class BooleanNode<S,B> extends ParameterNode<Boolean,S,B> {
         return "nickel.command.parameter.generic.boolean";
     }
 
+    @Nonnull
     @Override
     public Boolean parse(@Nonnull final InputReader<? extends S> input) throws NickelException {
         return input.readBoolean();

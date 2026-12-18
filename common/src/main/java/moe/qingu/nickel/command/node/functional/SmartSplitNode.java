@@ -27,6 +27,7 @@
 
 package moe.qingu.nickel.command.node.functional;
 
+import com.google.common.collect.ImmutableList;
 import moe.qingu.nickel.command.context.CommandContext;
 import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.utils.Claimer;
@@ -40,7 +41,7 @@ import moe.qingu.nickel.command.exception.syntax.NickelSyntaxException;
 import moe.qingu.nickel.command.node.ICommandNode;
 import moe.qingu.nickel.command.node.IDocumentaryNode;
 import moe.qingu.nickel.command.node.ISmartNode;
-import moe.qingu.nickel.command.node.NoSplitNode;
+import moe.qingu.nickel.command.node.StemNode;
 import moe.qingu.nickel.command.utils.CommandBranch;
 import moe.qingu.nickel.command.utils.SplitCommandBranch;
 import org.apache.commons.lang3.tuple.Pair;
@@ -58,20 +59,16 @@ import static moe.qingu.nickel.text.Texts.plain;
  * @see ISmartNode
  * @author QiguaiAAAA
  */
-public class SmartSplitNode<S,B> extends NoSplitNode<S,B> implements IDocumentaryNode<S,B> {
-    protected final List<Pair<ISmartNode<? super S,? super B>, Claimer<? super S>>> nodeList = new ArrayList<>();
+public class SmartSplitNode<S,B> extends StemNode<S,B> implements IDocumentaryNode<S,B> {
+    protected final ImmutableList<Pair<ISmartNode<? super S,? super B>, Claimer<? super S>>> nodeList;
     protected final Map<ICommandNode<? super S,? super B>,CommandBranch> branchMap = new HashMap<>();
     protected SplitCommandBranch curBranch;
     protected TextBuilder<?> document;
 
-    /**
-     * 添加下一个智能节点
-     * @param node 智能节点
-     * @throws NullPointerException 当传入的智能节点参数为 null 时
-     */
-    public void addSmartNode(@Nonnull final ISmartNode<? super S,? super B> node,
-                             @Nullable final Claimer<? super S> claimer){
-        nodeList.add(Pair.of(Objects.requireNonNull(node), claimer));
+    public SmartSplitNode(@Nonnull final List<Pair<ISmartNode<? super S,? super B>, Claimer<? super S>>> nodeList,
+                          @Nullable final ICommandNode<? super S, ? super B> childNode) {
+        super(childNode);
+        this.nodeList = ImmutableList.copyOf(nodeList);
     }
 
     @Nullable

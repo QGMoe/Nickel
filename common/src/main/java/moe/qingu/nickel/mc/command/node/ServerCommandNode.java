@@ -27,6 +27,7 @@
 
 package moe.qingu.nickel.mc.command.node;
 
+import moe.qingu.nickel.command.node.ICommandNode;
 import moe.qingu.nickel.mc.NickelAPIMod;
 import moe.qingu.nickel.command.exception.*;
 import moe.qingu.nickel.mc.command.source.McServerCommandSource;
@@ -61,8 +62,10 @@ import static moe.qingu.nickel.text.Texts.wrap;
 public class ServerCommandNode extends MinecraftCommandNode<McServerCommandSource> {
     protected BiPredicate<MinecraftServer,ICommandSender> funcCheckPermission = ServerCommandBuilder.PERMIT_ALL;
 
-    public ServerCommandNode(final @Nonnull String name){
-        super(name);
+    public ServerCommandNode(@Nonnull final String name,
+                             @Nonnull final List<String> aliases,
+                             @Nullable final ICommandNode<? super McServerCommandSource, ? super McSuggestionBackground> childNode) {
+        super(name, aliases, childNode);
     }
 
     public void setCheckPermissionFunction(@Nonnull final BiPredicate<MinecraftServer,ICommandSender> function){

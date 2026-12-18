@@ -132,12 +132,14 @@ public class LiteralsNodeBuilder<SOURCE, BACKGROUND, SELF extends LiteralsNodeBu
         final @Nonnull Reference2ReferenceOpenHashMap<ICommandNode<? super SOURCE,? super BACKGROUND>,
                 Predicate<? super CommandContext<? extends SOURCE>>> node2predicates = buildPermissionMap(build2built);
 
-        final LiteralsNode<SOURCE, BACKGROUND> node = new LiteralsNode<>(build2literals, node2predicates, optional);
+        final @Nullable ICommandNode<? super SOURCE, ? super BACKGROUND> childNode;
+        if(optional){
+            if(build2built.containsKey(defaultChild)) childNode = build2built.get(defaultChild);
+            else childNode = defaultChild != null ? defaultChild.build() : null;
+        }else childNode = null;
+        final LiteralsNode<SOURCE, BACKGROUND> node = new LiteralsNode<>(build2literals, node2predicates, optional, childNode);
         node.setChecker(funcCheckPermission);
-         if(optional){
-             if(build2built.containsKey(defaultChild)) node.setChildNode(build2built.get(defaultChild));
-             else node.setChildNode(defaultChild != null ? defaultChild.build() : null);
-         }
+
         return node;
     }
 
