@@ -48,8 +48,6 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.*;
 import java.util.concurrent.ThreadLocalRandom;
-import java.util.function.BiFunction;
-import java.util.function.Function;
 import java.util.function.Supplier;
 
 import static moe.qingu.nickel.mc.command.MinecraftNodes.Server.N;
@@ -143,28 +141,40 @@ public final class CommandExamples {
      */
     @Nonnull
     public static ICommand ta(){
-        /*
-          Function to create a ta request
-         */
-        final Function<Long, BiFunction<Long, Boolean, Boolean>> createRequest = createTime -> new BiFunction<Long, Boolean, Boolean>() {
-            long endTime = createTime + 180L * 20L;
-            boolean accepted = false;
+        final class Request{
+            final @Nonnull EntityPlayerMP from;
+            final @Nonnull EntityPlayerMP to;
+            private long endTime;
+            private boolean accepted = false;
 
-            @Override
-            @Nullable
-            public Boolean apply(final @Nonnull Long currentTime,final @Nonnull Boolean tryAccept) {
-                if(tryAccept){
-                    if(currentTime > endTime) return Boolean.FALSE;
-                    else if(accepted) return null;
-                    endTime = currentTime + 180L * 20L;
-                    accepted = true;
-                    return Boolean.TRUE;
-                }else return accepted && currentTime <= endTime;
+            private Request(@Nonnull final EntityPlayerMP from,
+                    @Nonnull final EntityPlayerMP to,
+                    final long createTime){
+                this.from = from;
+                this.to = to;
+                this.endTime = createTime + 180L * 20L;
             }
-        };
 
-        final BiMap<EntityPlayerMP, BiFunction<Long, Boolean, Boolean>> requestor2request = HashBiMap.create();
-        final BiMap<EntityPlayerMP, BiFunction<Long, Boolean, Boolean>> acceptor2request = HashBiMap.create();
+            @Nullable
+            private Boolean accept(final long currentTime){
+                if(currentTime > endTime) return Boolean.FALSE;
+                else if(accepted) return null;
+                endTime = currentTime + 180L * 20L;
+                accepted = true;
+                return Boolean.TRUE;
+            }
+
+            private boolean isPending(final long currentTime){
+                return !accepted && currentTime <= endTime;
+            }
+
+            private boolean isUnavailable(final long currentTime){
+                return !accepted || currentTime > endTime;
+            }
+        }
+
+        final BiMap<EntityPlayerMP, Request> requestor2request = HashBiMap.create();
+        final BiMap<EntityPlayerMP, Request> acceptor2request = HashBiMap.create();
 
         return N.command("ta")
                 .require(0)
@@ -176,23 +186,22 @@ public final class CommandExamples {
                         .registerMissingPermissions()
                         .then(N.execute(ctx ->{
                             final EntityPlayerMP self = ctx.source.getSenderAsPlayer();
-                            final @Nullable BiFunction<Long, Boolean, Boolean> request = acceptor2request.get(self);
+                            final @Nullable Request request = acceptor2request.get(self);
                             if(request != null){
-                                final @Nullable Boolean res = request.apply(ctx.source.getWorld().getTotalWorldTime(), Boolean.TRUE);
+                                final @Nullable Boolean res = request.to == self?
+                                        request.accept(ctx.source.getWorld().getTotalWorldTime()) : Boolean.FALSE;
                                 if(res == Boolean.TRUE) {
                                     plain("Accepted").color(TextColor.GREEN).sendTo(ctx.source);
-                                    final EntityPlayerMP requestor = requestor2request.inverse().get(request);
                                     plain("Your ta request have been accepted")
                                             .color(TextColor.GREEN)
-                                            .sendTo(new MinecraftTextReceiver(requestor));
+                                            .sendTo(new MinecraftTextReceiver(request.from));
                                     return;
                                 }else if(res == null){
                                     plain("You have accepted it already").color(TextColor.GOLD).sendTo(ctx.source);
                                     return;
-                                }else{
-                                    acceptor2request.inverse().remove(request);
-                                    requestor2request.inverse().remove(request);
                                 }
+                                acceptor2request.remove(self);
+                                requestor2request.inverse().remove(request);
                             }
                             plain("No ta request for you currently").color(TextColor.RED).sendTo(ctx.source);
                         }))
@@ -209,14 +218,14 @@ public final class CommandExamples {
                                 // A fallback can set the default value of an optional argument
                                 .fallback((n, ctx) -> {
                                     final EntityPlayerMP self = ctx.source.getSenderAsPlayer();
-                                    final BiFunction<Long, Boolean, Boolean> request = requestor2request.get(self);
+                                    final Request request = requestor2request.get(self);
                                     if(request == null) return Collections.singletonList(self);
-                                    final EntityPlayerMP to = acceptor2request.inverse().get(request);
-                                    if(to == null){
+                                    if(request.from != self){
                                         requestor2request.remove(self);
+                                        acceptor2request.inverse().remove(request);
                                         return Collections.singletonList(self);
                                     }
-                                    return Collections.singletonList(to);
+                                    return Collections.singletonList(request.to);
                                 })
                                 // A decoration can process the argument once it has parsed or fallback
                                 .decorate((lists, ctx) ->{
@@ -229,10 +238,25 @@ public final class CommandExamples {
                                     final EntityPlayerMP self = ctx.source.getSenderAsPlayer();
                                     final EntityPlayerMP to = (EntityPlayerMP) ArgumentEntities.getEntity(ctx, "name");
 
-                                    final BiFunction<Long, Boolean, Boolean> request = requestor2request.get(self);
-                                    if(request == null || !request.apply(ctx.source.getWorld().getTotalWorldTime(), Boolean.FALSE)){
-                                        final BiFunction<Long, Boolean, Boolean> newRequest =
-                                                createRequest.apply(ctx.source.getWorld().getTotalWorldTime());
+                                    final Request request = requestor2request.get(self);
+                                    final long currentTime = ctx.source.getWorld().getTotalWorldTime();
+                                    if(request == null
+                                            || request.isUnavailable(currentTime)
+                                            || request.to != to
+                                            || request.from != self){
+                                        final @Nullable Request tosRequest = acceptor2request.get(to);
+                                        if(tosRequest != null && tosRequest.isPending(currentTime) && tosRequest.from != self){
+                                            plain(to.getName()).bold(true).color(TextColor.RED)
+                                                    .append(plain(" has pending request. Please wait a minute and rerequest.")
+                                                            .bold(false))
+                                                    .sendTo(ctx.source);
+                                            return;
+                                        }
+                                        if(request != null){
+                                            acceptor2request.inverse().remove(request);
+                                            requestor2request.inverse().remove(request); //Clear the request
+                                        }
+                                        final Request newRequest = new Request(self, to, currentTime);
                                         requestor2request.put(self, newRequest);
                                         acceptor2request.put(to, newRequest);
                                         plain("You have asked ")
