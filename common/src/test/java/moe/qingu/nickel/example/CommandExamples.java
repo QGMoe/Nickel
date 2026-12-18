@@ -66,7 +66,8 @@ public final class CommandExamples {
                 .require(0)
                 .requirePlayer(true)
 //              .usage("不需要，可以自动生成")
-                .then(N.print(ctx -> plain("hello world ").append(ctx.source.getSenderAsPlayer().getName())))
+                .then(N.print(ctx -> plain("hello world ")
+                        .append(ctx.source.getSenderAsPlayer().getName())))
                 .register(event);
     }
 
@@ -181,7 +182,7 @@ public final class CommandExamples {
                                 if(res == Boolean.TRUE) {
                                     plain("Accepted").color(TextColor.GREEN).sendTo(ctx.source);
                                     final EntityPlayerMP requestor = requestor2request.inverse().get(request);
-                                    plain("Your ta request have been requested")
+                                    plain("Your ta request have been accepted")
                                             .color(TextColor.GREEN)
                                             .sendTo(new MinecraftTextReceiver(requestor));
                                     return;
@@ -189,7 +190,7 @@ public final class CommandExamples {
                                     plain("You have accepted it already").color(TextColor.GOLD).sendTo(ctx.source);
                                     return;
                                 }else{
-                                    acceptor2request.remove(self);
+                                    acceptor2request.inverse().remove(request);
                                     requestor2request.remove(self);
                                 }
                             }
@@ -203,8 +204,7 @@ public final class CommandExamples {
                                 .allowUUID(false)
                                 .comment("Select a player you want to teleport to, or tp to a player")
                                 .suggestRaw(ctx ->
-                                        Arrays.asList(ctx.source.getServer().getPlayerList()
-                                                .getOnlinePlayerNames()))
+                                        Arrays.asList(ctx.source.getServer().getPlayerList().getOnlinePlayerNames()))
                                 .asOptional()
                                 // A fallback can set the default value of an optional argument
                                 .fallback((n, ctx) -> {
@@ -233,19 +233,32 @@ public final class CommandExamples {
                                     if(request == null || !request.apply(ctx.source.getWorld().getTotalWorldTime(), Boolean.FALSE)){
                                         final BiFunction<Long, Boolean, Boolean> newRequest =
                                                 createRequest.apply(ctx.source.getWorld().getTotalWorldTime());
-                                        requestor2request.put(self, request);
-                                        acceptor2request.put(to, request);
-                                        plain("You have asked "+ to.getName() +" to teleport there").sendTo(ctx.source);
-                                        plain(self.getName() +
-                                                " asks you if he/she can teleport here." +
-                                                " You have 180s to accept it by ")
-                                                .append(plain("/ta ok.").color(TextColor.GOLD).bold(true))
+                                        requestor2request.put(self, newRequest);
+                                        acceptor2request.put(to, newRequest);
+                                        plain("You have asked ")
+                                                .append(plain(to.getName()).bold(true))
+                                                .append(" to teleport there")
+                                                .sendTo(ctx.source);
+                                        plain(self.getName()).bold(true)
+                                                .append(plain(" asks you if he/she can teleport here. " +
+                                                        "You have 180s to accept it by ").bold(false))
+                                                .append(plain("/ta ok.").color(TextColor.GOLD))
                                                 .sendTo(new MinecraftTextReceiver(to));
                                     }else{
-                                        self.setPositionAndUpdate(to.posX, to.posY, to.posZ);
-                                        self.setWorld(to.world);
-                                        plain("You have teleported to "+to.getName()).sendTo(ctx.source);
-                                        plain(self.getName()+" have teleported to you").sendTo(new MinecraftTextReceiver(to));
+                                        if(to.world != self.world){
+                                            self.dismountRidingEntity(); // or else may occur problems
+                                            self.changeDimension(ctx.source.getWorld().provider.getDimension(),
+                                                    (world, entity, yaw) ->
+                                                            entity.setLocationAndAngles(to.posX, to.posY, to.posZ,
+                                                                    to.rotationYaw, to.rotationPitch));
+                                            plain("You have teleported to ")
+                                                    .append(plain(to.getName()).bold(true))
+                                                    .sendTo(ctx.source);
+                                            plain(self.getName()).bold(true)
+                                                    .append(plain(" have teleported to you").bold(false))
+                                                    .sendTo(new MinecraftTextReceiver(to));
+                                        }
+                                        self.connection.setPlayerLocation(to.posX, to.posY, to.posZ, to.rotationYaw, to.rotationPitch);
                                     }
                                 })))
                         // You can set fallback on literals too
