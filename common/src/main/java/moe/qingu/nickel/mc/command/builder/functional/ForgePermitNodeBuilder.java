@@ -74,7 +74,7 @@ public class ForgePermitNodeBuilder<SOURCE extends McServerCommandSource, BACKGR
     @Override
     public PermitNode<SOURCE, BACKGROUND> build() {
         final PermitNode<SOURCE, BACKGROUND> node = new PermitNode<>(buildChildNode());
-        node.setChecker(funcCheckPermission);
+        node.setChecker(buildPermitPredicate());
         return node;
     }
 }

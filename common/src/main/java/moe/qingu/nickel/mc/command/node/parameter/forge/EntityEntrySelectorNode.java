@@ -31,6 +31,7 @@ import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.exception.syntax.NickelSyntaxException;
 import moe.qingu.nickel.command.node.ICommandNode;
 import moe.qingu.nickel.command.suggestor.Suggestor;
+import moe.qingu.nickel.command.utils.OptionalMode;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fml.common.registry.EntityEntry;
 import net.minecraftforge.fml.common.registry.ForgeRegistries;
@@ -50,7 +51,7 @@ public class EntityEntrySelectorNode<S,B> extends ForgeRegistryEntryNode<EntityE
             createSuggestProviderFromRegistry(ForgeRegistries.ENTITIES);
 
     public EntityEntrySelectorNode(@Nonnull final String name,
-                                   final boolean optional,
+                                   @Nonnull final OptionalMode optional,
                                    @Nullable final ICommandNode<? super S,? super B> child,
                                    @Nullable final String localizedName,
                                    @Nullable final String comment) {
@@ -58,14 +59,15 @@ public class EntityEntrySelectorNode<S,B> extends ForgeRegistryEntryNode<EntityE
         setSuggestProvider(DEFAULT_SUGGESTOR);
     }
 
+    @Nonnull
     @Override
-    public EntityEntry parse(@Nonnull final String token, @Nonnull final CommandContext<? extends S> context) throws NickelException {
-        final ResourceLocation loc = new ResourceLocation(token);
-        @Nullable final EntityEntry entry  = ForgeRegistries.ENTITIES.getValue(loc);
+    public EntityEntry parse(@Nonnull final ResourceLocation id,
+                             @Nonnull final CommandContext<? extends S> context) throws NickelException {
+        @Nullable final EntityEntry entry  = ForgeRegistries.ENTITIES.getValue(id);
 
         if (entry == null) {
             throw new NickelSyntaxException(this.currentBranch, this)
-                    .withAppendix(translation("nickel.command.parameter.entity_entry.invalid",loc));
+                    .withAppendix(translation("nickel.command.parameter.entity_entry.invalid",id));
         } else {
             return entry;
         }

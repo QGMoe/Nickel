@@ -36,6 +36,7 @@ import moe.qingu.nickel.command.exception.syntax.NickelSyntaxException;
 import moe.qingu.nickel.command.node.ICommandNode;
 import moe.qingu.nickel.command.node.parameter.TokenizeParameterNode;
 import moe.qingu.nickel.command.suggestor.DirectSuggestor;
+import moe.qingu.nickel.command.utils.OptionalMode;
 import moe.qingu.nickel.reader.InputReader;
 
 import javax.annotation.Nonnull;
@@ -54,7 +55,7 @@ public final class EnumNode<T extends Enum<T>,S,B> extends TokenizeParameterNode
 
     public EnumNode(@Nonnull final String name,
                     @Nonnull final Class<T> cls,
-                    final boolean optional,
+                    @Nonnull final OptionalMode optional,
                     @Nullable final ICommandNode<? super S,? super B> child,
                     @Nullable final String localizedName,
                     @Nullable final String comment,
@@ -68,6 +69,7 @@ public final class EnumNode<T extends Enum<T>,S,B> extends TokenizeParameterNode
         Arrays.stream(cls.getEnumConstants()).forEach(e -> this.maps.put(e.toString(), e));
     }
 
+    @Nonnull
     @Override
     public T parse(@Nonnull final String token, @Nonnull final CommandContext<? extends S> context) throws NickelException {
         final @Nullable T res = maps.get(token);

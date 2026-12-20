@@ -34,6 +34,7 @@ import moe.qingu.nickel.command.node.ICommandNode;
 import moe.qingu.nickel.command.node.IDocumentaryNode;
 import moe.qingu.nickel.command.suggestor.DirectSuggestor;
 import moe.qingu.nickel.command.branch.CommandBranch;
+import moe.qingu.nickel.command.utils.OptionalMode;
 import net.minecraft.block.Block;
 import net.minecraft.init.Blocks;
 import moe.qingu.nickel.mc.command.node.parameter.forge.ForgeRegistryEntryNode;
@@ -55,7 +56,7 @@ public class BlockSelectorNode<S,B> extends ForgeRegistryEntryNode<Block,S,B> {
     public static final DirectSuggestor.Static<Block> DEFAULT_SUGGESTOR = createSuggestProviderFromRegistry(Block.REGISTRY);
 
     public BlockSelectorNode(@Nonnull final String name,
-                             final boolean optional,
+                             @Nonnull final OptionalMode optional,
                              @Nullable final ICommandNode<? super S,? super B> child,
                              @Nullable final String localizedName,
                              @Nullable final String comment) {
@@ -64,17 +65,17 @@ public class BlockSelectorNode<S,B> extends ForgeRegistryEntryNode<Block,S,B> {
         setSuggestProvider(DEFAULT_SUGGESTOR);
     }
 
+    @Nonnull
     @Override
-    public Block parse(@Nonnull final String token, @Nonnull final CommandContext<? extends S> context) throws NickelException {
-        return getBlockFromToken(currentBranch, this, token);
+    public Block parse(@Nonnull final ResourceLocation rl,
+                       @Nonnull final CommandContext<? extends S> context) throws NickelException {
+        return getBlockFromID(currentBranch, this, rl);
     }
 
     @Nonnull
-    public static Block getBlockFromToken(final @Nonnull CommandBranch branch,
-                                          final @Nonnull IDocumentaryNode<?,?> node,
-                                          final @Nonnull String token) throws NickelSyntaxException{
-        final @Nonnull ResourceLocation id = new ResourceLocation(token);
-
+    public static Block getBlockFromID(final @Nonnull CommandBranch branch,
+                                       final @Nonnull IDocumentaryNode<?,?> node,
+                                       final @Nonnull ResourceLocation id) throws NickelSyntaxException{
         if (!Block.REGISTRY.containsKey(id))
             throw new NickelSyntaxException(branch, node)
                     .withAppendix(() -> translation("commands.give.block.notFound", id));

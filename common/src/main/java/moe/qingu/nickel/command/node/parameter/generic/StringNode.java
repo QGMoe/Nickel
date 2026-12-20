@@ -29,13 +29,12 @@ package moe.qingu.nickel.command.node.parameter.generic;
 
 import com.google.common.collect.ImmutableSet;
 import moe.qingu.nickel.command.node.ICommandNode;
+import moe.qingu.nickel.command.utils.OptionalMode;
 import moe.qingu.nickel.text.i18n.I18nKeys;
 import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.exception.NickelScanEOFSignal;
 import moe.qingu.nickel.reader.InputReader;
 import moe.qingu.nickel.command.node.parameter.ParameterNode;
-import moe.qingu.nickel.command.context.CommandContext;
-import moe.qingu.nickel.command.utils.Acceptor;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -48,28 +47,14 @@ import static moe.qingu.nickel.text.Texts.translation;
  * @author QiguaiAAAA
  */
 public final class StringNode<S,B> extends ParameterNode<String,S,B> {
-    public static final Acceptor<Object> CHECK_WHITELIST = (self, input) -> {
-        checkList(((StringNode<?,?>)self).readContent(input),((StringNode<?,?>) self).whitelist,false,input.getContext());
-        return true;
-    };
-    public static final Acceptor<Object> CHECK_BLACKLIST = (self, input) -> {
-        checkList(((StringNode<?,?>)self).readContent(input),((StringNode<?,?>) self).blacklist,true,input.getContext());
-        return true;
-    };
-    public static final Acceptor<Object> CHECK_PATTERN = (self, input) -> {
-        checkPattern(((StringNode<?,?>)self).readContent(input),((StringNode<?,?>) self).pattern,input.getContext());
-        return true;
-    };
-
     private final @Nonnull Mode mode;
-    private final @Nullable Set<String> whitelist;
-    private final @Nullable Set<String> blacklist;
+    private final @Nullable ImmutableSet<String> whitelist;
+    private final @Nullable ImmutableSet<String> blacklist;
     private final @Nullable Pattern pattern;
-    private final @Nonnull Acceptor<Object> checker;
 
     public StringNode(@Nonnull final String name,
                       @Nonnull final Mode mode,
-                      final boolean optional,
+                      @Nonnull final OptionalMode optional,
                       @Nullable final ICommandNode<? super S,? super B> child,
                       @Nullable final String localizedName,
                       @Nullable final String comment,
@@ -81,39 +66,24 @@ public final class StringNode<S,B> extends ParameterNode<String,S,B> {
         this.whitelist = wl == null || wl.isEmpty()? null: ImmutableSet.copyOf(wl);
         this.blacklist = bl == null || bl.isEmpty()? null: ImmutableSet.copyOf(bl);
         this.pattern = p;
-
-        @Nonnull Acceptor<Object> checker = Acceptor.REQUIRE_ONE_TOKEN;
-        if(whitelist != null && !whitelist.isEmpty()) checker = checker.and(CHECK_WHITELIST);
-        if(blacklist != null && !blacklist.isEmpty()) checker = checker.and(CHECK_BLACKLIST);
-        if(pattern != null) checker = checker.and(CHECK_PATTERN);
-        this.checker = checker;
     }
 
     public static void checkList(final @Nonnull String str,
-                                 final @Nullable Set<String> list,
+                                 final @Nullable ImmutableSet<String> list,
                                  final boolean isBlackList,
-                                 final @Nonnull CommandContext<?> context) throws NickelException {
+                                 final @Nonnull InputReader<?> input) throws NickelException {
         if(list == null) return;
         if(list.contains(str) ^ isBlackList) return;
-        context.input.panic(translation(isBlackList?"nickel.command.parameter.string.invalid.black":"nickel.command.parameter.string.invalid.white")
+        input.panic(translation(isBlackList?"nickel.command.parameter.string.invalid.black":"nickel.command.parameter.string.invalid.white")
                 .arg(str,String.join(" ", list)));
     }
 
     public static void checkPattern(final @Nonnull String str,
                                     final @Nullable Pattern pattern,
-                                    final @Nonnull CommandContext<?> context) throws NickelException{
+                                    final @Nonnull InputReader<?> input) throws NickelException{
         if(pattern == null) return;
         if(pattern.matcher(str).matches()) return;
-        context.input.panic(translation("nickel.command.parameter.string.nonMatch",str,pattern.toString()));
-    }
-
-    @Nonnull
-    public String readContent(final @Nonnull InputReader<?> input) throws NickelException {
-        switch (mode){
-            case GREED:return input.readRemaining();
-            case TOKEN:return input.readToken();
-            default:return input.readString();
-        }
+        input.panic(translation("nickel.command.parameter.string.nonMatch",str,pattern.toString()));
     }
 
     @Nonnull
@@ -132,15 +102,14 @@ public final class StringNode<S,B> extends ParameterNode<String,S,B> {
         }
     }
 
-    @Override
-    public boolean accepts(@Nonnull final InputReader<? extends S> input) throws NickelException {
-        return checker.check(this,input);
-    }
-
     @Nonnull
     @Override
     public String parse(@Nonnull final InputReader<? extends S> input) throws NickelException {
-        return mode.parse(input);
+        final @Nonnull String res = mode.parse(input);
+        checkList(res, whitelist, false, input);
+        checkList(res, blacklist, true, input);
+        checkPattern(res, pattern, input);
+        return res;
     }
 
     @Override

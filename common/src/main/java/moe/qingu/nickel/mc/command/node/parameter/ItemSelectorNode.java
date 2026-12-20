@@ -34,6 +34,7 @@ import moe.qingu.nickel.command.node.ICommandNode;
 import moe.qingu.nickel.command.node.IDocumentaryNode;
 import moe.qingu.nickel.command.suggestor.DirectSuggestor;
 import moe.qingu.nickel.command.branch.CommandBranch;
+import moe.qingu.nickel.command.utils.OptionalMode;
 import net.minecraft.init.Items;
 import net.minecraft.item.Item;
 import moe.qingu.nickel.mc.command.node.parameter.forge.ForgeRegistryEntryNode;
@@ -55,7 +56,7 @@ public class ItemSelectorNode<S,B> extends ForgeRegistryEntryNode<Item, S, B> {
     public static final DirectSuggestor.Static<Item> DEFAULT_SUGGESTOR = createSuggestProviderFromRegistry(Item.REGISTRY);
 
     public ItemSelectorNode(@Nonnull final String name,
-                            final boolean optional,
+                            @Nonnull final OptionalMode optional,
                             @Nullable final ICommandNode<? super S,? super B> child,
                             @Nullable final String localizedName,
                             @Nullable final String comment) {
@@ -64,17 +65,17 @@ public class ItemSelectorNode<S,B> extends ForgeRegistryEntryNode<Item, S, B> {
         setSuggestProvider(DEFAULT_SUGGESTOR);
     }
 
+    @Nonnull
     @Override
-    public Item parse(@Nonnull final String token, @Nonnull final CommandContext<? extends S> context) throws NickelException {
-        return getItemFromToken(currentBranch, this, token);
+    public Item parse(@Nonnull final ResourceLocation rl,
+                      @Nonnull final CommandContext<? extends S> context) throws NickelException {
+        return getItemFromToken(currentBranch, this, rl);
     }
 
     @Nonnull
     public static Item getItemFromToken(final @Nonnull CommandBranch branch,
                                         final @Nonnull IDocumentaryNode<?,?> node,
-                                        final @Nonnull String token) throws NickelSyntaxException {
-        final @Nonnull ResourceLocation id = new ResourceLocation(token);
-
+                                        final @Nonnull ResourceLocation id) throws NickelSyntaxException {
         final @Nullable Item item = Item.REGISTRY.getObject(id);
 
         if(item == null)

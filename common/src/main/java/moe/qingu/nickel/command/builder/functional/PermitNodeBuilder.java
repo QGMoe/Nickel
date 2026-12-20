@@ -70,7 +70,7 @@ public abstract class PermitNodeBuilder<
         @Override
         public PermitNode<S,B> build() {
             final PermitNode<S,B> node = new PermitNode<>(buildChildNode());
-            node.setChecker(funcCheckPermission);
+            node.setChecker(buildPermitPredicate());
             return node;
         }
     }

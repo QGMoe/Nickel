@@ -30,6 +30,7 @@ package moe.qingu.nickel.mc.command.node.parameter;
 import com.google.common.collect.Lists;
 import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.node.ICommandNode;
+import moe.qingu.nickel.command.utils.OptionalMode;
 import moe.qingu.nickel.mc.command.exception.NickelRawMCException;
 import moe.qingu.nickel.mc.command.source.McCommandSource;
 import moe.qingu.nickel.mc.command.source.McSuggestionBackground;
@@ -89,7 +90,7 @@ public class Vec3dNode<S extends McCommandSource, B extends McSuggestionBackgrou
             });
 
     public Vec3dNode(@Nonnull final String name,
-                     final boolean optional,
+                     @Nonnull final OptionalMode optional,
                      @Nullable final ICommandNode<? super S,? super B> child,
                      @Nullable final String localizedName,
                      @Nullable final String comment) {

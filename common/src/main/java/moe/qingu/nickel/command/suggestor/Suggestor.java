@@ -40,18 +40,19 @@ import java.util.stream.Stream;
  * @author QGMoe
  */
 @FunctionalInterface
-public interface Suggestor<P,S,B> {
+public interface Suggestor<PARA, SOURCE, BACKGROUND> {
     @Nonnull
-    List<String> provide(final @Nonnull ParameterNode<P,?,?> node,
-                         final @Nonnull InputReader<? extends S> inputReader,
+    List<String> provide(final @Nonnull ParameterNode<PARA,?,?> node,
+                         final @Nonnull InputReader<? extends SOURCE> inputReader,
                          final int beginIndex,
-                         final @Nonnull SuggestContext<? extends S,? extends B> suggestContext);
+                         final @Nonnull SuggestContext<? extends SOURCE,? extends BACKGROUND> suggestContext);
 
     @Nonnull
-    default Suggestor<P,S,B> with(final @Nonnull Suggestor<P,? super S,? super B> suggestor){
-        return ((node, inputReader, beginIndex, suggestContext) ->
-                Stream.concat(this.provide(node,inputReader,beginIndex,suggestContext).stream(),
-                        suggestor.provide(node,inputReader,beginIndex,suggestContext).stream())
+    default <S extends SOURCE, B extends BACKGROUND> Suggestor<PARA, S, B>
+    with(final @Nonnull Suggestor<PARA,? super S,? super B> suggestor){
+        return ((node, input, begin, context) ->
+                Stream.concat(this.provide(node,input,begin,context).stream(),
+                        suggestor.provide(node,input,begin,context).stream())
                         .distinct()
                         .sorted()
                         .collect(Collectors.toList()));

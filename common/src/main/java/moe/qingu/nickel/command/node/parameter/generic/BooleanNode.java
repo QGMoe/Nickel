@@ -30,11 +30,11 @@ package moe.qingu.nickel.command.node.parameter.generic;
 import moe.qingu.nickel.command.claim.ClaimResult;
 import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.node.ICommandNode;
+import moe.qingu.nickel.command.utils.OptionalMode;
 import moe.qingu.nickel.reader.InputReader;
 import moe.qingu.nickel.command.node.parameter.ParameterNode;
 import moe.qingu.nickel.command.suggestor.SerialiseSuggestor;
 import moe.qingu.nickel.command.claim.Claimer;
-import moe.qingu.nickel.command.utils.Acceptor;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -58,7 +58,7 @@ public final class BooleanNode<S,B> extends ParameterNode<Boolean,S,B> {
     public static final SerialiseSuggestor<Boolean,Object,Object> DEFAULT_SUGGESTOR = SerialiseSuggestor.ofArray(true,false);
 
     public BooleanNode(@Nonnull final String name,
-                       final boolean optional,
+                       @Nonnull final OptionalMode optional,
                        @Nullable final ICommandNode<? super S,? super B> child,
                        @Nullable final String localizedName,
                        @Nullable final String comment) {
@@ -89,13 +89,6 @@ public final class BooleanNode<S,B> extends ParameterNode<Boolean,S,B> {
     public void scan(@Nonnull final InputReader<? extends S> input) {
         input.skipWhitespaces();
         input.skipContents();
-    }
-
-    @Override
-    public boolean accepts(@Nonnull final InputReader<? extends S> input) throws NickelException {
-        if(!Acceptor.REQUIRE_ONE_TOKEN.check(this,input)) return false;
-        input.readBoolean();
-        return true;
     }
 
     @Nonnull

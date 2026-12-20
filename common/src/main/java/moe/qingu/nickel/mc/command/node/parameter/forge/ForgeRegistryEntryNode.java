@@ -28,21 +28,23 @@
 package moe.qingu.nickel.mc.command.node.parameter.forge;
 
 import moe.qingu.nickel.command.claim.ClaimResult;
+import moe.qingu.nickel.command.context.CommandContext;
 import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.node.ICommandNode;
 import moe.qingu.nickel.command.node.parameter.TokenizeParameterNode;
 import moe.qingu.nickel.command.suggestor.DirectSuggestor;
+import moe.qingu.nickel.command.utils.OptionalMode;
 import moe.qingu.nickel.reader.InputReader;
 import moe.qingu.nickel.util.ResourceLocations;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.registry.IRegistry;
 import net.minecraftforge.registries.IForgeRegistry;
 import net.minecraftforge.registries.IForgeRegistryEntry;
-import moe.qingu.nickel.command.context.CommandContext;
-import moe.qingu.nickel.command.utils.Acceptor;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+
+import static moe.qingu.nickel.text.Texts.translation;
 
 /**
  * @author QiguaiAAAA
@@ -50,16 +52,23 @@ import javax.annotation.Nullable;
 public abstract class ForgeRegistryEntryNode<E extends IForgeRegistryEntry<E>, S,B> extends TokenizeParameterNode.Single<E,S,B> {
 
     protected ForgeRegistryEntryNode(@Nonnull final String name,
-                                     final boolean optional,
+                                     @Nonnull final OptionalMode optional,
                                      @Nullable final ICommandNode<? super S,? super B> child,
                                      @Nullable final String localizedName,
                                      @Nullable final String comment) {
         super(name, optional, child, localizedName, comment);
     }
 
+    @Nonnull
     @Override
-    public boolean accepts(@Nonnull final String token, @Nonnull final CommandContext<? extends S> context) throws NickelException {
-        return Acceptor.matchResourceLocation(token,context);
+    public final E parse(@Nonnull final String token,
+                   @Nonnull final CommandContext<? extends S> context) throws NickelException {
+        final String[] split = token.split(":");
+        if(split.length>2) context.input.panic(translation("nickel.command.parameter.checker.resource_location.invalid.repeat"));
+        else if(split.length==2&&split[0].contains("/"))
+            context.input.panic(translation("nickel.command.parameter.checker.resource_location.invalid.slash"));
+        final ResourceLocation rl = new ResourceLocation(token);
+        return parse(rl, context);
     }
 
     @Nonnull
@@ -69,8 +78,8 @@ public abstract class ForgeRegistryEntryNode<E extends IForgeRegistryEntry<E>, S
     }
 
     @Nonnull
-    @Override
-    public abstract Class<E> getTypeClass();
+    public abstract E parse(@Nonnull final ResourceLocation rl,
+                            @Nonnull final CommandContext<? extends S> context) throws NickelException;
 
     @Nonnull
     public abstract IForgeRegistry<E> getRegistry();

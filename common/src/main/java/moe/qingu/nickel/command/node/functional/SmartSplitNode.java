@@ -61,11 +61,11 @@ import static moe.qingu.nickel.text.Texts.plain;
  * @see ISmartNode
  * @author QiguaiAAAA
  */
-public class SmartSplitNode<S,B> extends StemNode<S,B> implements IDocumentaryNode<S,B> {
-    protected final @Nonnull ImmutableList<Choice<S, B>> choices;
-    protected final @Nonnull Reference2ReferenceMap<ICommandNode<? super S,? super B>,CommandBranch> branchMap = new Reference2ReferenceOpenHashMap<>();
-    protected SplitCommandBranch curBranch;
-    protected TextBuilder<?> document;
+public final class SmartSplitNode<S,B> extends StemNode<S,B> implements IDocumentaryNode<S,B> {
+    private final @Nonnull ImmutableList<Choice<S, B>> choices;
+    private final @Nonnull Reference2ReferenceMap<ICommandNode<? super S,? super B>,CommandBranch> branchMap = new Reference2ReferenceOpenHashMap<>();
+    private SplitCommandBranch curBranch;
+    private TextBuilder<?> document;
 
     public SmartSplitNode(@Nonnull final List<Choice<S, B>> choices,
                           @Nullable final ICommandNode<? super S, ? super B> childNode) {
@@ -74,7 +74,7 @@ public class SmartSplitNode<S,B> extends StemNode<S,B> implements IDocumentaryNo
     }
 
     @Nullable
-    protected ICommandNode<? super S,? super B> findNextNode(@Nonnull final InputReader<? extends S> input){
+    private ICommandNode<? super S,? super B> findNextNode(@Nonnull final InputReader<? extends S> input){
         final int cur = input.getCursor();
         for(final @Nonnull Choice<S, B> choice: choices){
             try {
@@ -141,13 +141,18 @@ public class SmartSplitNode<S,B> extends StemNode<S,B> implements IDocumentaryNo
     }
 
     @Nullable
-    protected final Suggestion suggestFromNode(final @Nonnull SuggestContext<? extends S,? extends B> context,
-                                         final @Nonnull ICommandNode<? super S,? super B> node) throws NickelException {
+    private Suggestion suggestFromNode(final @Nonnull SuggestContext<? extends S, ? extends B> context,
+                                       final @Nonnull ICommandNode<? super S, ? super B> node) throws NickelException {
         final @Nullable CommandBranch branch = branchMap.get(node);
         if(branch == null || branch == curBranch) return context.enter(node);
         try (final @Nonnull CommandContext.ContextStack<?> ignored = context.enter(branch)){
             return context.enter(node);
         }
+    }
+
+    @Override
+    public boolean isRouter() {
+        return true;
     }
 
     @Nonnull

@@ -144,4 +144,9 @@ public abstract class MinecraftCommandNode<S extends McCommandSource> extends St
             return context.enter(this.childNode);
         }
     }
+
+    @Override
+    public final boolean isRouter() {
+        return false;
+    }
 }

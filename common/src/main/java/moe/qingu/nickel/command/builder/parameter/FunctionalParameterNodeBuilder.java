@@ -29,6 +29,7 @@ package moe.qingu.nickel.command.builder.parameter;
 
 import moe.qingu.nickel.command.node.ICommandNode;
 import moe.qingu.nickel.command.node.parameter.ParameterNode;
+import moe.qingu.nickel.command.utils.OptionalMode;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -58,7 +59,7 @@ public class FunctionalParameterNodeBuilder<SOURCE, BACKGROUND, PARA, TYPE exten
 
         @Nonnull
         TYPE build(@Nonnull final String name,
-                   final boolean optional,
+                   @Nonnull final OptionalMode optional,
                    @Nullable final ICommandNode<? super SOURCE,? super BACKGROUND> child,
                    @Nullable final String localizedName,
                    @Nullable final String comment);

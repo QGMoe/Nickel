@@ -92,4 +92,9 @@ public class ForEachNode<T extends Iterable<P>,P,S,B> extends StemNode<S,B> {
                               @Nonnull final SuggestContext<? extends S,? extends B> context) throws NickelException {
         return childNode==null?null:context.enter(childNode);
     }
+
+    @Override
+    public final boolean isRouter() {
+        return false;
+    }
 }

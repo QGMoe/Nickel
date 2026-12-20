@@ -27,21 +27,19 @@
 
 package moe.qingu.nickel.mc.command.node.parameter.nbt;
 
+import moe.qingu.nickel.command.claim.ClaimResult;
 import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.exception.NickelScanEOFSignal;
 import moe.qingu.nickel.command.node.ICommandNode;
 import moe.qingu.nickel.command.node.parameter.ParameterNode;
+import moe.qingu.nickel.command.utils.OptionalMode;
 import moe.qingu.nickel.reader.InputReader;
 import moe.qingu.nickel.nbt.SNBTReader;
-import moe.qingu.nickel.command.utils.Acceptor;
 import moe.qingu.nickel.nbt.SNBTScanner;
 import net.minecraft.nbt.NBTTagCompound;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
-
-import static moe.qingu.nickel.text.Texts.translation;
-import static moe.qingu.nickel.util.StringUtils.stringOf;
 
 /**
  * @author QGMoe
@@ -49,7 +47,7 @@ import static moe.qingu.nickel.util.StringUtils.stringOf;
 public class NBTCompoundNode<S,B> extends ParameterNode<NBTTagCompound,S,B> {
 
     public NBTCompoundNode(@Nonnull final String name,
-                           final boolean optional,
+                           @Nonnull final OptionalMode optional,
                            @Nullable final ICommandNode<? super S,? super B> child,
                            @Nullable final String localizedName,
                            @Nullable final String comment) {
@@ -68,17 +66,6 @@ public class NBTCompoundNode<S,B> extends ParameterNode<NBTTagCompound,S,B> {
         return "nickel.command.parameter.minecraft.nbt.compound";
     }
 
-    @Override
-    public boolean accepts(@Nonnull final InputReader<? extends S> input) throws NickelException {
-        if(Acceptor.REQUIRE_ONE_TOKEN.check(this, input)){
-            final int begin = input.getCursor();
-            final String token = input.readToken();
-            if(!token.startsWith("{")) return input.panic(begin,translation("nickel.command.parameter.nbt.unexpect")
-                    .arg("{",token.isEmpty()?"":stringOf(token.codePointAt(0))));
-            return true;
-        }else return false;
-    }
-
     @Nonnull
     @Override
     public NBTTagCompound parse(@Nonnull final InputReader<? extends S> input) throws NickelException {
@@ -90,5 +77,13 @@ public class NBTCompoundNode<S,B> extends ParameterNode<NBTTagCompound,S,B> {
     public void scan(@Nonnull final InputReader<? extends S> input) throws NickelException, NickelScanEOFSignal {
         input.skipWhitespaces();
         SNBTScanner.scanSingleNBTFromInput(input);
+    }
+
+    @Nonnull
+    @Override
+    public ClaimResult claim(@Nonnull final InputReader<? extends S> input) {
+        input.skipWhitespaces();
+        if(!input.canRead()) return ClaimResult.UNKNOWN;
+        return input.read() == '{'? ClaimResult.YES: ClaimResult.NO;
     }
 }

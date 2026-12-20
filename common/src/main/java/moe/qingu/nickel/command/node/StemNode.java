@@ -47,11 +47,20 @@ public abstract class StemNode<S,B> implements ICommandNode<S,B> {
         if(childNode == null) return;
         if(!(this instanceof IOptionalNode)) return;
         final IOptionalNode<?,?> self = (IOptionalNode<?,?>) this;
-        if(self.getOptionalMode() != OptionalMode.FALSE_OPTIONAL) return;
+        if(self.getOptionalMode() != OptionalMode.OPTIONAL) return;
         if(childNode instanceof IOptionalNode){
             final IOptionalNode<?,?> child = (IOptionalNode<?, ?>) childNode; //这里只能做部分检查，有些复杂情况，例如接 SmartSplitNode 无法检查到
             if(!child.getOptionalMode().isOptional()) throw new IllegalArgumentException("False Optional requires children to be optional!");
         }
+    }
+
+    @Nullable
+    public final ICommandNode<? super S, ? super B> getChildNode() {
+        return childNode;
+    }
+
+    public boolean isRouter() {
+        return false;
     }
 
     @Nonnull

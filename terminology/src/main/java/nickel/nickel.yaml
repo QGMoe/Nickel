@@ -183,4 +183,4 @@
     - [ "装饰器" ]
     - [ "Decorator" ]
   出处:
-  - 类: "moe.qingu.nickel.command.node.parameter.Decorator"
+  - 类: "moe.qingu.nickel.command.utils.Decorator"

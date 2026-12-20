@@ -33,6 +33,7 @@ import moe.qingu.nickel.command.exception.syntax.NickelNumberException;
 import moe.qingu.nickel.command.node.ICommandNode;
 import moe.qingu.nickel.command.node.parameter.TokenizeParameterNode;
 import moe.qingu.nickel.command.node.parameter.generic.number.DoubleNode;
+import moe.qingu.nickel.command.utils.OptionalMode;
 import moe.qingu.nickel.mc.command.source.McCommandSource;
 import moe.qingu.nickel.mc.command.source.McSuggestionBackground;
 import moe.qingu.nickel.command.claim.Claimer;
@@ -56,7 +57,7 @@ public abstract class MinecraftVec3Node<T,S extends McCommandSource,B extends Mc
     protected boolean doCenterBlock = false;
 
     protected MinecraftVec3Node(@Nonnull final String name,
-                                final boolean optional,
+                                @Nonnull final OptionalMode optional,
                                 @Nullable final ICommandNode<? super S,? super B> child,
                                 @Nullable final String localizedName,
                                 @Nullable final String comment) {

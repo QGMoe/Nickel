@@ -204,6 +204,11 @@ public final class LiteralsNode<S,B> extends PermitNode<S,B> implements ISmartNo
         else return ClaimResult.YES;
     }
 
+    @Override
+    public boolean isRouter() {
+        return true;
+    }
+
     @Nonnull
     @Override
     public SplitCommandBranch branch() {
@@ -243,6 +248,6 @@ public final class LiteralsNode<S,B> extends PermitNode<S,B> implements ISmartNo
     @Nonnull
     public OptionalMode getOptionalMode() {
         if(childNode == null) return OptionalMode.NECESSARY;
-        return childNode instanceof LeafNode? OptionalMode.FALSE_OPTIONAL: OptionalMode.TRUE_OPTIONAL;
+        return childNode instanceof LeafNode? OptionalMode.OPTIONAL : OptionalMode.SKIPPABLE;
     }
 }

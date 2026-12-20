@@ -32,8 +32,8 @@ package moe.qingu.nickel.command.utils;
  */
 public enum OptionalMode {
     NECESSARY(false),
-    FALSE_OPTIONAL(true),
-    TRUE_OPTIONAL(true);
+    OPTIONAL(true),
+    SKIPPABLE(true);
 
     private final boolean optional;
 

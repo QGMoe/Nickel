@@ -31,6 +31,7 @@ import com.google.common.reflect.TypeToken;
 import moe.qingu.nickel.command.claim.ClaimResult;
 import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.node.ICommandNode;
+import moe.qingu.nickel.command.utils.OptionalMode;
 import moe.qingu.nickel.mc.command.exception.NickelRawMCException;
 import moe.qingu.nickel.command.node.parameter.TokenizeParameterNode;
 import moe.qingu.nickel.mc.command.source.McServerCommandSource;
@@ -70,7 +71,7 @@ public class EntitySelectorNode<S extends McServerCommandSource, B> extends Toke
                               @Nonnull final Class<? extends Entity> target,
                               final boolean allowPlayerName,
                               final boolean allowUUID,
-                              final boolean optional,
+                              @Nonnull final OptionalMode optional,
                               @Nullable final ICommandNode<? super S,? super B> child,
                               @Nullable final String localizedName,
                               @Nullable final String comment) {
@@ -106,6 +107,7 @@ public class EntitySelectorNode<S extends McServerCommandSource, B> extends Toke
         return "nickel.command.parameter.minecraft.entity_selector";
     }
 
+    @Nonnull
     @Override
     public List<Entity> parse(@Nonnull final String arg, @Nonnull final CommandContext<? extends S> context) throws NickelException {
         try {
@@ -113,23 +115,8 @@ public class EntitySelectorNode<S extends McServerCommandSource, B> extends Toke
                 return Collections.singletonList(EntitySelector.matchOneEntity(context.source.getSender(), arg, matchTarget));
             return EntitySelector.matchEntities(context.source.getSender(),arg,matchTarget);
         }catch (final @Nonnull CommandException e){
-            throw new NickelRawMCException(e);
+            throw new NickelRawMCException(e); //todo
         }
-    }
-
-    @Override
-    public boolean accepts(@Nonnull final String arg, @Nonnull CommandContext<? extends S> context) throws NickelException{
-        if(allowPlayerName) return true;
-
-        if(arg.startsWith("@")) return true;
-        if(!allowUUID) return false;
-
-        try {
-            UUID.fromString(arg);
-        }catch (final IllegalArgumentException e){
-            return false;
-        }
-        return true;
     }
 
     @Nonnull

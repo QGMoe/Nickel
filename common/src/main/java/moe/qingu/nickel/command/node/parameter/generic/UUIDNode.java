@@ -28,6 +28,7 @@
 package moe.qingu.nickel.command.node.parameter.generic;
 
 import moe.qingu.nickel.command.node.ICommandNode;
+import moe.qingu.nickel.command.utils.OptionalMode;
 import moe.qingu.nickel.text.i18n.I18nKeys;
 import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.exception.syntax.NickelSyntaxException;
@@ -53,7 +54,7 @@ public class UUIDNode<S,B> extends TokenizeParameterNode.Single<UUID,S,B> {
             (args, context) -> Collections.singletonList(UUID.randomUUID());
 
     public UUIDNode(@Nonnull final String name,
-                    final boolean optional,
+                    @Nonnull final OptionalMode optional,
                     @Nullable final ICommandNode<? super S,? super B> child,
                     @Nullable final String localizedName,
                     @Nullable final String comment) {
@@ -62,6 +63,7 @@ public class UUIDNode<S,B> extends TokenizeParameterNode.Single<UUID,S,B> {
         setSuggestProvider(DEFAULT_SUGGESTOR);
     }
 
+    @Nonnull
     @Override
     public UUID parse(@Nonnull final String token, @Nonnull final CommandContext<? extends S> context) throws NickelException {
         try {

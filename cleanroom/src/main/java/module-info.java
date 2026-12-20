@@ -12,12 +12,14 @@ module moe.qingu.nickel {
     exports moe.qingu.nickel;
     exports moe.qingu.nickel.command;
     exports moe.qingu.nickel.command.argument;
+    exports moe.qingu.nickel.command.branch;
     exports moe.qingu.nickel.command.builder;
     exports moe.qingu.nickel.command.builder.functional;
     exports moe.qingu.nickel.command.builder.literal;
     exports moe.qingu.nickel.command.builder.logic;
     exports moe.qingu.nickel.command.builder.parameter;
     exports moe.qingu.nickel.command.builder.parameter.num;
+    exports moe.qingu.nickel.command.claim;
     exports moe.qingu.nickel.command.context;
     exports moe.qingu.nickel.command.exception;
     exports moe.qingu.nickel.command.exception.syntax;

@@ -30,6 +30,7 @@ package moe.qingu.nickel.mc.command.node.parameter;
 import com.google.common.collect.Lists;
 import moe.qingu.nickel.command.exception.syntax.NickelNumberException;
 import moe.qingu.nickel.command.node.ICommandNode;
+import moe.qingu.nickel.command.utils.OptionalMode;
 import moe.qingu.nickel.mc.command.source.McCommandSource;
 import moe.qingu.nickel.mc.command.source.McSuggestionBackground;
 import moe.qingu.nickel.command.suggestor.TokenizeSuggestor;
@@ -69,7 +70,7 @@ public class BlockPosNode<S extends McCommandSource, B extends McSuggestionBackg
     });
 
     public BlockPosNode(@Nonnull final String name,
-                        final boolean optional,
+                        @Nonnull final OptionalMode optional,
                         @Nullable final ICommandNode<? super S,? super B> child,
                         @Nullable final String localizedName,
                         @Nullable final String comment) {
@@ -78,6 +79,7 @@ public class BlockPosNode<S extends McCommandSource, B extends McSuggestionBackg
         setSuggestProvider(DEFAULT_SUGGESTOR);
     }
 
+    @Nonnull
     @Override
     public BlockPos parse(@Nonnull final String[] args, @Nonnull final CommandContext<? extends S> context) throws NickelNumberException {
         final BlockPos pos = context.source.getSender().getPosition();

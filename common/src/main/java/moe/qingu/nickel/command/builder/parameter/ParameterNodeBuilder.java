@@ -31,12 +31,13 @@ import moe.qingu.nickel.command.builder.ISmartNodeBuilder;
 import moe.qingu.nickel.command.builder.StemNodeBuilder;
 import moe.qingu.nickel.command.builder.functional.SmartSplitNodeBuilder;
 import moe.qingu.nickel.command.context.SuggestContext;
-import moe.qingu.nickel.command.node.parameter.Decorator;
+import moe.qingu.nickel.command.utils.Decorator;
 import moe.qingu.nickel.command.node.parameter.ParameterNode;
 import moe.qingu.nickel.command.suggestor.DirectSuggestor;
 import moe.qingu.nickel.command.suggestor.SerialiseSuggestor;
 import moe.qingu.nickel.command.suggestor.Suggestor;
 import moe.qingu.nickel.command.argument.ArgumentTypeSource;
+import moe.qingu.nickel.command.utils.OptionalMode;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -67,7 +68,7 @@ public abstract class ParameterNodeBuilder<SOURCE, BACKGROUND, PARA,
     protected final @Nonnull String name;
     protected @Nullable String langKey;
     protected @Nullable String commentKey;
-    protected boolean optional;
+    protected @Nonnull OptionalMode optional = OptionalMode.NECESSARY;
 
     @Nullable
     @SuppressWarnings("unchecked")
@@ -84,14 +85,21 @@ public abstract class ParameterNodeBuilder<SOURCE, BACKGROUND, PARA,
     @SuppressWarnings("unchecked")
     @Nonnull
     public SELF asOptional() {
-        optional = true;
+        optional = OptionalMode.OPTIONAL;
+        return (SELF) this;
+    }
+
+    @SuppressWarnings("unchecked")
+    @Nonnull
+    public SELF asSkippable() {
+        optional = OptionalMode.SKIPPABLE;
         return (SELF) this;
     }
 
     @Nonnull
     @SuppressWarnings("unchecked")
     public SELF asNecessary(){
-        optional = false;
+        optional = OptionalMode.NECESSARY;
         return (SELF) this;
     }
 
@@ -121,16 +129,15 @@ public abstract class ParameterNodeBuilder<SOURCE, BACKGROUND, PARA,
     @Nonnull
     public SELF suggest(@Nonnull final Suggestor<PARA,? super SOURCE,? super BACKGROUND> suggestProvider) {
         Objects.requireNonNull(suggestProvider);
-        this.suggestProvider = suggestProvider;
+        if(this.suggestProvider != null && this.suggestProvider != USE_DEFAULT_SUGGESTOR){
+            this.suggestProvider = this.suggestProvider.with(suggestProvider);
+        }else this.suggestProvider = suggestProvider;
         return (SELF) this;
     }
 
-    @SuppressWarnings("unchecked")
     @Nonnull
     public SELF suggest(@Nonnull final SerialiseSuggestor<PARA,? super SOURCE,? super BACKGROUND> suggestProvider) {
-        Objects.requireNonNull(suggestProvider);
-        this.suggestProvider = suggestProvider;
-        return (SELF) this;
+        return suggest((Suggestor<PARA, ? super SOURCE, ? super BACKGROUND>) suggestProvider);
     }
 
     @Nonnull
@@ -171,12 +178,9 @@ public abstract class ParameterNodeBuilder<SOURCE, BACKGROUND, PARA,
         return suggest(SerialiseSuggestor.ofArray(suggests));
     }
 
-    @SuppressWarnings("unchecked")
     @Nonnull
     public SELF suggestRaw(final @Nonnull DirectSuggestor<PARA,? super SOURCE,? super BACKGROUND> suggestProvider) {
-        Objects.requireNonNull(suggestProvider);
-        this.suggestProvider = suggestProvider;
-        return (SELF) this;
+        return suggest(suggestProvider);
     }
 
     @Nonnull
@@ -242,7 +246,7 @@ public abstract class ParameterNodeBuilder<SOURCE, BACKGROUND, PARA,
     public SELF decorate(@Nonnull final Decorator<PARA,? super SOURCE> decorator){
         Objects.requireNonNull(decorator);
         if(this.decorator == null) this.decorator = decorator;
-        else this.decorator = Decorator.chain(this.decorator, decorator);
+        else this.decorator = this.decorator.andThen(decorator);
         return (SELF) this;
     }
 

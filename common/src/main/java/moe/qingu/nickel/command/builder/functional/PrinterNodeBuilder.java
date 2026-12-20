@@ -31,6 +31,7 @@ import moe.qingu.nickel.command.builder.INodeBuilder;
 import moe.qingu.nickel.command.node.functional.PrinterNode;
 import moe.qingu.nickel.command.utils.CommandPrinter;
 import moe.qingu.nickel.text.PlainText;
+import moe.qingu.nickel.text.provider.TextProvider;
 import moe.qingu.nickel.text.receiver.TextReceiver;
 
 import javax.annotation.Nonnull;
@@ -49,6 +50,13 @@ public class PrinterNodeBuilder<SOURCE extends TextReceiver, BACKGROUND, SELF ex
     @SuppressWarnings("unchecked")
     public SELF content(final @Nonnull CommandPrinter<? super SOURCE> provider){
         this.provider = Objects.requireNonNull(provider);
+        return (SELF) this;
+    }
+
+    @SuppressWarnings("unchecked")
+    public SELF content(final @Nonnull TextProvider provider){
+        Objects.requireNonNull(provider);
+        this.provider = ctx -> provider.provide();
         return (SELF) this;
     }
 

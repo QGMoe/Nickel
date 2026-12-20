@@ -31,6 +31,7 @@ import moe.qingu.nickel.command.claim.ClaimResult;
 import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.exception.NickelScanEOFSignal;
 import moe.qingu.nickel.command.node.ICommandNode;
+import moe.qingu.nickel.command.utils.OptionalMode;
 import moe.qingu.nickel.reader.InputReader;
 import moe.qingu.nickel.command.node.parameter.ParameterNode;
 import moe.qingu.nickel.nbt.SNBTReader;
@@ -42,7 +43,7 @@ import net.minecraft.init.Items;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
-import moe.qingu.nickel.command.utils.Acceptor;
+import net.minecraft.util.ResourceLocation;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -63,7 +64,7 @@ public class ItemStackNode<S,B> extends ParameterNode<ItemStack,S,B> {
 
     public ItemStackNode(@Nonnull final String name,
                          final boolean allowNBT,
-                         final boolean optional,
+                         @Nonnull final OptionalMode optional,
                          @Nullable final ICommandNode<? super S,? super B> child,
                          @Nullable final String localizedName,
                          @Nullable final String comment) {
@@ -97,7 +98,7 @@ public class ItemStackNode<S,B> extends ParameterNode<ItemStack,S,B> {
     @Override
     public ItemStack parse(@Nonnull final InputReader<? extends S> input) throws NickelException {
         if(!allowNBT){
-            final @Nonnull Item item = ItemSelectorNode.getItemFromToken(currentBranch, this, input.readToken());
+            final @Nonnull Item item = ItemSelectorNode.getItemFromToken(currentBranch, this, new ResourceLocation(input.readToken()));
             return new ItemStack(item,count,meta);
         }else return readStackWithNBT(input);
     }
@@ -115,7 +116,7 @@ public class ItemStackNode<S,B> extends ParameterNode<ItemStack,S,B> {
         final int begin = input.getCursor();
         while (input.canRead() && !Character.isWhitespace(input.peek()) && input.peek() != '{') input.skip();
         final String itemId = input.getSubInput(begin,input.getCursor());
-        final @Nonnull Item item = ItemSelectorNode.getItemFromToken(currentBranch, this, itemId);
+        final @Nonnull Item item = ItemSelectorNode.getItemFromToken(currentBranch, this, new ResourceLocation(itemId));
 
         final NBTTagCompound compound = !input.canRead() || Character.isWhitespace(input.peek())?null:SNBTReader.readSingleNBTFromInput(input);
         final ItemStack stack = new ItemStack(item,count,meta);
@@ -127,11 +128,6 @@ public class ItemStackNode<S,B> extends ParameterNode<ItemStack,S,B> {
         input.skipWhitespaces();
         while (input.canRead() && !Character.isWhitespace(input.peek()) && input.peek() != '{') input.skip();
         if(input.canRead() && !Character.isWhitespace(input.peek())) SNBTScanner.scanSingleNBTFromInput(input);
-    }
-
-    @Override
-    public boolean accepts(@Nonnull final InputReader<? extends S> input) throws NickelException {
-        return Acceptor.REQUIRE_ONE_TOKEN.check(this, input); //由于具体检查比较复杂，这里就简单检查一下
     }
 
     @Nonnull

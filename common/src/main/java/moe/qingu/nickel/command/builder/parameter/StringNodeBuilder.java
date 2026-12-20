@@ -28,6 +28,7 @@
 package moe.qingu.nickel.command.builder.parameter;
 
 import moe.qingu.nickel.command.node.parameter.generic.StringNode;
+import moe.qingu.nickel.command.suggestor.DirectSuggestor;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -135,8 +136,7 @@ public final class StringNodeBuilder<S,B> extends ParameterNodeBuilder<S,B,Strin
             Stream<String> stream = whitelist.stream();
             if(blacklist != null) stream = stream.filter(v -> !blacklist.contains(v));
             if(pattern != null) stream = stream.filter(v -> pattern.matcher(v).matches());
-            final Stream<String> allowedValues = stream.sorted();
-            suggestRawFrom(allowedValues);
+            node.setSuggestProvider(DirectSuggestor.of(stream.sorted()));
         }
         return node;
     }

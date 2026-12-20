@@ -31,6 +31,7 @@ import moe.qingu.nickel.command.claim.ClaimResult;
 import moe.qingu.nickel.command.claim.Claimer;
 import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.node.ICommandNode;
+import moe.qingu.nickel.command.utils.OptionalMode;
 import moe.qingu.nickel.mc.command.exception.NickelRawMCException;
 import moe.qingu.nickel.command.node.parameter.TokenizeParameterNode;
 import moe.qingu.nickel.command.suggestor.TokenizeSuggestor;
@@ -89,7 +90,7 @@ public class BlockStateNode<S,B> extends TokenizeParameterNode.Single<IBlockStat
     );
 
     public BlockStateNode(@Nonnull final String name,
-                          final boolean optional,
+                          @Nonnull final OptionalMode optional,
                           @Nullable final ICommandNode<? super S,? super B> child,
                           @Nullable final String localizedName,
                           @Nullable final String comment) {
@@ -109,24 +110,20 @@ public class BlockStateNode<S,B> extends TokenizeParameterNode.Single<IBlockStat
         return "nickel.command.parameter.minecraft.block_state";
     }
 
+    @Nonnull
     @Override
     public IBlockState parse(@Nonnull final String arg,
                              @Nonnull final CommandContext<? extends S> context) throws NickelException {
         if(arg.endsWith("[")) throw new NickelSyntaxException(currentBranch,this).withAppendix(translation("nickel.command.parameter.block_state.invalid_end", arg));
         final String[] split = arg.split("\\[",2);
         if(split.length == 0) throw new NickelSyntaxException(currentBranch,this);
-        if(split.length == 1) return BlockSelectorNode.getBlockFromToken(currentBranch, this, arg).getDefaultState();
+        if(split.length == 1) return BlockSelectorNode.getBlockFromID(currentBranch, this, new ResourceLocation(arg)).getDefaultState();
         if(!split[1].endsWith("]")) throw new NickelSyntaxException(currentBranch,this).withAppendix(translation("nickel.command.parameter.block_state.invalid_end", arg));
         try{
-            return CommandBase.convertArgToBlockState(BlockSelectorNode.getBlockFromToken(currentBranch, this, split[0]),split[1].substring(0,split[1].length()-1));
+            return CommandBase.convertArgToBlockState(BlockSelectorNode.getBlockFromID(currentBranch, this, new ResourceLocation(split[0])),split[1].substring(0,split[1].length()-1));
         } catch (final CommandException e) {
             throw new NickelRawMCException(e);
         }
-    }
-
-    @Override
-    public boolean accepts(@Nonnull final String arg, @Nonnull final CommandContext<? extends S> context){
-        return true;
     }
 
     @Nonnull

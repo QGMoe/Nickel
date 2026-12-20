@@ -30,6 +30,7 @@ package moe.qingu.nickel.command.builder.parameter.num;
 import moe.qingu.nickel.command.builder.parameter.ParameterNodeBuilder;
 import moe.qingu.nickel.command.node.ICommandNode;
 import moe.qingu.nickel.command.node.parameter.generic.number.NumberNode;
+import moe.qingu.nickel.command.utils.OptionalMode;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -70,7 +71,7 @@ public class NumberNodeBuilder<S, B,N extends Number, T extends NumberNode<N, S,
 
         @Nonnull
         TYPE build(@Nonnull final String name,
-                   final boolean optional,
+                   @Nonnull final OptionalMode optionalMode,
                    @Nullable final ICommandNode<? super SOURCE,? super BACKGROUND> child,
                    @Nullable final String localizedName,
                    @Nullable final String comment,

@@ -32,8 +32,8 @@ import moe.qingu.nickel.command.context.CommandContext;
 import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.exception.NickelScanEOFSignal;
 import moe.qingu.nickel.command.node.ICommandNode;
+import moe.qingu.nickel.command.utils.OptionalMode;
 import moe.qingu.nickel.reader.InputReader;
-import moe.qingu.nickel.command.utils.Acceptor;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -44,7 +44,7 @@ import javax.annotation.Nullable;
 public abstract class TokenizeParameterNode<P,S,B> extends ParameterNode<P,S,B>{
 
     private TokenizeParameterNode(@Nonnull final String name,
-                                  final boolean optional,
+                                  @Nonnull final OptionalMode optional,
                                   @Nullable final ICommandNode<? super S,? super B> child,
                                   @Nullable final String localizedName,
                                   @Nullable final String comment) {
@@ -64,28 +64,11 @@ public abstract class TokenizeParameterNode<P,S,B> extends ParameterNode<P,S,B>{
     public abstract static class Multi<P,S,B> extends TokenizeParameterNode<P,S,B>{
 
         protected Multi(@Nonnull final String name,
-                        final boolean optional,
+                        @Nonnull final OptionalMode optional,
                         @Nullable final ICommandNode<? super S,? super B> child,
                         @Nullable final String localizedName,
                         @Nullable final String comment) {
             super(name, optional, child, localizedName, comment);
-        }
-
-        @Override
-        public final boolean accepts(@Nonnull final InputReader<? extends S> input) throws NickelException {
-            final int begin = input.getCursor();
-            try {
-                if(!Acceptor.matchMultiTokens(this,input,getTokenCount())) return false;
-            }finally {
-                input.setCursor(begin);
-            }
-            return accepts(readMultiTokens(input,getTokenCount()),input.getContext());
-        }
-
-        public boolean accepts(@Nonnull final String[] tokens,
-                               @Nonnull final CommandContext<? extends S> context) throws NickelException {
-            parse(tokens,context);
-            return true;
         }
 
         @Nonnull
@@ -94,15 +77,17 @@ public abstract class TokenizeParameterNode<P,S,B> extends ParameterNode<P,S,B>{
             return parse(readMultiTokens(input,getTokenCount()),input.getContext());
         }
 
+        @Nonnull
         public abstract P parse(@Nonnull final String[] tokens,
                                 @Nonnull final CommandContext<? extends S> context) throws NickelException;
 
         @Override
-        public final void scan(@Nonnull final InputReader<? extends S> input) throws NickelException, NickelScanEOFSignal {
+        public void scan(@Nonnull final InputReader<? extends S> input) throws NickelException, NickelScanEOFSignal {
             scan(readMultiTokens(input,getTokenCount()),input.getContext());
         }
 
-        public void scan(@Nonnull final String[] tokens, @Nonnull final CommandContext<? extends S> context) throws NickelException{}
+        protected void scan(@Nonnull final String[] tokens,
+                            @Nonnull final CommandContext<? extends S> context) throws NickelException{}
 
         @Nonnull
         public static String[] readMultiTokens(@Nonnull final InputReader<?> input, final int num){
@@ -115,23 +100,11 @@ public abstract class TokenizeParameterNode<P,S,B> extends ParameterNode<P,S,B>{
     public abstract static class Single<P,S,B> extends TokenizeParameterNode<P,S,B>{
 
         protected Single(@Nonnull final String name,
-                         final boolean optional,
+                         @Nonnull final OptionalMode optional,
                          @Nullable final ICommandNode<? super S,? super B> child,
                          @Nullable final String localizedName,
                          @Nullable final String comment) {
             super(name, optional, child, localizedName, comment);
-        }
-
-        @Override
-        public final boolean accepts(@Nonnull final InputReader<? extends S> input) throws NickelException {
-            if(Acceptor.REQUIRE_ONE_TOKEN.check(this,input)) return accepts(input.readToken(),input.getContext());
-            else return false;
-        }
-
-        public boolean accepts(@Nonnull final String token,
-                               @Nonnull final CommandContext<? extends S> context) throws NickelException {
-            parse(token,context);
-            return true;
         }
 
         @Nonnull
@@ -140,15 +113,17 @@ public abstract class TokenizeParameterNode<P,S,B> extends ParameterNode<P,S,B>{
             return parse(input.readToken(),input.getContext());
         }
 
+        @Nonnull
         public abstract P parse(@Nonnull final String token,
                                 @Nonnull final CommandContext<? extends S> context) throws NickelException;
 
         @Override
-        public final void scan(@Nonnull final InputReader<? extends S> input) throws NickelException {
+        public void scan(@Nonnull final InputReader<? extends S> input) throws NickelException {
             scan(input.readToken(),input.getContext());
         }
 
-        public void scan(@Nonnull final String token, @Nonnull final CommandContext<? extends S> context) throws NickelException{}
+        protected void scan(@Nonnull final String token,
+                            @Nonnull final CommandContext<? extends S> context) throws NickelException{}
 
         @Override
         public final int getTokenCount() {

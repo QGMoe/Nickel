@@ -30,6 +30,7 @@ package moe.qingu.nickel.command.node.parameter.generic.number;
 import moe.qingu.nickel.command.exception.syntax.NickelNumberException;
 import moe.qingu.nickel.command.node.ICommandNode;
 import moe.qingu.nickel.command.node.parameter.ParameterNode;
+import moe.qingu.nickel.command.utils.OptionalMode;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -43,7 +44,7 @@ public final class BigDecimalNode<S,B> extends NumberNode<BigDecimal,S,B> {
             (node, context) -> new BigDecimal("0");
 
     public BigDecimalNode(@Nonnull final String name,
-                          final boolean optional,
+                          @Nonnull final OptionalMode optional,
                           @Nullable final ICommandNode<? super S, ? super B> child,
                           @Nullable final String localizedName,
                           @Nullable final String comment,

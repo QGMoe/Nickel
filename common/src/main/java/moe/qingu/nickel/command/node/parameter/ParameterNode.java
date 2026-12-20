@@ -32,6 +32,7 @@ import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.exception.NickelScanEOFSignal;
 import moe.qingu.nickel.command.argument.ArgumentTypeSource;
 import moe.qingu.nickel.command.node.*;
+import moe.qingu.nickel.command.utils.Decorator;
 import moe.qingu.nickel.command.utils.OptionalMode;
 import moe.qingu.nickel.reader.InputReader;
 import moe.qingu.nickel.command.suggestor.Suggestion;
@@ -61,7 +62,7 @@ public abstract class ParameterNode<P,S,B> extends StemNode<S,B> implements IOpt
     public static final String PARAMETER_INNER_NAME_SPLIT = "￥";
 
     protected final @Nonnull String name;
-    protected final boolean optional;
+    protected final @Nonnull OptionalMode optionalMode;
 
     protected final @Nullable String localizedName;
     protected final @Nullable String comment;
@@ -73,12 +74,12 @@ public abstract class ParameterNode<P,S,B> extends StemNode<S,B> implements IOpt
     protected CommandBranch currentBranch;
 
     protected ParameterNode(@Nonnull final String name,
-                            final boolean optional,
+                            @Nonnull final OptionalMode optionalMode,
                             @Nullable final ICommandNode<? super S,? super B> child,
                             @Nullable final String localizedName,
                             @Nullable final String comment) {
         super(child);
-        this.optional = optional;
+        this.optionalMode = optionalMode;
         this.name = Objects.requireNonNull(name);
         this.localizedName = localizedName;
         this.comment = comment;
@@ -122,23 +123,40 @@ public abstract class ParameterNode<P,S,B> extends StemNode<S,B> implements IOpt
     protected final void resolve(@Nonnull final InputReader<? extends S> input,
                                  @Nonnull final ExecuteContext<? extends S> context) throws NickelException{
         final @Nonnull P parsedArg;
-        final boolean valid;
+        final @Nonnull ClaimResult result;
 
         final int cur = input.getCursor();
         try {
-            valid = accepts(input);
+            switch (optionalMode){
+                case NECESSARY:{
+                    result = ClaimResult.YES;
+                    break;
+                } case OPTIONAL:{
+                    input.skipWhitespaces();
+                    result = input.canRead()? ClaimResult.YES:ClaimResult.NO;
+                    break;
+                } default: result = this.claim(input);
+            }
         }finally {
             input.setCursor(cur);
         }
 
-        if(valid){
-            parsedArg = parse(input);
-            bind(parsedArg, context);
-        }else if(defaultParser!=null){
-            parsedArg = defaultParser.parser(this, context);
-            bind(parsedArg, context);
-        }else throw new NickelCommandException(currentBranch).withSource(this)
-                .withAppendix(translation("nickel.command.parameter.base.default_not_found"));
+        switch (result){
+            case UNKNOWN:
+            case NO:if(defaultParser!=null){
+                parsedArg = defaultParser.parser(this, context);
+                bind(parsedArg, context);
+                break;
+            }else throw new NickelCommandException(currentBranch).withSource(this)
+                    .withAppendix(translation("nickel.command.parameter.base.default_not_found"));
+            case MAYBE:
+            case YES:
+            default:{
+                parsedArg = parse(input);
+                bind(parsedArg, context);
+                break;
+            }
+        }
     }
 
     protected final void bind(final @Nonnull P parsedArgument,
@@ -159,17 +177,6 @@ public abstract class ParameterNode<P,S,B> extends StemNode<S,B> implements IOpt
      *       实现区
      * ------------------
      */
-
-    /**
-     * 检查当前的命令参数是否符合当前参数的语法格式。
-     * 请注意，最好仅检查语法以保证命令的确定性。例如，物品参数应当只检查是否有至少一个参数，至于参数内写的 ID 对应的物品是否存在，应在 {@link #parse(InputReader)} 中检查。
-     * @param input 提供的输入（内含上下文）
-     * @return 返回 true 表示参数合法，可以解析。返回 false 表示参数非法，但可以使用默认值，仅当 {@link #getOptionalMode()} 为 true 时使用。
-     * @throws NickelException 当参数非法，且 {@link #getOptionalMode()} 为 false 时，抛出该错误，以说明命令语法错误。此时命令解析会中断。
-     * 当然如果{@link #getOptionalMode()} 为 true 时也可以使用，例如对于多参数节点，比如对于 {@link moe.qingu.nickel.mc.command.node.parameter.BlockPosNode}
-     * 如果玩家输入 3 4 却没有输入 Z 坐标，这时候用默认值就不太合适了，应当告诉玩家输错了。
-     */
-    public abstract boolean accepts(@Nonnull final InputReader<? extends S> input) throws NickelException;
 
     /**
      * 基于输入的内容解析参数
@@ -261,11 +268,11 @@ public abstract class ParameterNode<P,S,B> extends StemNode<S,B> implements IOpt
     @Nonnull
     @Override
     public final TextBuilder<?> getDocument(){
-        final TextBuilder<?> text = plain(IDocumentaryNode.getFormatBegin(optional))
+        final TextBuilder<?> text = plain(IDocumentaryNode.getFormatBegin(optionalMode.isOptional()))
                 .append(translation(this.getTranslationKey()))
                 .append(FORMAT_SPLIT)
                 .append(translation(this.getTypeTranslationKey()))
-                .append(IDocumentaryNode.getFormatEnd(optional));
+                .append(IDocumentaryNode.getFormatEnd(optionalMode.isOptional()));
         if(comment != null) text.hoverTo(HoverEvents.SHOW_TEXT).content(translation(comment));
         return text;
     }
@@ -308,10 +315,11 @@ public abstract class ParameterNode<P,S,B> extends StemNode<S,B> implements IOpt
     @Override
     @Nonnull
     public final OptionalMode getOptionalMode() {
-        return optional? isTrueOptional()? OptionalMode.TRUE_OPTIONAL: OptionalMode.FALSE_OPTIONAL : OptionalMode.NECESSARY;
+        return optionalMode;
     }
 
-    public boolean isTrueOptional(){
+    @Override
+    public final boolean isRouter() {
         return false;
     }
 

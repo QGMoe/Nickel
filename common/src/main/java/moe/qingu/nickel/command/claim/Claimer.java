@@ -35,10 +35,10 @@ import javax.annotation.Nonnull;
  * @author QGMoe
  */
 @FunctionalInterface
-public interface Claimer<S>{
+public interface Claimer<SOURCE>{
 
     @Nonnull
-    default ClaimResult claim(@Nonnull final InputReader<? extends S> input){
+    default ClaimResult claim(@Nonnull final InputReader<? extends SOURCE> input){
         input.skipWhitespaces();
         if(!input.canRead()) return ClaimResult.UNKNOWN;
         final int cur = input.getCursor();
@@ -50,7 +50,7 @@ public interface Claimer<S>{
     }
 
     @Nonnull
-    default Claimer<? super S> then(@Nonnull final Claimer<? super S> claimer){
+    default <S extends SOURCE> Claimer<S> then(@Nonnull final Claimer<? super S> claimer){
         return input -> {
             final @Nonnull ClaimResult res = this.judge(input);
             return res.isUnsure()? claimer.judge(input): res;
@@ -58,5 +58,5 @@ public interface Claimer<S>{
     }
 
     @Nonnull
-    ClaimResult judge(@Nonnull final InputReader<? extends S> input);
+    ClaimResult judge(@Nonnull final InputReader<? extends SOURCE> input);
 }

@@ -34,6 +34,7 @@ import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.node.ICommandNode;
 import moe.qingu.nickel.command.node.parameter.TokenizeParameterNode;
 import moe.qingu.nickel.command.node.parameter.generic.number.IntegerNode;
+import moe.qingu.nickel.command.utils.OptionalMode;
 import moe.qingu.nickel.mc.command.source.McServerCommandSource;
 import moe.qingu.nickel.command.suggestor.DirectSuggestor;
 import moe.qingu.nickel.command.suggestor.SerialiseSuggestor;
@@ -68,7 +69,7 @@ public class DimensionNode<S extends McServerCommandSource,B> extends TokenizePa
     };
 
     public DimensionNode(@Nonnull final String name,
-                         final boolean optional,
+                         @Nonnull final OptionalMode optional,
                          @Nullable final ICommandNode<? super S,? super B> child,
                          @Nullable final String localizedName,
                          @Nullable final String comment) {
@@ -77,6 +78,7 @@ public class DimensionNode<S extends McServerCommandSource,B> extends TokenizePa
         setSuggestProvider(DEFAULT_SUGGESTOR);
     }
 
+    @Nonnull
     @Override
     public World parse(@Nonnull final String token, @Nonnull final CommandContext<? extends S> context) throws NickelException {
         if("~".equalsIgnoreCase(token)) return context.source.getWorld();
@@ -102,13 +104,6 @@ public class DimensionNode<S extends McServerCommandSource,B> extends TokenizePa
     @Override
     public String serialise(@Nonnull final World world) {
         return String.valueOf(world.provider.getDimension());
-    }
-
-    @Override
-    public boolean accepts(@Nonnull final String arg, @Nonnull final CommandContext<? extends S> context) throws NickelException {
-        if("~".equalsIgnoreCase(arg)) return true;
-        IntegerNode.getIntegerFromToken(currentBranch, this, arg);
-        return true;
     }
 
     @Nonnull

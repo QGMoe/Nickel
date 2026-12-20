@@ -1,5 +1,5 @@
 /*
- * Copyright 2025 QiguaiAAAA
+ * Copyright 2026 QGMoe
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -12,7 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  *
- * 版权所有 2025 QiguaiAAAA
+ * 版权所有 2026 QGMoe
  * 根据Apache许可证第2.0版（“本许可证”）许可；
  * 除非符合本许可证的规定，否则你不得使用此文件。
  * 你可以在此获取本许可证的副本：
@@ -25,7 +25,7 @@
  * 中文译文来自开放原子开源基金会，非官方译文，如有疑议请以英文原文为准
  */
 
-package moe.qingu.nickel.command.node.parameter;
+package moe.qingu.nickel.command.utils;
 
 import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.context.ExecuteContext;
@@ -37,36 +37,31 @@ import java.util.Objects;
  * @author QiguaiAAAA
  */
 @FunctionalInterface
-public interface Decorator<P,S> {
-    P decorate(P arg, ExecuteContext<? extends S> context) throws NickelException;
+public interface Decorator<P, SOURCE> {
+    P decorate(P arg, ExecuteContext<? extends SOURCE> context) throws NickelException;
 
     @Nonnull
-    default Decorator<P,S> compose(final Decorator<P,? super S> before) {
+    default <S extends SOURCE> Decorator<P, S> compose(final Decorator<P,? super S> before) {
         Objects.requireNonNull(before);
         return (arg, context) -> this.decorate(before.decorate(arg,context),context);
     }
 
     @Nonnull
-    default Decorator<P,S> compose(final Simple<P> before) {
+    default <S extends SOURCE> Decorator<P, S> compose(final Simple<P> before) {
         Objects.requireNonNull(before);
         return (arg,context) -> this.decorate(before.decorate(arg),context);
     }
 
     @Nonnull
-    default Decorator<P,S> andThen(final Decorator<P,? super S> after) {
+    default <S extends SOURCE> Decorator<P, S> andThen(final Decorator<P,? super S> after) {
         Objects.requireNonNull(after);
         return (arg, context) -> after.decorate(this.decorate(arg,context),context);
     }
 
     @Nonnull
-    default Decorator<P,S> andThen(final Simple<P> after) {
+    default <S extends SOURCE> Decorator<P, S> andThen(final Simple<P> after) {
         Objects.requireNonNull(after);
         return (arg, context) -> after.decorate(this.decorate(arg,context));
-    }
-
-    @Nonnull
-    static <P,S> Decorator<P,S> chain(final @Nonnull Decorator<P,? super S> a,final @Nonnull Decorator<P,? super S> b){
-        return (p, ctx) -> b.decorate(a.decorate(p,ctx),ctx);
     }
 
     @Nonnull
