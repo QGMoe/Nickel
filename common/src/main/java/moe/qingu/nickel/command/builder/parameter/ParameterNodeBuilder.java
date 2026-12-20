@@ -68,7 +68,7 @@ public abstract class ParameterNodeBuilder<SOURCE, BACKGROUND, PARA,
     protected final @Nonnull String name;
     protected @Nullable String langKey;
     protected @Nullable String commentKey;
-    protected @Nonnull OptionalMode optional = OptionalMode.NECESSARY;
+    protected @Nonnull OptionalMode optional = OptionalMode.REQUIRED;
 
     @Nullable
     @SuppressWarnings("unchecked")
@@ -98,8 +98,8 @@ public abstract class ParameterNodeBuilder<SOURCE, BACKGROUND, PARA,
 
     @Nonnull
     @SuppressWarnings("unchecked")
-    public SELF asNecessary(){
-        optional = OptionalMode.NECESSARY;
+    public SELF asRequired(){
+        optional = OptionalMode.REQUIRED;
         return (SELF) this;
     }
 

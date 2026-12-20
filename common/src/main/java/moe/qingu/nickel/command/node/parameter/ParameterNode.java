@@ -53,7 +53,6 @@ import java.util.Objects;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import static moe.qingu.nickel.text.Texts.plain;
 import static moe.qingu.nickel.text.Texts.translation;
 
 /**
@@ -108,9 +107,9 @@ public abstract class ParameterNode<P,S,B> extends StemNode<S,B> implements IOpt
                                     @Nonnull final SuggestContext<? extends S,? extends B> context) throws NickelException {
         switch (optionalMode){
             case OPTIONAL:
-            case NECESSARY: return suggestSelf(input, context);
+            case REQUIRED: return suggestSelf(input, context);
             default:{
-                final @Nonnull ClaimResult result = accepts(input);
+                final @Nonnull ClaimResult result = accept(input);
                 switch (result){
                     case NO: return suggestChild(context);
                     case YES: return suggestSelf(input, context);
@@ -166,11 +165,11 @@ public abstract class ParameterNode<P,S,B> extends StemNode<S,B> implements IOpt
     }
 
     @Nonnull
-    protected final ClaimResult accepts(@Nonnull final InputReader<? extends S> input) {
+    protected final ClaimResult accept(@Nonnull final InputReader<? extends S> input) {
         final int cur = input.getCursor();
         try {
             switch (optionalMode){
-                case NECESSARY: return ClaimResult.YES;
+                case REQUIRED: return ClaimResult.YES;
                 case OPTIONAL:{
                     input.skipWhitespaces();
                     return input.canRead()? ClaimResult.YES:ClaimResult.NO;
@@ -184,7 +183,7 @@ public abstract class ParameterNode<P,S,B> extends StemNode<S,B> implements IOpt
     protected final void resolve(@Nonnull final InputReader<? extends S> input,
                                  @Nonnull final ExecuteContext<? extends S> context) throws NickelException{
         final @Nonnull P parsedArg;
-        final @Nonnull ClaimResult result = accepts(input);
+        final @Nonnull ClaimResult result = accept(input);
 
         switch (result){
             case UNKNOWN:
@@ -316,13 +315,18 @@ public abstract class ParameterNode<P,S,B> extends StemNode<S,B> implements IOpt
     @Nonnull
     @Override
     public final TextBuilder<?> getDocument(){
-        final TextBuilder<?> text = plain(IDocumentaryNode.getFormatBegin(optionalMode.isOptional()))
-                .append(translation(this.getTranslationKey()))
-                .append(FORMAT_SPLIT)
-                .append(translation(this.getTypeTranslationKey()))
-                .append(IDocumentaryNode.getFormatEnd(optionalMode.isOptional()));
-        if(comment != null) text.hoverTo(HoverEvents.SHOW_TEXT).content(translation(comment));
-        return text;
+        final @Nonnull TextBuilder<?> document = IDocumentaryNode.formatAsParameter(
+                translation(this.getTranslationKey()),
+                translation(this.getTypeTranslationKey()),
+                optionalMode);
+        final @Nullable TextBuilder<?> hover = getHoverDocument();
+        if(hover != null) document.hoverTo(HoverEvents.SHOW_TEXT).content(hover);
+        return document;
+    }
+
+    @Nullable
+    public TextBuilder<?> getHoverDocument(){
+        return comment == null? null: translation(comment);
     }
 
     /*

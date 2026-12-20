@@ -36,6 +36,7 @@ import moe.qingu.nickel.command.node.*;
 import moe.qingu.nickel.command.utils.OptionalMode;
 import moe.qingu.nickel.reader.InputReader;
 import moe.qingu.nickel.command.suggestor.Suggestion;
+import moe.qingu.nickel.text.Texts;
 import moe.qingu.nickel.text.builder.TextBuilder;
 import moe.qingu.nickel.command.context.ExecuteContext;
 import moe.qingu.nickel.command.context.SuggestContext;
@@ -51,8 +52,6 @@ import java.util.*;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-
-import static moe.qingu.nickel.text.Texts.plain;
 
 /**
  * 多字面量节点，可以通过不同的字面量做到不同的分支。<br/>
@@ -221,10 +220,15 @@ public final class LiteralsNode<S,B> extends PermitNode<S,B> implements ISmartNo
         node2literals.forEach((n, literals) -> {
             if(node2Branch.containsKey(n)) return;
             final CommandBranch branch = n.branch();
-            if(n == this.childNode) branch.appendDocument(plain(IDocumentaryNode.OPTIONAL_FORMAT_BEGIN+
-                    literals.stream().sorted().collect(Collectors.joining(IDocumentaryNode.SPLIT_NODE_SPLIT))
-                    +IDocumentaryNode.OPTIONAL_FORMAT_END));
-            else branch.appendDocument(plain(literals.stream().sorted().collect(Collectors.joining(IDocumentaryNode.SPLIT_NODE_SPLIT))));
+            if(n == this.childNode) branch.appendDocument(
+                    IDocumentaryNode.formatAsRouter(
+                            literals.stream().sorted().map(Texts::plain).collect(Collectors.toList()),
+                            OptionalMode.SKIPPABLE,
+                            false));
+            else branch.appendDocument(IDocumentaryNode.formatAsRouter(
+                    literals.stream().sorted().map(Texts::plain).collect(Collectors.toList()),
+                    OptionalMode.REQUIRED,
+                    false));
             node2Branch.put(n, branch);
         });
         if(!node2Branch.containsKey(childNode)) Optional.ofNullable(childNode)
@@ -239,15 +243,16 @@ public final class LiteralsNode<S,B> extends PermitNode<S,B> implements ISmartNo
     @Nonnull
     @Override
     public TextBuilder<?> getDocument() {
-        return plain(IDocumentaryNode.getFormatBegin(childNode != null) +
-                        String.join(SPLIT_NODE_SPLIT, literal2Node.keySet()) +
-                        IDocumentaryNode.getFormatEnd(childNode != null));
+        return IDocumentaryNode.formatAsRouter(
+                literal2Node.keySet().stream().map(Texts::plain).collect(Collectors.toList()),
+                getOptionalMode(),
+                false);
     }
 
     @Override
     @Nonnull
     public OptionalMode getOptionalMode() {
-        if(childNode == null) return OptionalMode.NECESSARY;
+        if(childNode == null) return OptionalMode.REQUIRED;
         return childNode instanceof LeafNode? OptionalMode.OPTIONAL : OptionalMode.SKIPPABLE;
     }
 }

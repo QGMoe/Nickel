@@ -31,7 +31,7 @@ package moe.qingu.nickel.command.utils;
  * @author QGMoe
  */
 public enum OptionalMode {
-    NECESSARY(false),
+    REQUIRED(false),
     OPTIONAL(true),
     SKIPPABLE(true);
 

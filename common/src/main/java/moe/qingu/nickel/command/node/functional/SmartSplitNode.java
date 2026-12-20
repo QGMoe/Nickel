@@ -34,9 +34,11 @@ import moe.qingu.nickel.command.claim.ClaimResult;
 import moe.qingu.nickel.command.context.CommandContext;
 import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.claim.Claimer;
+import moe.qingu.nickel.command.utils.OptionalMode;
 import moe.qingu.nickel.reader.InputReader;
 import moe.qingu.nickel.command.suggestor.Suggestion;
 import moe.qingu.nickel.text.ImmutableText;
+import moe.qingu.nickel.text.Texts;
 import moe.qingu.nickel.text.builder.TextBuilder;
 import moe.qingu.nickel.command.context.ExecuteContext;
 import moe.qingu.nickel.command.context.SuggestContext;
@@ -53,8 +55,6 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.util.*;
 import java.util.stream.Collectors;
-
-import static moe.qingu.nickel.text.Texts.plain;
 
 /**
  * 智能分支节点，可以根据{@link ISmartNode#claim(InputReader)}自动推断出下一个节点。
@@ -174,13 +174,12 @@ public final class SmartSplitNode<S,B> extends StemNode<S,B> implements IDocumen
                     branchMap.put(pair.getKey(),pair.getValue());
                 });
 
-        this.document = plain(IDocumentaryNode.getFormatBegin(optional));
+        this.document = IDocumentaryNode.formatAsRouter(
+                choices.stream().map(Texts::wrap).collect(Collectors.toList()),
+                optional? OptionalMode.OPTIONAL: OptionalMode.REQUIRED,
+                false);
+
         this.curBranch = new SplitCommandBranch(branchMap.values());
-        for(int i=0;i<choices.size();i++){
-            if(i>0) this.document.append(IDocumentaryNode.SPLIT_NODE_SPLIT);
-            this.document.append(choices.get(i).toImmutable());
-        }
-        this.document.append(IDocumentaryNode.getFormatEnd(optional));
         curBranch.setEndDocument(this.document);
         return this.curBranch;
     }

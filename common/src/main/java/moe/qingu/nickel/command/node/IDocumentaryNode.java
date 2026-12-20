@@ -27,33 +27,95 @@
 
 package moe.qingu.nickel.command.node;
 
+import com.google.common.collect.HashBasedTable;
+import com.google.common.collect.ImmutableTable;
+import moe.qingu.nickel.command.text.CommandNodeTextBuilder;
+import moe.qingu.nickel.command.utils.OptionalMode;
 import moe.qingu.nickel.text.IText;
+import moe.qingu.nickel.text.PlainText;
+import moe.qingu.nickel.text.builder.TextBuilder;
+import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.tuple.Pair;
+import org.apache.commons.lang3.tuple.Triple;
 
 import javax.annotation.Nonnull;
+
+import java.util.Arrays;
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Stream;
+
+import static moe.qingu.nickel.text.Texts.plain;
 
 /**
  * @author QiguaiAAAA
  */
 public interface IDocumentaryNode<S,B> extends ICommandNode<S,B>{
-    String FORMAT_SPLIT = ":";
-    String SPLIT_NODE_SPLIT = "|";
-    String OPTIONAL_FORMAT = "[%s]";
-    String OPTIONAL_FORMAT_BEGIN = "[";
-    String OPTIONAL_FORMAT_END = "]";
-    String REQUIRED_FORMAT = "<%s>";
     String REQUIRED_FORMAT_BEGIN = "<";
     String REQUIRED_FORMAT_END = ">";
+    String OPTIONAL_FORMAT_BEGIN = "[";
+    String OPTIONAL_FORMAT_END = "]";
+    String SKIPPABLE_FORMAT_END = "]?";
+    String PARA_SPLIT = ":";
+    String CYCLE_SIGN = ":";
+    String CHOICES_SPLIT = "|";
+    String REQUIRED_FORMAT = "<%s>";
+
+    ImmutableTable<OptionalMode, Boolean, PlainText> BEGIN_TABLE = Optional.of(Arrays.stream(OptionalMode.values())
+            .map(m -> Pair.of(m, m.isOptional()?OPTIONAL_FORMAT_BEGIN:REQUIRED_FORMAT_BEGIN))
+            .flatMap(pair -> Stream.of(
+                    Triple.of(pair.getLeft(), Boolean.TRUE, plain(pair.getRight() + CYCLE_SIGN).toImmutable()),
+                    Triple.of(pair.getLeft(), Boolean.FALSE, plain(pair.getRight()).toImmutable())))
+            .collect(HashBasedTable::<OptionalMode, Boolean, PlainText>create,
+                    (map, triple) ->
+                            map.put(triple.getLeft(), triple.getMiddle(), triple.getRight()),
+                    (a, b) -> {}))
+            .map(ImmutableTable::copyOf)
+            .orElseThrow(RuntimeException::new);
+    ImmutableTable<OptionalMode, Boolean, PlainText> END_TABLE = Optional.of(Arrays.stream(OptionalMode.values())
+            .map(m -> Pair.of(m, m == OptionalMode.REQUIRED ? REQUIRED_FORMAT_END:
+                    m == OptionalMode.OPTIONAL? OPTIONAL_FORMAT_END: SKIPPABLE_FORMAT_END))
+            .flatMap(pair -> Stream.of(
+                    Triple.of(pair.getLeft(), Boolean.TRUE, plain(CYCLE_SIGN + pair.getRight()).toImmutable()),
+                    Triple.of(pair.getLeft(), Boolean.FALSE, plain(pair.getRight()).toImmutable())))
+            .collect(HashBasedTable::<OptionalMode, Boolean, PlainText>create,
+                    (map, triple) ->
+                            map.put(triple.getLeft(), triple.getMiddle(), triple.getRight()),
+                    (a, b)-> {}))
+            .map(ImmutableTable::copyOf)
+            .orElseThrow(RuntimeException::new);
 
     @Nonnull
     IText getDocument();
 
     @Nonnull
-    static String getFormatBegin(final boolean optional){
-        return optional?OPTIONAL_FORMAT_BEGIN:REQUIRED_FORMAT_BEGIN;
+    static CommandNodeTextBuilder formatAsParameter(final @Nonnull TextBuilder<?> name,
+                                            final @Nonnull TextBuilder<?> type,
+                                            final @Nonnull OptionalMode mode){
+        return formatAsNode(name.append(PARA_SPLIT).append(type), mode, false);
     }
 
     @Nonnull
-    static String getFormatEnd(final boolean optional){
-        return optional?OPTIONAL_FORMAT_END:REQUIRED_FORMAT_END;
+    static CommandNodeTextBuilder formatAsNode(final @Nonnull TextBuilder<?> core,
+                                       final @Nonnull OptionalMode mode,
+                                       final boolean cycle){
+        return new CommandNodeTextBuilder()
+                .mode(mode)
+                .cycle(cycle)
+                .core(core);
+    }
+
+    @Nonnull
+    static CommandNodeTextBuilder formatAsRouter(final @Nonnull List<TextBuilder<?>> choices,
+                                         final @Nonnull OptionalMode mode,
+                                         final boolean cycle){
+        final TextBuilder<?> core = plain(StringUtils.EMPTY);
+        boolean split = false;
+        for(final TextBuilder<?> t: choices){
+            if(split) core.append(CHOICES_SPLIT);
+            core.append(t);
+            split = true;
+        }
+        return formatAsNode(core, mode, cycle);
     }
 }
