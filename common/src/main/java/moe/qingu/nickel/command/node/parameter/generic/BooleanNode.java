@@ -50,6 +50,7 @@ public final class BooleanNode<S,B> extends ParameterNode<Boolean,S,B> {
         final @Nonnull String token = input.readToken();
         for(final String v: POSSIBLE_VALUES){
             if(v.equals(token)) return input.canRead()? ClaimResult.YES: ClaimResult.MAYBE;
+            else if(input.canRead()) return ClaimResult.NO;
             else if(v.startsWith(token)) return ClaimResult.MAYBE;
         }
         return ClaimResult.NO;

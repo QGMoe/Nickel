@@ -53,14 +53,20 @@ public final class ResourceLocations {
         while (true){
             if(!input.canRead()) return ClaimResult.MAYBE;
             cp = input.read();
-            if(isInvalidResourceLocationCharacter(cp)) return ClaimResult.MAYBE;
+            if(isInvalidResourceLocationCharacter(cp)){
+                input.unread();
+                return ClaimResult.MAYBE;
+            }
             if(cp == ':') break;
             if(Character.isWhitespace(cp)) return ClaimResult.YES;
         }
         while (true){
             if(!input.canRead()) return ClaimResult.MAYBE;
             cp = input.read();
-            if(isInvalidResourceLocationCharacter(cp)) return ClaimResult.MAYBE;
+            if(isInvalidResourceLocationCharacter(cp)){
+                input.unread();
+                return ClaimResult.MAYBE;
+            }
             if(cp == ':') return ClaimResult.MAYBE;
             if(Character.isWhitespace(cp)) return ClaimResult.YES;
         }

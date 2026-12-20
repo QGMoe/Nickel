@@ -85,7 +85,7 @@ public class BlockStateNode<S,B> extends TokenizeParameterNode.Single<IBlockStat
     });
 
     public static final Claimer<Object> DEFAULT_CLAIMER = ResourceLocations.CLAIM_RESOURCE_LOCATION_PRE.and(
-            input -> input.read() == '[' ? ClaimResult.YES : ClaimResult.NO
+            input -> input.canRead()? input.read() == '[' ? ClaimResult.YES : ClaimResult.NO: ClaimResult.MAYBE
     );
 
     public BlockStateNode(@Nonnull final String name,

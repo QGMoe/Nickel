@@ -65,7 +65,7 @@ public class EnumNodeBuilder<S,B,E extends Enum<E>> extends ParameterNodeBuilder
         Objects.requireNonNull(target);
         if(names.contains(alias) || maps != null && maps.containsKey(alias))
             throw new IllegalArgumentException(alias + " is already mapped!");
-        maps = new Object2ReferenceOpenHashMap<>();
+        if(maps == null) maps = new Object2ReferenceOpenHashMap<>();
         maps.put(alias, target);
         return this;
     }
