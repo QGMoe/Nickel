@@ -49,6 +49,8 @@ import javax.annotation.Nullable;
 import java.lang.reflect.Type;
 import java.util.Collections;
 import java.util.Objects;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import static moe.qingu.nickel.text.Texts.plain;
 import static moe.qingu.nickel.text.Texts.translation;
@@ -102,7 +104,24 @@ public abstract class ParameterNode<P,S,B> extends StemNode<S,B> implements IOpt
     @Nullable
     @Override
     public final Suggestion suggest(@Nonnull final InputReader<? extends S> input,
-                              @Nonnull final SuggestContext<? extends S,? extends B> context) throws NickelException {
+                                    @Nonnull final SuggestContext<? extends S,? extends B> context) throws NickelException {
+        switch (optionalMode){
+            case OPTIONAL:
+            case NECESSARY: return suggestSelf(input, context);
+            default:{
+                final @Nonnull ClaimResult result = accepts(input);
+                switch (result){
+                    case NO: return suggestChild(context);
+                    case YES: return suggestSelf(input, context);
+                    default: return suggestEither(input, context);
+                }
+            }
+        }
+    }
+
+    @Nullable
+    private Suggestion suggestSelf(@Nonnull final InputReader<? extends S> input,
+                                   @Nonnull final SuggestContext<? extends S,? extends B> context) throws NickelException{
         input.skipWhitespaces();
         final int begin = input.getCursor();
         if(!input.canRead()) {
@@ -113,33 +132,58 @@ public abstract class ParameterNode<P,S,B> extends StemNode<S,B> implements IOpt
         try {
             scan(input);
         } catch (final @Nonnull NickelScanEOFSignal ignored) {}
-        if(input.canRead()) return this.childNode != null ? context.enter(childNode):null; //存在之后的节点内容
+        if(input.canRead()) return suggestChild(context); //存在之后的节点内容
 
         input.setCursor(begin);
         if(suggestProvider != null) return new Suggestion(this,suggestProvider.provide(this, input, begin, context));
         else return new Suggestion(this, Collections.emptyList());
     }
 
-    protected final void resolve(@Nonnull final InputReader<? extends S> input,
-                                 @Nonnull final ExecuteContext<? extends S> context) throws NickelException{
-        final @Nonnull P parsedArg;
-        final @Nonnull ClaimResult result;
+    @Nullable
+    private Suggestion suggestChild(@Nonnull final SuggestContext<? extends S,? extends B> context) throws NickelException{
+        return this.childNode != null ? context.enter(childNode):null;
+    }
 
+    @Nullable
+    private Suggestion suggestEither(@Nonnull final InputReader<? extends S> input,
+                                     @Nonnull final SuggestContext<? extends S,? extends B> context) throws NickelException{
+        final int cur = input.getCursor();
+        final @Nullable Suggestion considerSelf;
+        try {
+            considerSelf = suggestSelf(input, context);
+        }finally {
+            input.setCursor(cur);
+        }
+        final @Nullable Suggestion withoutSelf = suggestChild(context);
+        if(considerSelf == null && withoutSelf == null) return null;
+        else if(considerSelf == null) return withoutSelf;
+        else if(withoutSelf == null) return considerSelf;
+        return new Suggestion(this, Stream.concat(considerSelf.getSuggestions().stream(), withoutSelf.getSuggestions().stream())
+                .distinct()
+                .sorted()
+                .collect(Collectors.toList()));
+    }
+
+    @Nonnull
+    protected final ClaimResult accepts(@Nonnull final InputReader<? extends S> input){
         final int cur = input.getCursor();
         try {
             switch (optionalMode){
-                case NECESSARY:{
-                    result = ClaimResult.YES;
-                    break;
-                } case OPTIONAL:{
+                case NECESSARY: return ClaimResult.YES;
+                case OPTIONAL:{
                     input.skipWhitespaces();
-                    result = input.canRead()? ClaimResult.YES:ClaimResult.NO;
-                    break;
-                } default: result = this.claim(input);
+                    return input.canRead()? ClaimResult.YES:ClaimResult.NO;
+                } default: return this.claim(input);
             }
         }finally {
             input.setCursor(cur);
         }
+    }
+
+    protected final void resolve(@Nonnull final InputReader<? extends S> input,
+                                 @Nonnull final ExecuteContext<? extends S> context) throws NickelException{
+        final @Nonnull P parsedArg;
+        final @Nonnull ClaimResult result = accepts(input);
 
         switch (result){
             case UNKNOWN:
