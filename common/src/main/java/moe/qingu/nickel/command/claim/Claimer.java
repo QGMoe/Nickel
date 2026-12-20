@@ -50,7 +50,7 @@ public interface Claimer<S>{
     }
 
     @Nonnull
-    default Claimer<? super S> and(@Nonnull final Claimer<? super S> claimer){
+    default Claimer<? super S> then(@Nonnull final Claimer<? super S> claimer){
         return input -> {
             final @Nonnull ClaimResult res = this.judge(input);
             return res.isUnsure()? claimer.judge(input): res;

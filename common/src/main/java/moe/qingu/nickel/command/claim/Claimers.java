@@ -42,5 +42,17 @@ public final class Claimers {
         }
     };
 
+    public static final Claimer<Object> NUMBER_PRE = input ->{
+        while (true){
+            if(!input.canRead()) return ClaimResult.MAYBE;
+            final int cp = input.read();
+            if(Character.isWhitespace(cp)) return ClaimResult.YES;
+            if(!InputReader.isNumber(cp)){
+                input.unread();
+                return ClaimResult.MAYBE;
+            }
+        }
+    };
+
     private Claimers(){}
 }

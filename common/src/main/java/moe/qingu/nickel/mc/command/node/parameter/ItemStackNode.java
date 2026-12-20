@@ -54,7 +54,7 @@ public class ItemStackNode<S,B> extends ParameterNode<ItemStack,S,B> {
     public static final DefaultParser<ItemStack, Object> DEFAULT_PARSER =
             (node, context) -> new ItemStack(Items.AIR,1);
     public static final Claimer<Object> CLAIMER_WITH_NBT = ResourceLocations.CLAIM_RESOURCE_LOCATION_PRE
-            .and(input -> input.canRead()? input.read() == '{'? ClaimResult.YES: ClaimResult.NO: ClaimResult.MAYBE);
+            .then(input -> input.canRead()? input.read() == '{'? ClaimResult.YES: ClaimResult.NO: ClaimResult.MAYBE);
     public static final DirectSuggestor.Static<ItemStack> DEFAULT_SUGGESTOR = DirectSuggestor.of(ItemSelectorNode.DEFAULT_SUGGESTOR.getData());
 
     protected final boolean allowNBT;

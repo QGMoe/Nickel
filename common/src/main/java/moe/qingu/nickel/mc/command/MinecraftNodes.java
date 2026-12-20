@@ -29,10 +29,12 @@ package moe.qingu.nickel.mc.command;
 
 import com.google.common.annotations.Beta;
 import moe.qingu.nickel.command.Nodes;
+import moe.qingu.nickel.command.context.CommandContext;
 import moe.qingu.nickel.command.utils.CommandPrinter;
 import moe.qingu.nickel.mc.command.builder.command.ClientCommandBuilder;
 import moe.qingu.nickel.mc.command.builder.command.ServerCommandBuilder;
 import moe.qingu.nickel.command.builder.functional.PrinterNodeBuilder;
+import moe.qingu.nickel.mc.command.builder.functional.ForgePermitNodeBuilder;
 import moe.qingu.nickel.mc.command.builder.functional.RunCommandNodeBuilder;
 import moe.qingu.nickel.mc.command.builder.literal.ForgeLiteralNodeBuilder;
 import moe.qingu.nickel.mc.command.builder.literal.ForgeLiteralsNodeBuilder;
@@ -70,6 +72,7 @@ import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
 import javax.annotation.Nonnull;
+import java.util.function.Predicate;
 
 public class MinecraftNodes<SOURCE extends McCommandSource, BACKGROUND extends McSuggestionBackground> extends Nodes<SOURCE, BACKGROUND> {
     @Override
@@ -196,6 +199,17 @@ public class MinecraftNodes<SOURCE extends McCommandSource, BACKGROUND extends M
         }
 
         // Factory
+
+        @Nonnull
+        public <S extends SOURCE,B extends BACKGROUND> ForgePermitNodeBuilder<S, B> permit(){
+            return new ForgePermitNodeBuilder<>();
+        }
+
+        @Nonnull
+        public <S extends SOURCE,B extends BACKGROUND> ForgePermitNodeBuilder<S, B>
+        permit(@Nonnull final Predicate<? super CommandContext<? extends SOURCE>> funcCheckPermission){
+            return this.<S, B>permit().require(funcCheckPermission);
+        }
 
         @Nonnull
         @Override

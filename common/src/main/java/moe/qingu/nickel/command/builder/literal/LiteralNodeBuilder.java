@@ -28,37 +28,24 @@
 package moe.qingu.nickel.command.builder.literal;
 
 import moe.qingu.nickel.command.builder.ISmartNodeBuilder;
-import moe.qingu.nickel.command.builder.StemNodeBuilder;
+import moe.qingu.nickel.command.builder.functional.PermitNodeBuilder;
 import moe.qingu.nickel.command.builder.functional.SmartSplitNodeBuilder;
-import moe.qingu.nickel.command.context.CommandContext;
 import moe.qingu.nickel.command.node.literal.LiteralNode;
 
 import javax.annotation.Nonnull;
-import java.util.function.Predicate;
-
-import static moe.qingu.nickel.command.node.functional.PermitNode.*;
 
 /**
  * @author QiguaiAAAA
  */
 public class LiteralNodeBuilder<SOURCE, BACKGROUND, SELF extends LiteralNodeBuilder<SOURCE, BACKGROUND, SELF>>
-        extends StemNodeBuilder.Outer<SOURCE, BACKGROUND, LiteralNode<SOURCE, BACKGROUND>, SELF>
+        extends PermitNodeBuilder<SOURCE, BACKGROUND, LiteralNode<SOURCE, BACKGROUND>, SELF>
         implements ISmartNodeBuilder<SOURCE, BACKGROUND, LiteralNode<SOURCE, BACKGROUND>> {
 
     private final @Nonnull String name;
-    protected Predicate<? super CommandContext<? extends SOURCE>> funcCheckPermission = PERMIT_ALL;
 
     public LiteralNodeBuilder(@Nonnull final String name) {
         this.name = name.trim();
         if(this.name.contains(" ") || this.name.isEmpty()) throw new IllegalArgumentException();
-    }
-
-    @Nonnull
-    @SuppressWarnings("unchecked")
-    public SELF require(@Nonnull final Predicate<? super CommandContext<? extends SOURCE>> funcCheckPermission) {
-        if(this.funcCheckPermission == REJECT_ALL) return (SELF) this;
-        this.funcCheckPermission = combinePredicates(this.funcCheckPermission,funcCheckPermission);
-        return (SELF) this;
     }
 
     @SuppressWarnings({"unchecked", "deprecation"})
@@ -74,13 +61,6 @@ public class LiteralNodeBuilder<SOURCE, BACKGROUND, SELF extends LiteralNodeBuil
         final LiteralNode<SOURCE, BACKGROUND> node = new LiteralNode<>(name, buildChildNode());
         node.setChecker(buildPermitPredicate());
         return node;
-    }
-
-    // PROTECT AREA
-
-    @Nonnull
-    protected Predicate<? super CommandContext<? extends SOURCE>> buildPermitPredicate(){
-        return funcCheckPermission;
     }
 
     public static final class Impl<S, B> extends LiteralNodeBuilder<S, B, Impl<S, B>>{

@@ -29,6 +29,8 @@ package moe.qingu.nickel.command;
 
 import com.google.common.annotations.Beta;
 import moe.qingu.nickel.command.builder.parameter.EnumNodeBuilder;
+import moe.qingu.nickel.command.context.CommandContext;
+import moe.qingu.nickel.command.node.functional.PermitNode;
 import moe.qingu.nickel.command.node.parameter.generic.StringNode;
 import moe.qingu.nickel.command.utils.CommandLogic;
 import moe.qingu.nickel.command.builder.logic.LeafLogicNodeBuilder;
@@ -50,6 +52,7 @@ import javax.annotation.Nonnull;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.util.UUID;
+import java.util.function.Predicate;
 
 /**
  * @author QiguaiAAAA
@@ -87,8 +90,16 @@ public class Nodes<SOURCE, BACKGROUND> {
     }
 
     @Nonnull
-    public <S extends SOURCE,B extends BACKGROUND> PermitNodeBuilder.Impl<S, B> permit(){
+    public <S extends SOURCE,B extends BACKGROUND> PermitNodeBuilder<S, B, PermitNode<S, B>,
+            ? extends PermitNodeBuilder<S, B, PermitNode<S ,B>, ?>> permit(){
         return new PermitNodeBuilder.Impl<>();
+    }
+
+    @Nonnull
+    public <S extends SOURCE,B extends BACKGROUND> PermitNodeBuilder<S, B, PermitNode<S, B>,
+            ? extends PermitNodeBuilder<S, B, PermitNode<S ,B>, ?>>
+    permit(@Nonnull final Predicate<? super CommandContext<? extends SOURCE>> funcCheckPermission){
+        return this.<S, B>permit().require(funcCheckPermission);
     }
 
     @Nonnull

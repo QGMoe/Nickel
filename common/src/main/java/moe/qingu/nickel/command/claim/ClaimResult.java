@@ -27,6 +27,9 @@
 
 package moe.qingu.nickel.command.claim;
 
+/**
+ * @author QGMoe
+ */
 public enum ClaimResult {
     NO(false, false), //随着输入的增长，一定会保持 NO
     UNKNOWN(true, false), //随着输入的增长，可能变成 NO，可能变成 MAYBE，可能变成 YES

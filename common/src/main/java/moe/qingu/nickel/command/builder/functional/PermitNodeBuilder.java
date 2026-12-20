@@ -34,25 +34,35 @@ import moe.qingu.nickel.command.node.functional.PermitNode;
 import javax.annotation.Nonnull;
 import java.util.function.Predicate;
 
+import static moe.qingu.nickel.command.node.functional.PermitNode.*;
+
 /**
  * @author QiguaiAAAA
  */
 public abstract class PermitNodeBuilder<
         SOURCE, BACKGROUND, NODE extends PermitNode<SOURCE, BACKGROUND>,
         SELF extends PermitNodeBuilder<SOURCE, BACKGROUND, NODE, SELF>> extends StemNodeBuilder.Outer<SOURCE, BACKGROUND, NODE, SELF> {
-    protected Predicate<? super CommandContext<? extends SOURCE>> funcCheckPermission = PermitNode.REJECT_ALL;
 
-    /**
-     * 配置当前节点能够被使用的权限条件
-     * @see PermitNode#setChecker(Predicate)
-     * @param funcCheckPermission 权限检查函数
-     * @return 自身
-     */
+    protected Predicate<? super CommandContext<? extends SOURCE>> funcCheckPermission = PERMIT_ALL;
+
     @Nonnull
     @SuppressWarnings("unchecked")
-    public SELF passIf(@Nonnull final Predicate<? super CommandContext<? extends SOURCE>> funcCheckPermission) {
-        this.funcCheckPermission = funcCheckPermission;
+    public SELF require() {
+        this.funcCheckPermission = PERMIT_ALL;
         return (SELF) this;
+    }
+
+    @Nonnull
+    @SuppressWarnings("unchecked")
+    public SELF require(@Nonnull final Predicate<? super CommandContext<? extends SOURCE>> funcCheckPermission) {
+        if(this.funcCheckPermission == REJECT_ALL) return (SELF) this;
+        this.funcCheckPermission = combinePredicates(this.funcCheckPermission,funcCheckPermission);
+        return (SELF) this;
+    }
+
+    @Nonnull
+    protected Predicate<? super CommandContext<? extends SOURCE>> buildPermitPredicate(){
+        return funcCheckPermission;
     }
 
     public static class Impl<S,B> extends PermitNodeBuilder<S,B,PermitNode<S,B>,Impl<S,B>>{

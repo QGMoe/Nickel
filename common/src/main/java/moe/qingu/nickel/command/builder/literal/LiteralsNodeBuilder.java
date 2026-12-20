@@ -43,7 +43,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.function.Predicate;
 
-import static moe.qingu.nickel.command.node.functional.PermitNode.REJECT_ALL;
+import static moe.qingu.nickel.command.node.functional.PermitNode.*;
 
 /**
  * @author QiguaiAAAA
@@ -88,9 +88,16 @@ public class LiteralsNodeBuilder<SOURCE, BACKGROUND, SELF extends LiteralsNodeBu
 
     @Nonnull
     @SuppressWarnings("unchecked")
+    public SELF require() {
+        this.funcCheckPermission = PERMIT_ALL;
+        return (SELF) this;
+    }
+
+    @Nonnull
+    @SuppressWarnings("unchecked")
     public SELF require(@Nonnull final Predicate<? super CommandContext<? extends SOURCE>> funcCheckPermission) {
         if(this.funcCheckPermission == REJECT_ALL) return (SELF) this;
-        this.funcCheckPermission = PermitNode.combinePredicates(this.funcCheckPermission, funcCheckPermission);
+        this.funcCheckPermission = combinePredicates(this.funcCheckPermission,funcCheckPermission);
         return (SELF) this;
     }
 
