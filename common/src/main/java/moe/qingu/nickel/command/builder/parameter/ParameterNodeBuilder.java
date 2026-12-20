@@ -27,7 +27,8 @@
 
 package moe.qingu.nickel.command.builder.parameter;
 
-import moe.qingu.nickel.command.builder.NoSplitNodeBuilder;
+import moe.qingu.nickel.command.builder.ISmartNodeBuilder;
+import moe.qingu.nickel.command.builder.StemNodeBuilder;
 import moe.qingu.nickel.command.builder.functional.SmartSplitNodeBuilder;
 import moe.qingu.nickel.command.context.SuggestContext;
 import moe.qingu.nickel.command.node.parameter.Decorator;
@@ -56,7 +57,8 @@ import java.util.stream.Stream;
 public abstract class ParameterNodeBuilder<SOURCE, BACKGROUND, PARA,
         TYPE extends ParameterNode<PARA, SOURCE, BACKGROUND>,
         SELF extends ParameterNodeBuilder<SOURCE, BACKGROUND, PARA, TYPE, SELF>>
-        extends NoSplitNodeBuilder.Outer<SOURCE,BACKGROUND,TYPE, SELF> implements ArgumentTypeSource<PARA> {
+        extends StemNodeBuilder.Outer<SOURCE,BACKGROUND,TYPE, SELF>
+        implements ArgumentTypeSource<PARA>, ISmartNodeBuilder<SOURCE, BACKGROUND, TYPE> {
 
     public static final DirectSuggestor.Static<?> USE_DEFAULT_SUGGESTOR = DirectSuggestor.of("");
     public static final ParameterNode.DefaultParser<?,Object> USE_DEFAULT_PARSER =
@@ -264,6 +266,7 @@ public abstract class ParameterNodeBuilder<SOURCE, BACKGROUND, PARA,
     @Override
     public TYPE build() {
         final TYPE instance = buildInstance();
+        instance.validateOptionalEffect();
         instance.setDecorator(decorator);
         if(fallback != USE_DEFAULT_PARSER) instance.setDefaultParser(fallback);
         if(suggestProvider != USE_DEFAULT_SUGGESTOR) instance.setSuggestProvider(suggestProvider);

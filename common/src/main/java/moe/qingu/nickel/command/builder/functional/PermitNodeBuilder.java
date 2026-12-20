@@ -27,7 +27,7 @@
 
 package moe.qingu.nickel.command.builder.functional;
 
-import moe.qingu.nickel.command.builder.NoSplitNodeBuilder;
+import moe.qingu.nickel.command.builder.StemNodeBuilder;
 import moe.qingu.nickel.command.context.CommandContext;
 import moe.qingu.nickel.command.node.functional.PermitNode;
 
@@ -39,7 +39,7 @@ import java.util.function.Predicate;
  */
 public abstract class PermitNodeBuilder<
         SOURCE, BACKGROUND, NODE extends PermitNode<SOURCE, BACKGROUND>,
-        SELF extends PermitNodeBuilder<SOURCE, BACKGROUND, NODE, SELF>> extends NoSplitNodeBuilder.Outer<SOURCE, BACKGROUND, NODE, SELF> {
+        SELF extends PermitNodeBuilder<SOURCE, BACKGROUND, NODE, SELF>> extends StemNodeBuilder.Outer<SOURCE, BACKGROUND, NODE, SELF> {
     protected Predicate<? super CommandContext<? extends SOURCE>> funcCheckPermission = PermitNode.REJECT_ALL;
 
     /**

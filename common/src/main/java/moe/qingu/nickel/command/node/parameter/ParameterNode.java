@@ -27,10 +27,12 @@
 
 package moe.qingu.nickel.command.node.parameter;
 
+import moe.qingu.nickel.command.claim.ClaimResult;
 import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.exception.NickelScanEOFSignal;
 import moe.qingu.nickel.command.argument.ArgumentTypeSource;
 import moe.qingu.nickel.command.node.*;
+import moe.qingu.nickel.command.utils.OptionalMode;
 import moe.qingu.nickel.reader.InputReader;
 import moe.qingu.nickel.command.suggestor.Suggestion;
 import moe.qingu.nickel.command.suggestor.Suggestor;
@@ -39,7 +41,7 @@ import moe.qingu.nickel.text.style.HoverEvents;
 import moe.qingu.nickel.command.context.ExecuteContext;
 import moe.qingu.nickel.command.context.SuggestContext;
 import moe.qingu.nickel.command.exception.NickelCommandException;
-import moe.qingu.nickel.command.utils.CommandBranch;
+import moe.qingu.nickel.command.branch.CommandBranch;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -54,8 +56,7 @@ import static moe.qingu.nickel.text.Texts.translation;
  * 参数节点是一种也只能是一种一元节点
  * @author QGMoe
  */
-public abstract class ParameterNode<P,S,B> extends StemNode<S,B>
-        implements IOptionalNode<S,B>, IDocumentaryNode<S,B>, ISmartNode<S,B>, ArgumentTypeSource<P> {
+public abstract class ParameterNode<P,S,B> extends StemNode<S,B> implements IOptionalNode<S,B>, ISmartNode<S,B>, ArgumentTypeSource<P> {
 
     public static final String PARAMETER_INNER_NAME_SPLIT = "￥";
 
@@ -77,8 +78,8 @@ public abstract class ParameterNode<P,S,B> extends StemNode<S,B>
                             @Nullable final String localizedName,
                             @Nullable final String comment) {
         super(child);
-        this.name = Objects.requireNonNull(name);
         this.optional = optional;
+        this.name = Objects.requireNonNull(name);
         this.localizedName = localizedName;
         this.comment = comment;
     }
@@ -163,9 +164,9 @@ public abstract class ParameterNode<P,S,B> extends StemNode<S,B>
      * 检查当前的命令参数是否符合当前参数的语法格式。
      * 请注意，最好仅检查语法以保证命令的确定性。例如，物品参数应当只检查是否有至少一个参数，至于参数内写的 ID 对应的物品是否存在，应在 {@link #parse(InputReader)} 中检查。
      * @param input 提供的输入（内含上下文）
-     * @return 返回 true 表示参数合法，可以解析。返回 false 表示参数非法，但可以使用默认值，仅当 {@link #isOptional()} 为 true 时使用。
-     * @throws NickelException 当参数非法，且 {@link #isOptional()} 为 false 时，抛出该错误，以说明命令语法错误。此时命令解析会中断。
-     * 当然如果{@link #isOptional()} 为 true 时也可以使用，例如对于多参数节点，比如对于 {@link moe.qingu.nickel.mc.command.node.parameter.BlockPosNode}
+     * @return 返回 true 表示参数合法，可以解析。返回 false 表示参数非法，但可以使用默认值，仅当 {@link #getOptionalMode()} 为 true 时使用。
+     * @throws NickelException 当参数非法，且 {@link #getOptionalMode()} 为 false 时，抛出该错误，以说明命令语法错误。此时命令解析会中断。
+     * 当然如果{@link #getOptionalMode()} 为 true 时也可以使用，例如对于多参数节点，比如对于 {@link moe.qingu.nickel.mc.command.node.parameter.BlockPosNode}
      * 如果玩家输入 3 4 却没有输入 Z 坐标，这时候用默认值就不太合适了，应当告诉玩家输错了。
      */
     public abstract boolean accepts(@Nonnull final InputReader<? extends S> input) throws NickelException;
@@ -190,16 +191,22 @@ public abstract class ParameterNode<P,S,B> extends StemNode<S,B>
     /**
      * 所有参数都是 {@link ISmartNode}，这意味着可以参与 {@link moe.qingu.nickel.command.node.functional.SmartSplitNode} 的路由
      * @param input 当前命令的输入。
-     * @return 是否认为匹配到这个参数节点，并交给 {@link #execute(InputReader, ExecuteContext)}
+     * @return 见 {@link ClaimResult}
      * @see moe.qingu.nickel.command.node.functional.SmartSplitNode
      */
+    @Nonnull
     @Override
-    public boolean claims(@Nonnull final InputReader<? extends S> input) {
+    public ClaimResult claim(@Nonnull final InputReader<? extends S> input) {
+        input.skipWhitespaces();
+        if(!input.canRead()) return ClaimResult.UNKNOWN;
         try {
-            return accepts(input);
+            this.scan(input);
         }catch (final NickelException ignore){
-            return false;
+            return ClaimResult.NO;
+        } catch (final NickelScanEOFSignal e) {
+            return ClaimResult.MAYBE;
         }
+        return input.canRead()? ClaimResult.YES: ClaimResult.MAYBE;
     }
 
     /**
@@ -254,11 +261,11 @@ public abstract class ParameterNode<P,S,B> extends StemNode<S,B>
     @Nonnull
     @Override
     public final TextBuilder<?> getDocument(){
-        final TextBuilder<?> text = plain(IDocumentaryNode.getFormatBegin(isOptional()))
+        final TextBuilder<?> text = plain(IDocumentaryNode.getFormatBegin(optional))
                 .append(translation(this.getTranslationKey()))
                 .append(FORMAT_SPLIT)
                 .append(translation(this.getTypeTranslationKey()))
-                .append(IDocumentaryNode.getFormatEnd(isOptional()));
+                .append(IDocumentaryNode.getFormatEnd(optional));
         if(comment != null) text.hoverTo(HoverEvents.SHOW_TEXT).content(translation(comment));
         return text;
     }
@@ -299,8 +306,13 @@ public abstract class ParameterNode<P,S,B> extends StemNode<S,B>
     }
 
     @Override
-    public final boolean isOptional() {
-        return optional;
+    @Nonnull
+    public final OptionalMode getOptionalMode() {
+        return optional? isTrueOptional()? OptionalMode.TRUE_OPTIONAL: OptionalMode.FALSE_OPTIONAL : OptionalMode.NECESSARY;
+    }
+
+    public boolean isTrueOptional(){
+        return false;
     }
 
     /*

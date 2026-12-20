@@ -27,17 +27,18 @@
 
 package moe.qingu.nickel.command.builder.functional;
 
+import moe.qingu.nickel.command.builder.ISmartNodeBuilder;
 import moe.qingu.nickel.command.exception.NickelTrailingException;
 import moe.qingu.nickel.reader.InputReader;
-import moe.qingu.nickel.command.utils.Claimer;
+import moe.qingu.nickel.command.claim.Claimer;
 import moe.qingu.nickel.command.builder.INodeBuilder;
-import moe.qingu.nickel.command.builder.logic.CommandLogic;
+import moe.qingu.nickel.command.utils.CommandLogic;
 import moe.qingu.nickel.command.node.ICommandNode;
 import moe.qingu.nickel.command.node.ISmartNode;
 import moe.qingu.nickel.command.node.functional.SmartSplitNode;
-import org.apache.commons.lang3.tuple.Pair;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -59,8 +60,8 @@ public abstract class SmartSplitNodeBuilder<SOURCE, BACKGROUND, SELF extends Sma
         }
     };
 
-    protected List<SmartNodeInnerBuilder<?>> smarts = new ArrayList<>();
-    protected INodeBuilder<? super SOURCE,? super BACKGROUND, ? extends ICommandNode<? super SOURCE,? super BACKGROUND>> defaultBuilder;
+    private final List<InnerBuilder<?>> smarts = new ArrayList<>();
+    private INodeBuilder<? super SOURCE,? super BACKGROUND, ? extends ICommandNode<? super SOURCE,? super BACKGROUND>> defaultBuilder;
 
     private SmartSplitNodeBuilder(){}
 
@@ -76,8 +77,16 @@ public abstract class SmartSplitNodeBuilder<SOURCE, BACKGROUND, SELF extends Sma
      */
     @Nonnull
     public <T extends ISmartNode<? super SOURCE,? super BACKGROUND>>
-    SmartNodeInnerBuilder<T> append(@Nonnull final INodeBuilder<? super SOURCE,? super BACKGROUND, T> builder){
+    SmartNodeInnerBuilder<T> append(@Nonnull final ISmartNodeBuilder<? super SOURCE,? super BACKGROUND, T> builder){
         final SmartNodeInnerBuilder<T> b = new SmartNodeInnerBuilder<>(Objects.requireNonNull(builder));
+        smarts.add(b);
+        return b;
+    }
+
+    @Nonnull
+    public <T extends ICommandNode<? super SOURCE,? super BACKGROUND>>
+    CommonNodeInnerBuilder<T> append(@Nonnull final INodeBuilder<? super SOURCE,? super BACKGROUND, T> builder){
+        final CommonNodeInnerBuilder<T> b = new CommonNodeInnerBuilder<>(Objects.requireNonNull(builder));
         smarts.add(b);
         return b;
     }
@@ -111,26 +120,61 @@ public abstract class SmartSplitNodeBuilder<SOURCE, BACKGROUND, SELF extends Sma
 
     @Nonnull
     public SmartSplitNode<SOURCE, BACKGROUND> build() {
-        final List<Pair<ISmartNode<? super SOURCE,? super BACKGROUND>, Claimer<? super SOURCE>>> nodeList =
+        final List<SmartSplitNode.Choice<SOURCE, BACKGROUND>> nodeList =
                 smarts.stream()
-                        .map(builder -> Pair.<ISmartNode<? super SOURCE,? super BACKGROUND>, Claimer<? super SOURCE>>
-                                of(builder.build(), builder.checker))
+                        .map(builder -> {
+                            final @Nonnull ICommandNode<? super SOURCE,? super BACKGROUND> node = builder.build();
+                            if(node instanceof ISmartNode) return new SmartSplitNode.Choice<SOURCE, BACKGROUND>
+                                    ((ISmartNode<? super SOURCE, ? super BACKGROUND>) node, builder.checker);
+                            else return new SmartSplitNode.Choice<SOURCE, BACKGROUND>(node, builder.checker);
+                        })
                         .collect(Collectors.toList());
         return new SmartSplitNode<>(nodeList ,defaultBuilder != null? defaultBuilder.build(): null);
     }
 
-    public class SmartNodeInnerBuilder<T extends ISmartNode<? super SOURCE,? super BACKGROUND>>{
-        final INodeBuilder<? super SOURCE,? super BACKGROUND,T> child;
-
+    private abstract class InnerBuilder<T extends ICommandNode<? super SOURCE,? super BACKGROUND>>{
+        private final @Nonnull INodeBuilder<? super SOURCE,? super BACKGROUND, T> child;
         Claimer<? super SOURCE> checker;
 
-        SmartNodeInnerBuilder(@Nonnull final INodeBuilder<? super SOURCE,? super BACKGROUND, T> nodeBuilder){
-            this.child = nodeBuilder;
+        private InnerBuilder(@Nonnull INodeBuilder<? super SOURCE, ? super BACKGROUND, T> child) {
+            this.child = child;
+        }
+
+        @Nonnull
+        private T build() {
+            return Objects.requireNonNull(child).build();
+        }
+    }
+
+    public final class CommonNodeInnerBuilder<T extends ICommandNode<? super SOURCE,? super BACKGROUND>> extends InnerBuilder<T>{
+
+        private CommonNodeInnerBuilder(@Nonnull final INodeBuilder<? super SOURCE,? super BACKGROUND, T> nodeBuilder){
+            super(nodeBuilder);
         }
 
         /**
          * 设置当前智能节点的匹配函数。
-         * @see ISmartNode#claims(InputReader)
+         * @see ISmartNode#claim(InputReader)
+         * @param checker 一个匹配函数，用于智能分支节点根据尚未解析的参数和命令上下文匹配当前节点
+         * @return {@link SmartNodeInnerBuilder} 自身
+         */
+        @Nonnull
+        @SuppressWarnings("unchecked")
+        public SELF claimIf(@Nonnull final Claimer<? super SOURCE> checker){
+            this.checker = Objects.requireNonNull(checker);
+            return (SELF) SmartSplitNodeBuilder.this;
+        }
+    }
+
+    public final class SmartNodeInnerBuilder<T extends ISmartNode<? super SOURCE,? super BACKGROUND>> extends InnerBuilder<T>{
+
+        private SmartNodeInnerBuilder(@Nonnull final INodeBuilder<? super SOURCE,? super BACKGROUND, T> nodeBuilder){
+            super(nodeBuilder);
+        }
+
+        /**
+         * 设置当前智能节点的匹配函数。
+         * @see ISmartNode#claim(InputReader)
          * @param checker 一个匹配函数，用于智能分支节点根据尚未解析的参数和命令上下文匹配当前节点
          * @return {@link SmartNodeInnerBuilder} 自身
          */
@@ -149,19 +193,14 @@ public abstract class SmartSplitNodeBuilder<SOURCE, BACKGROUND, SELF extends Sma
         public SELF done(){
             return (SELF) SmartSplitNodeBuilder.this;
         }
-
-        @Nonnull
-        T build() {
-            return Objects.requireNonNull(child).build();
-        }
     }
 
-    public static class Outer<S,B> extends SmartSplitNodeBuilder<S,B,Outer<S,B>> implements INodeBuilder<S,B,SmartSplitNode<S,B>>{}
+    public static final class Outer<S,B> extends SmartSplitNodeBuilder<S,B,Outer<S,B>> implements INodeBuilder<S,B,SmartSplitNode<S,B>>{}
 
-    public static class Inner<S,B,Parent> extends SmartSplitNodeBuilder<S,B,Inner<S,B,Parent>>{
+    public static final class Inner<S,B,Parent> extends SmartSplitNodeBuilder<S,B,Inner<S,B,Parent>>{
 
-        protected final Parent parentBuilder;
-        protected final BiConsumer<Parent,? super Inner<S,B,Parent>> onDone;
+        private final @Nonnull Parent parentBuilder;
+        private final @Nullable BiConsumer<Parent,? super Inner<S,B,Parent>> onDone;
 
         public Inner(@Nonnull final Parent parentBuilder) {
             this.parentBuilder = parentBuilder;

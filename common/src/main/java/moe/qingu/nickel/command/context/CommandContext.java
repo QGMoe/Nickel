@@ -29,7 +29,7 @@ package moe.qingu.nickel.command.context;
 
 import moe.qingu.nickel.command.node.ICommandNode;
 import moe.qingu.nickel.reader.InputReader;
-import moe.qingu.nickel.command.utils.CommandBranch;
+import moe.qingu.nickel.command.branch.CommandBranch;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;

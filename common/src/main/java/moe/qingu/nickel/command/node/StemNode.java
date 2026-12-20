@@ -27,7 +27,8 @@
 
 package moe.qingu.nickel.command.node;
 
-import moe.qingu.nickel.command.utils.CommandBranch;
+import moe.qingu.nickel.command.branch.CommandBranch;
+import moe.qingu.nickel.command.utils.OptionalMode;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -40,6 +41,17 @@ public abstract class StemNode<S,B> implements ICommandNode<S,B> {
 
     protected StemNode(final @Nullable ICommandNode<? super S, ? super B> childNode) {
         this.childNode = childNode;
+    }
+
+    public final void validateOptionalEffect(){
+        if(childNode == null) return;
+        if(!(this instanceof IOptionalNode)) return;
+        final IOptionalNode<?,?> self = (IOptionalNode<?,?>) this;
+        if(self.getOptionalMode() != OptionalMode.FALSE_OPTIONAL) return;
+        if(childNode instanceof IOptionalNode){
+            final IOptionalNode<?,?> child = (IOptionalNode<?, ?>) childNode; //这里只能做部分检查，有些复杂情况，例如接 SmartSplitNode 无法检查到
+            if(!child.getOptionalMode().isOptional()) throw new IllegalArgumentException("False Optional requires children to be optional!");
+        }
     }
 
     @Nonnull

@@ -42,15 +42,22 @@ import java.math.BigInteger;
 import java.util.function.Function;
 
 /**
- * @author QiguaiAAAA
+ * 禁用检查是因为 OpenJDK javac 实现有问题，<a href="https://github.com/openjdk/jdk/pull/31865">Issue</a>
+* @author QGMoe
  */
+@SuppressWarnings("Convert2Diamond")
 public final class NumberType<N extends Number> {
 
-    public static final NumberType<Double> DOUBLE = new NumberType<>(s -> new ComparableNumberNodeBuilder<>(s, DoubleNode::new));
-    public static final NumberType<Long> LONG = new NumberType<>(s -> new ComparableNumberNodeBuilder<>(s, LongNode::new));
-    public static final NumberType<Integer> INTEGER = new NumberType<>(s -> new ComparableNumberNodeBuilder<>(s, IntegerNode::new));
-    public static final NumberType<BigInteger> BIG_INTEGER = new NumberType<>(s -> new ComparableNumberNodeBuilder<>(s, BigIntegerNode::new));
-    public static final NumberType<BigDecimal> BIG_DECIMAL = new NumberType<>(s -> new ComparableNumberNodeBuilder<>(s, BigDecimalNode::new));
+    public static final NumberType<Double> DOUBLE = new NumberType<>(s -> new ComparableNumberNodeBuilder
+            <Object, Object, Double, NumberNode<Double, Object, Object>>(s, DoubleNode::new));
+    public static final NumberType<Long> LONG = new NumberType<>(s -> new ComparableNumberNodeBuilder
+            <Object, Object, Long, NumberNode<Long, Object, Object>>(s, LongNode::new));
+    public static final NumberType<Integer> INTEGER = new NumberType<>(s -> new ComparableNumberNodeBuilder
+            <Object, Object, Integer, NumberNode<Integer, Object, Object>>(s, IntegerNode::new));
+    public static final NumberType<BigInteger> BIG_INTEGER = new NumberType<>(s -> new ComparableNumberNodeBuilder
+            <Object, Object, BigInteger, NumberNode<BigInteger, Object, Object>>(s, BigIntegerNode::new));
+    public static final NumberType<BigDecimal> BIG_DECIMAL = new NumberType<>(s -> new ComparableNumberNodeBuilder
+            <Object, Object, BigDecimal, NumberNode<BigDecimal, Object, Object>>(s, BigDecimalNode::new));
 
     private final Function<String, NumberNodeBuilder<Object,Object,N, NumberNode<N,Object,Object>>> factory;
 

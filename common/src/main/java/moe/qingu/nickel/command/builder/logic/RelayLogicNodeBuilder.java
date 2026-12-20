@@ -27,8 +27,9 @@
 
 package moe.qingu.nickel.command.builder.logic;
 
-import moe.qingu.nickel.command.builder.NoSplitNodeBuilder;
+import moe.qingu.nickel.command.builder.StemNodeBuilder;
 import moe.qingu.nickel.command.node.logic.RelayLogicNode;
+import moe.qingu.nickel.command.utils.CommandLogic;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -37,7 +38,7 @@ import javax.annotation.Nullable;
  * @author QiguaiAAAA
  */
 public class RelayLogicNodeBuilder<SOURCE, BACKGROUND, SELF extends RelayLogicNodeBuilder<SOURCE, BACKGROUND, SELF>>
-        extends NoSplitNodeBuilder.Outer<SOURCE, BACKGROUND, RelayLogicNode<SOURCE, BACKGROUND>, RelayLogicNodeBuilder<SOURCE, BACKGROUND, SELF>> {
+        extends StemNodeBuilder.Outer<SOURCE, BACKGROUND, RelayLogicNode<SOURCE, BACKGROUND>, RelayLogicNodeBuilder<SOURCE, BACKGROUND, SELF>> {
 
     protected @Nullable CommandLogic<? super SOURCE> funcPrepare = null;
     protected @Nullable CommandLogic<? super SOURCE> funcBefore = null;

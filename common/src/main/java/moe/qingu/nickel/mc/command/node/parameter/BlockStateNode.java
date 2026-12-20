@@ -27,12 +27,16 @@
 
 package moe.qingu.nickel.mc.command.node.parameter;
 
+import moe.qingu.nickel.command.claim.ClaimResult;
+import moe.qingu.nickel.command.claim.Claimer;
 import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.node.ICommandNode;
 import moe.qingu.nickel.mc.command.exception.NickelRawMCException;
 import moe.qingu.nickel.command.node.parameter.TokenizeParameterNode;
 import moe.qingu.nickel.command.suggestor.TokenizeSuggestor;
 import moe.qingu.nickel.command.suggestor.Suggestor;
+import moe.qingu.nickel.reader.InputReader;
+import moe.qingu.nickel.util.ResourceLocations;
 import net.minecraft.block.Block;
 import net.minecraft.block.properties.IProperty;
 import net.minecraft.block.state.IBlockState;
@@ -80,6 +84,10 @@ public class BlockStateNode<S,B> extends TokenizeParameterNode.Single<IBlockStat
         return BlockSelectorNode.DEFAULT_SUGGESTOR.getData();
     });
 
+    public static final Claimer<Object> DEFAULT_CLAIMER = ResourceLocations.CLAIM_RESOURCE_LOCATION_PRE.and(
+            input -> input.read() == '[' ? ClaimResult.YES : ClaimResult.NO
+    );
+
     public BlockStateNode(@Nonnull final String name,
                           final boolean optional,
                           @Nullable final ICommandNode<? super S,? super B> child,
@@ -119,6 +127,12 @@ public class BlockStateNode<S,B> extends TokenizeParameterNode.Single<IBlockStat
     @Override
     public boolean accepts(@Nonnull final String arg, @Nonnull final CommandContext<? extends S> context){
         return true;
+    }
+
+    @Nonnull
+    @Override
+    public ClaimResult claim(@Nonnull InputReader<? extends S> input) {
+        return DEFAULT_CLAIMER.claim(input);
     }
 
     @Nullable

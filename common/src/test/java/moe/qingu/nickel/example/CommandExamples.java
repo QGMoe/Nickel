@@ -23,9 +23,9 @@ package moe.qingu.nickel.example;
 import com.google.common.collect.BiMap;
 import com.google.common.collect.HashBiMap;
 import moe.qingu.nickel.command.argument.Argument;
+import moe.qingu.nickel.command.utils.CommandPrinter;
 import moe.qingu.nickel.mc.command.argument.ArgumentEntities;
 import moe.qingu.nickel.command.exception.NickelRuntimeException;
-import moe.qingu.nickel.command.node.functional.PrinterNode;
 import moe.qingu.nickel.mc.text.receiver.MinecraftTextReceiver;
 import moe.qingu.nickel.text.style.TextColor;
 import net.minecraft.command.ICommand;
@@ -100,7 +100,7 @@ public final class CommandExamples {
     @Nonnull
     public static ICommand calculator(){
         final Argument<String> $method = new Argument<>("method", String.class);
-        final PrinterNode.Printer<Object> calculator = ctx -> {
+        final CommandPrinter<Object> calculator = ctx -> {
             final BigDecimal a = ctx.get("a", N::$decimal);
             final BigDecimal b = ctx.get("b", N::$decimal);
             final String m = ctx.get($method);

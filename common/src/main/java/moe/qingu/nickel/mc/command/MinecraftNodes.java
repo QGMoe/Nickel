@@ -29,6 +29,7 @@ package moe.qingu.nickel.mc.command;
 
 import com.google.common.annotations.Beta;
 import moe.qingu.nickel.command.Nodes;
+import moe.qingu.nickel.command.utils.CommandPrinter;
 import moe.qingu.nickel.mc.command.builder.command.ClientCommandBuilder;
 import moe.qingu.nickel.mc.command.builder.command.ServerCommandBuilder;
 import moe.qingu.nickel.command.builder.functional.PrinterNodeBuilder;
@@ -40,7 +41,6 @@ import moe.qingu.nickel.mc.command.builder.parameter.EntitySelectorNodeBuilder;
 import moe.qingu.nickel.mc.command.builder.parameter.ItemStackNodeBuilder;
 import moe.qingu.nickel.mc.command.builder.parameter.MinecraftVec3NodeBuilder;
 import moe.qingu.nickel.command.builder.parameter.num.NumberNodeBuilder;
-import moe.qingu.nickel.command.node.functional.PrinterNode;
 import moe.qingu.nickel.command.node.parameter.ParameterNode;
 import moe.qingu.nickel.mc.command.node.parameter.forge.EntityEntrySelectorNode;
 import moe.qingu.nickel.mc.command.node.parameter.forge.FluidSelectorNode;
@@ -82,7 +82,7 @@ public class MinecraftNodes<SOURCE extends McCommandSource, BACKGROUND extends M
 
     @Nonnull
     public <S extends SOURCE,B extends BACKGROUND> PrinterNodeBuilder<S,B,? extends PrinterNodeBuilder<S,B,?>>
-    print(@Nonnull final PrinterNode.Printer<? super S> content){
+    print(@Nonnull final CommandPrinter<? super S> content){
         return new PrinterNodeBuilder.Impl<S,B>().content(content);
     }
 

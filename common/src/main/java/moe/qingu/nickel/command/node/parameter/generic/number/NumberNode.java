@@ -27,11 +27,14 @@
 
 package moe.qingu.nickel.command.node.parameter.generic.number;
 
+import moe.qingu.nickel.command.claim.ClaimResult;
+import moe.qingu.nickel.command.claim.Claimers;
 import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.exception.syntax.NickelNumberException;
 import moe.qingu.nickel.command.node.ICommandNode;
 import moe.qingu.nickel.command.node.parameter.TokenizeParameterNode;
 import moe.qingu.nickel.command.context.CommandContext;
+import moe.qingu.nickel.reader.InputReader;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -60,5 +63,11 @@ public abstract class NumberNode<T extends Number,S,B> extends TokenizeParameter
     @Override
     public T parse(@Nonnull final String token, @Nonnull final CommandContext<? extends S> context) throws NickelException {
         return parse(token);
+    }
+
+    @Nonnull
+    @Override
+    public ClaimResult claim(@Nonnull final InputReader<? extends S> input) {
+        return Claimers.NUMBER.claim(input);
     }
 }

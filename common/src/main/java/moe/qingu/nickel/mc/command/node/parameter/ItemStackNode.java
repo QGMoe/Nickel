@@ -27,6 +27,7 @@
 
 package moe.qingu.nickel.mc.command.node.parameter;
 
+import moe.qingu.nickel.command.claim.ClaimResult;
 import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.exception.NickelScanEOFSignal;
 import moe.qingu.nickel.command.node.ICommandNode;
@@ -34,13 +35,13 @@ import moe.qingu.nickel.reader.InputReader;
 import moe.qingu.nickel.command.node.parameter.ParameterNode;
 import moe.qingu.nickel.nbt.SNBTReader;
 import moe.qingu.nickel.command.suggestor.DirectSuggestor;
-import moe.qingu.nickel.command.utils.Claimer;
+import moe.qingu.nickel.command.claim.Claimer;
 import moe.qingu.nickel.nbt.SNBTScanner;
+import moe.qingu.nickel.util.ResourceLocations;
 import net.minecraft.init.Items;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
-import moe.qingu.nickel.command.utils.Claimers;
 import moe.qingu.nickel.command.utils.Acceptor;
 
 import javax.annotation.Nonnull;
@@ -52,10 +53,8 @@ import javax.annotation.Nullable;
 public class ItemStackNode<S,B> extends ParameterNode<ItemStack,S,B> {
     public static final DefaultParser<ItemStack, Object> DEFAULT_PARSER =
             (node, context) -> new ItemStack(Items.AIR,1);
-    public static final Claimer<Object> CLAIMER_WITH_NBT = Claimers.matchOnlyFirstToken(arg->{
-        final String[] split = arg.split("\\{",2);
-        return split.length == 1 && Claimers.isResourceLocation(arg) || split.length == 2 && Claimers.isResourceLocation(split[0]);
-    });
+    public static final Claimer<Object> CLAIMER_WITH_NBT = ResourceLocations.CLAIM_RESOURCE_LOCATION_PRE
+            .and(input -> input.read() == '{'? ClaimResult.YES: ClaimResult.NO);
     public static final DirectSuggestor.Static<ItemStack> DEFAULT_SUGGESTOR = DirectSuggestor.of(ItemSelectorNode.DEFAULT_SUGGESTOR.getData());
 
     protected final boolean allowNBT;
@@ -135,9 +134,10 @@ public class ItemStackNode<S,B> extends ParameterNode<ItemStack,S,B> {
         return Acceptor.REQUIRE_ONE_TOKEN.check(this, input); //由于具体检查比较复杂，这里就简单检查一下
     }
 
+    @Nonnull
     @Override
-    public boolean claims(@Nonnull final InputReader<? extends S> input) {
-        if(allowNBT) return CLAIMER_WITH_NBT.test(input);
-        else return Claimers.RESOURCE_LOCATION.test(input);
+    public ClaimResult claim(@Nonnull final InputReader<? extends S> input) {
+        if(allowNBT) return CLAIMER_WITH_NBT.claim(input);
+        else return ResourceLocations.CLAIM_RESOURCE_LOCATION.claim(input);
     }
 }

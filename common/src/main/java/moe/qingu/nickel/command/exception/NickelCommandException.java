@@ -35,7 +35,7 @@ import moe.qingu.nickel.text.style.HoverEvents;
 import moe.qingu.nickel.text.style.TextColor;
 import moe.qingu.nickel.command.node.ICommandNode;
 import moe.qingu.nickel.command.node.IDocumentaryNode;
-import moe.qingu.nickel.command.utils.CommandBranch;
+import moe.qingu.nickel.command.branch.CommandBranch;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -47,7 +47,7 @@ import static moe.qingu.nickel.text.Texts.translation;
  */
 public class NickelCommandException extends NickelException{
     protected final @Nonnull CommandBranch fromBranch;
-    protected @Nullable IDocumentaryNode fromNode;
+    protected @Nullable IDocumentaryNode<?,?> fromNode;
     protected @Nullable TextProvider appendix;
 
     public NickelCommandException(@Nonnull final CommandBranch fromBranch) {
@@ -61,7 +61,7 @@ public class NickelCommandException extends NickelException{
     }
 
     @Nonnull
-    public NickelCommandException withSource(final @Nonnull IDocumentaryNode node){
+    public NickelCommandException withSource(final @Nonnull IDocumentaryNode<?,?> node){
         this.fromNode = node;
         return this;
     }
@@ -78,7 +78,7 @@ public class NickelCommandException extends NickelException{
     }
 
     @Nullable
-    public ICommandNode getSourceNode() {
+    public ICommandNode<?,?> getSourceNode() {
         return fromNode;
     }
 

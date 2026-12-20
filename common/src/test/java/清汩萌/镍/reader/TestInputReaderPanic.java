@@ -31,7 +31,7 @@ import moe.qingu.nickel.command.context.CommandContext;
 import moe.qingu.nickel.command.exception.NickelCommandException;
 import moe.qingu.nickel.command.exception.NickelRuntimeException;
 import moe.qingu.nickel.command.exception.NickelScanEOFSignal;
-import moe.qingu.nickel.command.utils.CommandBranch;
+import moe.qingu.nickel.command.branch.CommandBranch;
 import moe.qingu.nickel.reader.InputReader;
 import net.minecraft.command.CommandException;
 import org.junit.jupiter.api.Assertions;

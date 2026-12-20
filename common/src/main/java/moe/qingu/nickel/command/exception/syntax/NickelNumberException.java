@@ -28,7 +28,7 @@
 package moe.qingu.nickel.command.exception.syntax;
 
 import moe.qingu.nickel.command.node.IDocumentaryNode;
-import moe.qingu.nickel.command.utils.CommandBranch;
+import moe.qingu.nickel.command.branch.CommandBranch;
 import moe.qingu.nickel.reader.InputReader;
 import moe.qingu.nickel.text.provider.TextProvider;
 import moe.qingu.nickel.text.style.TextColor;
@@ -47,13 +47,13 @@ public class NickelNumberException extends NickelSyntaxException {
     protected final @Nullable Number para;
 
     public NickelNumberException(@Nonnull final CommandBranch fromBranch,
-                                 @Nonnull final IDocumentaryNode fromNode,
+                                 @Nonnull final IDocumentaryNode<?,?> fromNode,
                                  @Nonnull final String input) {
         this(fromBranch, fromNode, input, Type.INVALID, null);
     }
 
     public NickelNumberException(@Nonnull final CommandBranch fromBranch,
-                                 @Nonnull final IDocumentaryNode fromNode,
+                                 @Nonnull final IDocumentaryNode<?,?> fromNode,
                                  @Nonnull final String input,
                                  @Nonnull final Type type,
                                  @Nullable final Number para) {
@@ -77,7 +77,7 @@ public class NickelNumberException extends NickelSyntaxException {
 
     @Nonnull
     @Override
-    public NickelNumberException withCursor(@Nonnull final InputReader input,final int loc) {
+    public NickelNumberException withCursor(@Nonnull final InputReader<?> input,final int loc) {
         return (NickelNumberException) super.withCursor(input, loc);
     }
 

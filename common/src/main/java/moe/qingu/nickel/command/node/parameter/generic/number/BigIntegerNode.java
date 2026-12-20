@@ -37,7 +37,7 @@ import java.math.BigInteger;
 /**
  * @author QiguaiAAAA
  */
-public class BigIntegerNode<S,B> extends NumberNode<BigInteger,S,B> {
+public final class BigIntegerNode<S,B> extends NumberNode<BigInteger,S,B> {
     public static final DefaultParser<BigInteger,Object> DEFAULT_PARSER =
             (node, context) -> new BigInteger("0");
 

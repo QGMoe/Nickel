@@ -29,6 +29,7 @@ package moe.qingu.nickel.command.builder.functional;
 
 import moe.qingu.nickel.command.builder.INodeBuilder;
 import moe.qingu.nickel.command.node.functional.PrinterNode;
+import moe.qingu.nickel.command.utils.CommandPrinter;
 import moe.qingu.nickel.text.PlainText;
 import moe.qingu.nickel.text.receiver.TextReceiver;
 
@@ -41,12 +42,12 @@ import static moe.qingu.nickel.text.Texts.plain;
 public class PrinterNodeBuilder<SOURCE extends TextReceiver, BACKGROUND, SELF extends PrinterNodeBuilder<SOURCE, BACKGROUND, SELF>>
         implements INodeBuilder<SOURCE, BACKGROUND, PrinterNode<SOURCE, BACKGROUND>> {
     private static final PlainText DEFAULT_CONTENT = plain("").toImmutable();
-    public static final PrinterNode.Printer<Object> DEFAULT_PROVIDER = ctx -> DEFAULT_CONTENT;
+    public static final CommandPrinter<Object> DEFAULT_PROVIDER = ctx -> DEFAULT_CONTENT;
 
-    protected @Nonnull PrinterNode.Printer<? super SOURCE> provider = DEFAULT_PROVIDER;
+    protected @Nonnull CommandPrinter<? super SOURCE> provider = DEFAULT_PROVIDER;
 
     @SuppressWarnings("unchecked")
-    public SELF content(final @Nonnull PrinterNode.Printer<? super SOURCE> provider){
+    public SELF content(final @Nonnull CommandPrinter<? super SOURCE> provider){
         this.provider = Objects.requireNonNull(provider);
         return (SELF) this;
     }

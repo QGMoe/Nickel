@@ -32,7 +32,7 @@ import moe.qingu.nickel.command.context.SuggestContext;
 import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.exception.NickelTrailingException;
 import moe.qingu.nickel.command.suggestor.Suggestion;
-import moe.qingu.nickel.command.utils.CommandBranch;
+import moe.qingu.nickel.command.branch.CommandBranch;
 import moe.qingu.nickel.reader.InputReader;
 
 import javax.annotation.Nonnull;

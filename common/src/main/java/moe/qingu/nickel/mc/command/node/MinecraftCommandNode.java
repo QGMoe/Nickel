@@ -38,7 +38,7 @@ import moe.qingu.nickel.mc.command.exception.NickelRawMCException;
 import moe.qingu.nickel.mc.command.source.McCommandSource;
 import moe.qingu.nickel.mc.command.source.McSuggestionBackground;
 import moe.qingu.nickel.command.suggestor.Suggestion;
-import moe.qingu.nickel.command.utils.CommandBranch;
+import moe.qingu.nickel.command.branch.CommandBranch;
 import moe.qingu.nickel.reader.InputReader;
 import net.minecraft.command.CommandException;
 import net.minecraft.command.ICommand;

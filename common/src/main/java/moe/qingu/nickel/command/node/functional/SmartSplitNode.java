@@ -28,9 +28,12 @@
 package moe.qingu.nickel.command.node.functional;
 
 import com.google.common.collect.ImmutableList;
+import it.unimi.dsi.fastutil.objects.Reference2ReferenceMap;
+import it.unimi.dsi.fastutil.objects.Reference2ReferenceOpenHashMap;
+import moe.qingu.nickel.command.claim.ClaimResult;
 import moe.qingu.nickel.command.context.CommandContext;
 import moe.qingu.nickel.command.exception.NickelException;
-import moe.qingu.nickel.command.utils.Claimer;
+import moe.qingu.nickel.command.claim.Claimer;
 import moe.qingu.nickel.reader.InputReader;
 import moe.qingu.nickel.command.suggestor.Suggestion;
 import moe.qingu.nickel.text.ImmutableText;
@@ -42,45 +45,40 @@ import moe.qingu.nickel.command.node.ICommandNode;
 import moe.qingu.nickel.command.node.IDocumentaryNode;
 import moe.qingu.nickel.command.node.ISmartNode;
 import moe.qingu.nickel.command.node.StemNode;
-import moe.qingu.nickel.command.utils.CommandBranch;
-import moe.qingu.nickel.command.utils.SplitCommandBranch;
+import moe.qingu.nickel.command.branch.CommandBranch;
+import moe.qingu.nickel.command.branch.SplitCommandBranch;
 import org.apache.commons.lang3.tuple.Pair;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.util.*;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 import static moe.qingu.nickel.text.Texts.plain;
 
 /**
- * 智能分支节点，可以根据{@link ISmartNode#claims(InputReader)}自动推断出下一个节点。
+ * 智能分支节点，可以根据{@link ISmartNode#claim(InputReader)}自动推断出下一个节点。
  * @see ISmartNode
  * @author QiguaiAAAA
  */
 public class SmartSplitNode<S,B> extends StemNode<S,B> implements IDocumentaryNode<S,B> {
-    protected final ImmutableList<Pair<ISmartNode<? super S,? super B>, Claimer<? super S>>> nodeList;
-    protected final Map<ICommandNode<? super S,? super B>,CommandBranch> branchMap = new HashMap<>();
+    protected final @Nonnull ImmutableList<Choice<S, B>> choices;
+    protected final @Nonnull Reference2ReferenceMap<ICommandNode<? super S,? super B>,CommandBranch> branchMap = new Reference2ReferenceOpenHashMap<>();
     protected SplitCommandBranch curBranch;
     protected TextBuilder<?> document;
 
-    public SmartSplitNode(@Nonnull final List<Pair<ISmartNode<? super S,? super B>, Claimer<? super S>>> nodeList,
+    public SmartSplitNode(@Nonnull final List<Choice<S, B>> choices,
                           @Nullable final ICommandNode<? super S, ? super B> childNode) {
         super(childNode);
-        this.nodeList = ImmutableList.copyOf(nodeList);
+        this.choices = ImmutableList.copyOf(choices);
     }
 
     @Nullable
     protected ICommandNode<? super S,? super B> findNextNode(@Nonnull final InputReader<? extends S> input){
-        for(final @Nonnull Pair<ISmartNode<? super S,? super B>, Claimer<? super S>> node:nodeList){
-            final int cur = input.getCursor();
-            final @Nullable Claimer<? super S> claimer = node.getRight();
-            final @Nonnull ISmartNode<? super S,? super B> n = node.getLeft();
+        final int cur = input.getCursor();
+        for(final @Nonnull Choice<S, B> choice: choices){
             try {
-                if(claimer == null && n.claims(input) || claimer != null && claimer.test(input)){
-                    return n;
-                }
+                if(choice.claims(input).isReasonable()) return choice.node;
             }finally {
                 input.setCursor(cur);
             }
@@ -91,7 +89,7 @@ public class SmartSplitNode<S,B> extends StemNode<S,B> implements IDocumentaryNo
     @Override
     public void execute(@Nonnull final InputReader<? extends S> input,
                         @Nonnull final ExecuteContext<? extends S> context) throws NickelException {
-        final ICommandNode<? super S,? super B> node = findNextNode(input);
+        final @Nullable ICommandNode<? super S,? super B> node = findNextNode(input);
         if(node == null) throw new NickelSyntaxException(curBranch,this);
         final CommandBranch branch = branchMap.get(node);
         if(branch == null || branch == curBranch) context.enter(node);
@@ -105,49 +103,65 @@ public class SmartSplitNode<S,B> extends StemNode<S,B> implements IDocumentaryNo
     @Override
     public Suggestion suggest(@Nonnull final InputReader<? extends S> input,
                               @Nonnull final SuggestContext<? extends S,? extends B> context) throws NickelException {
-        if(!input.isRemainingEmpty()){ //Smart 的位置不需要建议
-            final ICommandNode<? super S,? super B> node = findNextNode(input);
-            if (node == null) return null;
-            final CommandBranch branch = branchMap.get(node);
-            if(branch == null || branch == curBranch) return context.enter(node);
-            try (final @Nonnull CommandContext.ContextStack<?> ignored = context.enter(branch)){
-                return context.enter(node);
+        final int cur = input.getCursor();
+        final ArrayList<ICommandNode<? super S,? super B>> nodes = new ArrayList<>();
+        @Nonnull ClaimResult res = ClaimResult.NO;
+        for(final @Nonnull Choice<S, B> choice: choices){
+            try {
+                res = choice.claims(input);
+                if(res == ClaimResult.NO) continue;
+                nodes.add(choice.node);
+                if(res == ClaimResult.YES) break;
+            }finally {
+                input.setCursor(cur);
             }
         }
+        if(childNode != null && res != ClaimResult.YES) nodes.add(childNode);
+        if (nodes.isEmpty()) return null;
+        else if(nodes.size() == 1){
+            return suggestFromNode(context, nodes.get(0));
+        }else {
+            return new Suggestion(this, nodes.stream()
+                    .map(node ->{
+                        try {
+                            return suggestFromNode(context, node);
+                        } catch (final @Nonnull NickelException e) {
+                            return null;
+                        }
+                    })
+                    .filter(Objects::nonNull)
+                    .map(Suggestion::getSuggestions)
+                    .flatMap(List::stream)
+                    .map(String::trim)
+                    .filter(s -> !s.isEmpty())
+                    .distinct()
+                    .sorted()
+                    .collect(Collectors.toList()));
+        }
+    }
 
-        final @Nonnull Stream<ICommandNode<? super S,? super B>> nodes =
-                (childNode==null?nodeList.stream().map(Pair::getLeft):
-                        Stream.concat(nodeList.stream().map(Pair::getLeft),Stream.of(childNode)));
-
-        return new Suggestion(this, nodes.map(node ->{
-                    try{
-                        return context.enter(node);
-                    } catch (final NickelException e) {
-                        return null;
-                    }
-                })
-                .filter(Objects::nonNull)
-                .map(Suggestion::getSuggestions)
-                .flatMap(List::stream)
-                .map(String::trim)
-                .filter(s -> !s.isEmpty())
-                .distinct() //去重
-                .sorted()
-                .collect(Collectors.toList()));
+    @Nullable
+    protected final Suggestion suggestFromNode(final @Nonnull SuggestContext<? extends S,? extends B> context,
+                                         final @Nonnull ICommandNode<? super S,? super B> node) throws NickelException {
+        final @Nullable CommandBranch branch = branchMap.get(node);
+        if(branch == null || branch == curBranch) return context.enter(node);
+        try (final @Nonnull CommandContext.ContextStack<?> ignored = context.enter(branch)){
+            return context.enter(node);
+        }
     }
 
     @Nonnull
     @Override
     public CommandBranch branch() {
         final List<ImmutableText> choices = new ArrayList<>();
-        final CommandBranch defaultBranch = childNode == null?null:childNode.branch();
+        final @Nullable CommandBranch defaultBranch = childNode == null?null:childNode.branch();
         final boolean optional = defaultBranch != null && defaultBranch.isEmpty();
         if(defaultBranch != null && !optional){
             branchMap.put(childNode,defaultBranch);
             choices.add(defaultBranch.getDocuments().get(0));
         }
-        nodeList.stream()
-                .map(node -> Pair.of(node.getLeft(),node.getLeft().branch()))
+        this.choices.stream()
+                .map(choice -> Pair.of(choice.node,choice.node.branch()))
                 .filter(pair -> !pair.getValue().isEmpty())
                 .forEach(pair -> {
                     choices.add(pair.getValue().getDocuments().get(0));
@@ -170,5 +184,28 @@ public class SmartSplitNode<S,B> extends StemNode<S,B> implements IDocumentaryNo
     @Override
     public TextBuilder<?> getDocument() {
         return document;
+    }
+
+    public static final class Choice<S,B>{
+        private final @Nonnull ICommandNode<? super S,? super B> node;
+        private final Claimer<? super S> claimer;
+
+        public Choice(@Nonnull final ISmartNode<? super S, ? super B> node,
+                      @Nullable final Claimer<? super S> claimer) {
+            this.node = Objects.requireNonNull(node);
+            this.claimer = claimer;
+        }
+
+        public Choice(@Nonnull final ICommandNode<? super S, ? super B> node,
+                      @Nonnull final Claimer<? super S> claimer) {
+            this.node = Objects.requireNonNull(node);
+            this.claimer = Objects.requireNonNull(claimer);
+        }
+
+        @Nonnull
+        private ClaimResult claims(final @Nonnull InputReader<? extends S> input){
+            if(claimer != null) return claimer.claim(input);
+            else return ((ISmartNode<? super S,? super B>) node).claim(input);
+        }
     }
 }

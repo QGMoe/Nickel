@@ -27,7 +27,7 @@
 
 package moe.qingu.nickel.command.node.logic;
 
-import moe.qingu.nickel.command.builder.logic.CommandLogic;
+import moe.qingu.nickel.command.utils.CommandLogic;
 import moe.qingu.nickel.command.context.ExecuteContext;
 import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.node.LeafNode;

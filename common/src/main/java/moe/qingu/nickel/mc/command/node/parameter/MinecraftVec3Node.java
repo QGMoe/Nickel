@@ -27,17 +27,16 @@
 
 package moe.qingu.nickel.mc.command.node.parameter;
 
+import moe.qingu.nickel.command.claim.ClaimResult;
+import moe.qingu.nickel.command.claim.Claimers;
 import moe.qingu.nickel.command.exception.syntax.NickelNumberException;
 import moe.qingu.nickel.command.node.ICommandNode;
 import moe.qingu.nickel.command.node.parameter.TokenizeParameterNode;
 import moe.qingu.nickel.command.node.parameter.generic.number.DoubleNode;
 import moe.qingu.nickel.mc.command.source.McCommandSource;
 import moe.qingu.nickel.mc.command.source.McSuggestionBackground;
-import moe.qingu.nickel.command.utils.Claimer;
-import moe.qingu.nickel.command.utils.Claimers;
+import moe.qingu.nickel.command.claim.Claimer;
 import moe.qingu.nickel.reader.InputReader;
-import net.minecraft.command.CommandBase;
-import net.minecraft.command.NumberInvalidException;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -46,17 +45,13 @@ import javax.annotation.Nullable;
  * @author QiguaiAAAA
  */
 public abstract class MinecraftVec3Node<T,S extends McCommandSource,B extends McSuggestionBackground> extends TokenizeParameterNode.Multi<T,S,B> {
-    /**
-     *  若第一个参数为数字，则说明为坐标。不会检查参数长度是否满足条件，因为若检查则会导致歧义。
-     */
-    public static final Claimer<Object> DEFAULT_CLAIMER = Claimers.matchOnlyFirstToken(arg->{
-        try {
-            CommandBase.parseDouble(0d,arg,false);
-        }catch (final NumberInvalidException e) {
-            return false;
-        }
-        return true;
-    });
+
+    public static final Claimer<Object> DEFAULT_CLAIMER = input ->{
+        final int first = input.read();
+        if(first != '~' && !InputReader.isNumber(first)) return ClaimResult.NO;
+        if(!input.canRead()) return ClaimResult.MAYBE;
+        return Claimers.NUMBER.judge(input);
+    };
 
     protected boolean doCenterBlock = false;
 
@@ -68,9 +63,10 @@ public abstract class MinecraftVec3Node<T,S extends McCommandSource,B extends Mc
         super(name, optional, child, localizedName, comment);
     }
 
+    @Nonnull
     @Override
-    public boolean claims(@Nonnull final InputReader<? extends S> input) {
-        return DEFAULT_CLAIMER.test(input);
+    public ClaimResult claim(@Nonnull final InputReader<? extends S> input) {
+        return DEFAULT_CLAIMER.claim(input);
     }
 
     public final void setDoCenterBlock(final boolean doCenterBlock) {

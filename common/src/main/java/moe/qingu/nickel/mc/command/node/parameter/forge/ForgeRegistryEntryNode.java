@@ -27,17 +27,18 @@
 
 package moe.qingu.nickel.mc.command.node.parameter.forge;
 
+import moe.qingu.nickel.command.claim.ClaimResult;
 import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.node.ICommandNode;
 import moe.qingu.nickel.command.node.parameter.TokenizeParameterNode;
 import moe.qingu.nickel.command.suggestor.DirectSuggestor;
 import moe.qingu.nickel.reader.InputReader;
+import moe.qingu.nickel.util.ResourceLocations;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.registry.IRegistry;
 import net.minecraftforge.registries.IForgeRegistry;
 import net.minecraftforge.registries.IForgeRegistryEntry;
 import moe.qingu.nickel.command.context.CommandContext;
-import moe.qingu.nickel.command.utils.Claimers;
 import moe.qingu.nickel.command.utils.Acceptor;
 
 import javax.annotation.Nonnull;
@@ -61,9 +62,10 @@ public abstract class ForgeRegistryEntryNode<E extends IForgeRegistryEntry<E>, S
         return Acceptor.matchResourceLocation(token,context);
     }
 
+    @Nonnull
     @Override
-    public boolean claims(@Nonnull final InputReader<? extends S> input) {
-        return Claimers.RESOURCE_LOCATION.test(input);
+    public ClaimResult claim(@Nonnull final InputReader<? extends S> input) {
+        return ResourceLocations.CLAIM_RESOURCE_LOCATION.claim(input);
     }
 
     @Nonnull

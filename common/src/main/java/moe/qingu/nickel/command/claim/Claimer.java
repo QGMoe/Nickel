@@ -1,5 +1,5 @@
 /*
- * Copyright 2025 QiguaiAAAA
+ * Copyright 2026 QGMoe
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -12,7 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  *
- * 版权所有 2025 QiguaiAAAA
+ * 版权所有 2026 QGMoe
  * 根据Apache许可证第2.0版（“本许可证”）许可；
  * 除非符合本许可证的规定，否则你不得使用此文件。
  * 你可以在此获取本许可证的副本：
@@ -25,43 +25,38 @@
  * 中文译文来自开放原子开源基金会，非官方译文，如有疑议请以英文原文为准
  */
 
-package moe.qingu.nickel.command.builder.logic;
+package moe.qingu.nickel.command.claim;
 
-import moe.qingu.nickel.command.exception.NickelException;
-import moe.qingu.nickel.command.context.ExecuteContext;
+import moe.qingu.nickel.reader.InputReader;
 
 import javax.annotation.Nonnull;
-import java.util.function.Consumer;
 
 /**
- * @author QiguaiAAAA
+ * @author QGMoe
  */
 @FunctionalInterface
-public interface CommandLogic<S> {
-    void run(@Nonnull final ExecuteContext<? extends S> ctx) throws NickelException;
+public interface Claimer<S>{
 
     @Nonnull
-    default CommandLogic<S> then(@Nonnull final CommandLogic<? super S> runFunc){
-        return ctx ->{
-            run(ctx);
-            runFunc.run(ctx);
+    default ClaimResult claim(@Nonnull final InputReader<? extends S> input){
+        input.skipWhitespaces();
+        if(!input.canRead()) return ClaimResult.UNKNOWN;
+        final int cur = input.getCursor();
+        try {
+            return judge(input);
+        }finally {
+            input.setCursor(cur);
+        }
+    }
+
+    @Nonnull
+    default Claimer<? super S> and(@Nonnull final Claimer<? super S> claimer){
+        return input -> {
+            final @Nonnull ClaimResult res = this.judge(input);
+            return res.isUnsure()? claimer.judge(input): res;
         };
     }
 
     @Nonnull
-    default CommandLogic<S> then(@Nonnull final Consumer<? super ExecuteContext<? extends S>> func){
-        return ctx -> {
-            run(ctx);
-            func.accept(ctx);
-        };
-    }
-
-    static <S> CommandLogic<S> combine(@Nonnull final CommandLogic<? super S> a,
-                                       @Nonnull final CommandLogic<? super S> b){
-        return ctx ->{
-            a.run(ctx);
-            b.run(ctx);
-        };
-    }
-
+    ClaimResult judge(@Nonnull final InputReader<? extends S> input);
 }

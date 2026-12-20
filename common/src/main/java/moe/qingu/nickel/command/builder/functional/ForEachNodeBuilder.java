@@ -28,7 +28,7 @@
 package moe.qingu.nickel.command.builder.functional;
 
 import com.google.common.annotations.Beta;
-import moe.qingu.nickel.command.builder.NoSplitNodeBuilder;
+import moe.qingu.nickel.command.builder.StemNodeBuilder;
 import moe.qingu.nickel.command.context.ExecuteContext;
 import moe.qingu.nickel.command.node.functional.ForEachNode;
 
@@ -48,7 +48,7 @@ import java.util.stream.StreamSupport;
 @Beta
 public class ForEachNodeBuilder<
         SOURCE, BACKGROUND, FROM extends Iterable<TO>, TO>
-        extends NoSplitNodeBuilder.Outer<SOURCE, BACKGROUND, ForEachNode<FROM, TO, SOURCE, BACKGROUND>,
+        extends StemNodeBuilder.Outer<SOURCE, BACKGROUND, ForEachNode<FROM, TO, SOURCE, BACKGROUND>,
         ForEachNodeBuilder<SOURCE, BACKGROUND, FROM, TO>> {
 
     protected final String key;

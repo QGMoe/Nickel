@@ -38,7 +38,7 @@ import moe.qingu.nickel.text.style.HoverEvents;
 import moe.qingu.nickel.text.style.TextColor;
 import moe.qingu.nickel.command.node.ICommandNode;
 import moe.qingu.nickel.command.node.IDocumentaryNode;
-import moe.qingu.nickel.command.utils.CommandBranch;
+import moe.qingu.nickel.command.branch.CommandBranch;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;

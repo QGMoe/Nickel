@@ -27,6 +27,7 @@
 
 package moe.qingu.nickel.command.node.literal;
 
+import moe.qingu.nickel.command.claim.ClaimResult;
 import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.exception.NickelPermissionException;
 import moe.qingu.nickel.command.node.ICommandNode;
@@ -38,7 +39,7 @@ import moe.qingu.nickel.command.context.SuggestContext;
 import moe.qingu.nickel.command.node.IDocumentaryNode;
 import moe.qingu.nickel.command.node.ISmartNode;
 import moe.qingu.nickel.command.node.functional.PermitNode;
-import moe.qingu.nickel.command.utils.CommandBranch;
+import moe.qingu.nickel.command.branch.CommandBranch;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -70,10 +71,15 @@ public class LiteralNode<S,B> extends PermitNode<S,B> implements ISmartNode<S,B>
         return literal;
     }
 
+    @Nonnull
     @Override
-    public boolean claims(@Nonnull final InputReader<? extends S> input) {
-        if(!input.isRemainingEmpty()) return literal.equals(input.readToken());
-        else return false;
+    public ClaimResult claim(@Nonnull final InputReader<? extends S> input) {
+        input.skipWhitespaces();
+        if(input.canRead()){
+            final String token = input.readToken();
+            if(input.canRead()) return literal.equals(token) ? ClaimResult.YES: ClaimResult.NO;
+            else return literal.startsWith(token)? ClaimResult.MAYBE: ClaimResult.NO;
+        }else return ClaimResult.UNKNOWN;
     }
 
     @Override

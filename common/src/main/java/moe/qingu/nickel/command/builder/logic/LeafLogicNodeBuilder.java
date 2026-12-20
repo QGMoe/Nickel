@@ -29,6 +29,7 @@ package moe.qingu.nickel.command.builder.logic;
 
 import moe.qingu.nickel.command.builder.INodeBuilder;
 import moe.qingu.nickel.command.node.logic.LeafLogicNode;
+import moe.qingu.nickel.command.utils.CommandLogic;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;

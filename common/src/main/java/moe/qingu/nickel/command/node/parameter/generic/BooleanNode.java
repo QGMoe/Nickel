@@ -27,12 +27,13 @@
 
 package moe.qingu.nickel.command.node.parameter.generic;
 
+import moe.qingu.nickel.command.claim.ClaimResult;
 import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.node.ICommandNode;
 import moe.qingu.nickel.reader.InputReader;
 import moe.qingu.nickel.command.node.parameter.ParameterNode;
 import moe.qingu.nickel.command.suggestor.SerialiseSuggestor;
-import moe.qingu.nickel.command.utils.Claimer;
+import moe.qingu.nickel.command.claim.Claimer;
 import moe.qingu.nickel.command.utils.Acceptor;
 
 import javax.annotation.Nonnull;
@@ -41,16 +42,17 @@ import javax.annotation.Nullable;
 /**
  * @author QiguaiAAAA
  */
-public class BooleanNode<S,B> extends ParameterNode<Boolean,S,B> {
+public final class BooleanNode<S,B> extends ParameterNode<Boolean,S,B> {
+    private static final String[] POSSIBLE_VALUES = new String[]{"true","false","1","0"};
     public static final DefaultParser<Boolean,Object> DEFAULT_PARSER =
             (node, context) -> Boolean.FALSE;
     public static final Claimer<Object> DEFAULT_CLAIMER = input -> {
-        try {
-            input.readBoolean();
-            return true;
-        }catch (final NickelException e){
-            return false;
+        final @Nonnull String token = input.readToken();
+        for(final String v: POSSIBLE_VALUES){
+            if(v.equals(token)) return input.canRead()? ClaimResult.YES: ClaimResult.MAYBE;
+            else if(v.startsWith(token)) return ClaimResult.MAYBE;
         }
+        return ClaimResult.NO;
     };
 
     public static final SerialiseSuggestor<Boolean,Object,Object> DEFAULT_SUGGESTOR = SerialiseSuggestor.ofArray(true,false);
@@ -96,8 +98,9 @@ public class BooleanNode<S,B> extends ParameterNode<Boolean,S,B> {
         return true;
     }
 
+    @Nonnull
     @Override
-    public boolean claims(@Nonnull final InputReader<? extends S> input) {
-        return DEFAULT_CLAIMER.test(input);
+    public ClaimResult claim(@Nonnull final InputReader<? extends S> input) {
+        return DEFAULT_CLAIMER.claim(input);
     }
 }

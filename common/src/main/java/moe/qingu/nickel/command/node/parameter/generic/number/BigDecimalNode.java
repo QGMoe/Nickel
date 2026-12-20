@@ -38,7 +38,7 @@ import java.math.BigDecimal;
 /**
  * @author QiguaiAAAA
  */
-public class BigDecimalNode<S,B> extends NumberNode<BigDecimal,S,B> {
+public final class BigDecimalNode<S,B> extends NumberNode<BigDecimal,S,B> {
     public static final ParameterNode.DefaultParser<BigDecimal,Object> DEFAULT_PARSER =
             (node, context) -> new BigDecimal("0");
 

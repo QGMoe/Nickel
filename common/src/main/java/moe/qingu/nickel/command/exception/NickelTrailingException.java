@@ -27,7 +27,7 @@
 
 package moe.qingu.nickel.command.exception;
 
-import moe.qingu.nickel.command.utils.CommandBranch;
+import moe.qingu.nickel.command.branch.CommandBranch;
 import moe.qingu.nickel.reader.CursorInfo;
 import moe.qingu.nickel.reader.InputReader;
 import moe.qingu.nickel.text.IText;

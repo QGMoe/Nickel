@@ -27,9 +27,16 @@
 
 package moe.qingu.nickel.command.node;
 
+import moe.qingu.nickel.command.utils.OptionalMode;
+
+import javax.annotation.Nonnull;
+
 /**
+ * 能记录文档的节点就是会消耗输入的节点
+ * 那只有会消耗输入的节点才有可选不可选之说
  * @author QiguaiAAAA
  */
-public interface IOptionalNode<S,B> extends ICommandNode<S,B>{
-    boolean isOptional();
+public interface IOptionalNode<S,B> extends IDocumentaryNode<S,B>{
+    @Nonnull
+    OptionalMode getOptionalMode();
 }

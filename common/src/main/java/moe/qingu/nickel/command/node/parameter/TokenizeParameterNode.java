@@ -27,6 +27,7 @@
 
 package moe.qingu.nickel.command.node.parameter;
 
+import moe.qingu.nickel.command.claim.ClaimResult;
 import moe.qingu.nickel.command.context.CommandContext;
 import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.exception.NickelScanEOFSignal;
@@ -48,6 +49,14 @@ public abstract class TokenizeParameterNode<P,S,B> extends ParameterNode<P,S,B>{
                                   @Nullable final String localizedName,
                                   @Nullable final String comment) {
         super(name, optional, child, localizedName, comment);
+    }
+
+    @Nonnull
+    @Override
+    public ClaimResult claim(@Nonnull final InputReader<? extends S> input) {
+        input.skipWhitespaces();
+        if(input.canRead()) return ClaimResult.YES;
+        else return ClaimResult.UNKNOWN;
     }
 
     public abstract int getTokenCount();

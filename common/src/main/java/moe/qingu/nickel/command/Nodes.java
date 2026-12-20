@@ -30,7 +30,7 @@ package moe.qingu.nickel.command;
 import com.google.common.annotations.Beta;
 import moe.qingu.nickel.command.builder.parameter.EnumNodeBuilder;
 import moe.qingu.nickel.command.node.parameter.generic.StringNode;
-import moe.qingu.nickel.command.builder.logic.CommandLogic;
+import moe.qingu.nickel.command.utils.CommandLogic;
 import moe.qingu.nickel.command.builder.logic.LeafLogicNodeBuilder;
 import moe.qingu.nickel.command.builder.logic.RelayLogicNodeBuilder;
 import moe.qingu.nickel.command.builder.functional.ForEachNodeBuilder;

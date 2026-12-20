@@ -27,6 +27,7 @@
 
 package moe.qingu.nickel.command.node;
 
+import moe.qingu.nickel.command.claim.ClaimResult;
 import moe.qingu.nickel.reader.InputReader;
 
 import javax.annotation.Nonnull;
@@ -42,5 +43,6 @@ public interface ISmartNode<S,B> extends ICommandNode<S,B>{
      * @param input 当前命令的输入。
      * @return 是否匹配。
      */
-    boolean claims(@Nonnull final InputReader<? extends S> input);
+    @Nonnull
+    ClaimResult claim(@Nonnull final InputReader<? extends S> input);
 }

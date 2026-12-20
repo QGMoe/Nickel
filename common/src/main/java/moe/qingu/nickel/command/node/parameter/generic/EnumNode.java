@@ -27,48 +27,68 @@
 
 package moe.qingu.nickel.command.node.parameter.generic;
 
+import it.unimi.dsi.fastutil.objects.Object2ReferenceMap;
+import it.unimi.dsi.fastutil.objects.Object2ReferenceOpenHashMap;
+import moe.qingu.nickel.command.claim.ClaimResult;
 import moe.qingu.nickel.command.context.CommandContext;
 import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.exception.syntax.NickelSyntaxException;
 import moe.qingu.nickel.command.node.ICommandNode;
 import moe.qingu.nickel.command.node.parameter.TokenizeParameterNode;
+import moe.qingu.nickel.command.suggestor.DirectSuggestor;
+import moe.qingu.nickel.reader.InputReader;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+import java.util.Arrays;
+import java.util.Map;
+import java.util.Objects;
 
 /**
  * @author QGMoe
  */
-public class EnumNode<T extends Enum<T>,S,B> extends TokenizeParameterNode.Single<T,S,B> {
-    protected final Class<T> t;
-    protected String typeTranslationKey;
+public final class EnumNode<T extends Enum<T>,S,B> extends TokenizeParameterNode.Single<T,S,B> {
+    private final @Nonnull Class<T> t;
+    private final @Nullable String typeTranslationKey;
+    private final @Nonnull Object2ReferenceMap<String, T> maps;
 
     public EnumNode(@Nonnull final String name,
                     @Nonnull final Class<T> cls,
                     final boolean optional,
                     @Nullable final ICommandNode<? super S,? super B> child,
                     @Nullable final String localizedName,
-                    @Nullable final String comment) {
+                    @Nullable final String comment,
+                    @Nullable final String typeTranslationKey,
+                    @Nullable final Map<String, T> maps) {
         super(name, optional, child, localizedName, comment);
         this.t = cls;
-    }
-
-    public void setTypeTranslationKey(final @Nonnull String typeTranslationKey) {
         this.typeTranslationKey = typeTranslationKey;
+        this.maps = maps == null? new Object2ReferenceOpenHashMap<>(): new Object2ReferenceOpenHashMap<>(maps);
+        setSuggestProvider(DirectSuggestor.of(Arrays.stream(cls.getEnumConstants()).map(Objects::toString)));
+        Arrays.stream(cls.getEnumConstants()).forEach(e -> this.maps.put(e.toString(), e));
     }
 
     @Override
     public T parse(@Nonnull final String token, @Nonnull final CommandContext<? extends S> context) throws NickelException {
-        try {
-            return Enum.valueOf(t,token);
-        }catch (final @Nonnull IllegalArgumentException ignored){
-            throw new NickelSyntaxException(currentBranch,this);
-        }
+        final @Nullable T res = maps.get(token);
+        if(res != null) return res;
+        throw new NickelSyntaxException(currentBranch,this);
     }
 
     @Nonnull
     @Override
-    public final Class<T> getTypeClass() {
+    public ClaimResult claim(@Nonnull final InputReader<? extends S> input) {
+        input.skipWhitespaces();
+        if(!input.canRead()) return ClaimResult.UNKNOWN;
+        final String token = input.readToken();
+        if(input.canRead()) return maps.containsKey(token)? ClaimResult.YES : ClaimResult.NO;
+        else for(final String e: maps.keySet()) if(e.startsWith(token)) return ClaimResult.MAYBE;
+        return ClaimResult.NO;
+    }
+
+    @Nonnull
+    @Override
+    public Class<T> getTypeClass() {
         return t;
     }
 

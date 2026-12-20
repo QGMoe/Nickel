@@ -31,7 +31,7 @@ import moe.qingu.nickel.command.node.ICommandNode;
 import moe.qingu.nickel.text.i18n.I18nKeys;
 import moe.qingu.nickel.command.exception.syntax.NickelNumberException;
 import moe.qingu.nickel.command.node.IDocumentaryNode;
-import moe.qingu.nickel.command.utils.CommandBranch;
+import moe.qingu.nickel.command.branch.CommandBranch;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -39,7 +39,7 @@ import javax.annotation.Nullable;
 /**
  * @author QiguaiAAAA
  */
-public class IntegerNode<S,B> extends NumberNode<Integer,S,B> {
+public final class IntegerNode<S,B> extends NumberNode<Integer,S,B> {
     public static final DefaultParser<Integer,Object> DEFAULT_PARSER = (node, context) -> 0;
 
     public IntegerNode(@Nonnull final String name,

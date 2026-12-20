@@ -27,21 +27,30 @@
 
 package moe.qingu.nickel.command.builder.parameter;
 
+import com.google.common.collect.ImmutableSet;
+import it.unimi.dsi.fastutil.objects.Object2ReferenceMap;
+import it.unimi.dsi.fastutil.objects.Object2ReferenceOpenHashMap;
 import moe.qingu.nickel.command.node.parameter.generic.EnumNode;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+import java.util.Arrays;
+import java.util.Objects;
+import java.util.stream.Collectors;
 
 /**
  * @author QGMoe
  */
 public class EnumNodeBuilder<S,B,E extends Enum<E>> extends ParameterNodeBuilder<S,B,E, EnumNode<E,S,B>,EnumNodeBuilder<S,B,E>>{
     protected final @Nonnull Class<E> cls;
+    protected final @Nonnull ImmutableSet<String> names;
+    protected @Nullable Object2ReferenceMap<String, E> maps;
     protected String typeTranslationKey;
 
     public EnumNodeBuilder(@Nonnull final String name,@Nonnull final Class<E> type) {
         super(name);
         this.cls = type;
+        this.names = ImmutableSet.copyOf(Arrays.stream(type.getEnumConstants()).map(Object::toString).collect(Collectors.toList()));
     }
 
     @Nonnull
@@ -51,10 +60,27 @@ public class EnumNodeBuilder<S,B,E extends Enum<E>> extends ParameterNodeBuilder
     }
 
     @Nonnull
+    public EnumNodeBuilder<S,B,E> map(final @Nonnull String alias, final @Nonnull E target){
+        Objects.requireNonNull(alias);
+        Objects.requireNonNull(target);
+        if(names.contains(alias) || maps != null && maps.containsKey(alias))
+            throw new IllegalArgumentException(alias + " is already mapped!");
+        maps = new Object2ReferenceOpenHashMap<>();
+        maps.put(alias, target);
+        return this;
+    }
+
+    @Nonnull
+    public EnumNodeBuilder<S,B,E> map(){
+        maps = null;
+        return this;
+    }
+
+    @Nonnull
     @Override
     protected EnumNode<E,S,B> buildInstance() {
-        final @Nonnull EnumNode<E,S,B> node = new EnumNode<>(name, cls, optional, buildChildNode(), langKey, commentKey);
-        if(typeTranslationKey != null) node.setTypeTranslationKey(typeTranslationKey);
+        final @Nonnull EnumNode<E,S,B> node = new EnumNode<>(name, cls, optional, buildChildNode(), langKey, commentKey,
+                typeTranslationKey, maps);
         return node;
     }
 }

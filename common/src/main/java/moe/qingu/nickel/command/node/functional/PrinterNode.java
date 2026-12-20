@@ -30,16 +30,16 @@ package moe.qingu.nickel.command.node.functional;
 import moe.qingu.nickel.command.context.ExecuteContext;
 import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.node.LeafNode;
+import moe.qingu.nickel.command.utils.CommandPrinter;
 import moe.qingu.nickel.reader.InputReader;
-import moe.qingu.nickel.text.IText;
 import moe.qingu.nickel.text.receiver.TextReceiver;
 
 import javax.annotation.Nonnull;
 
 public final class PrinterNode<S extends TextReceiver,B> extends LeafNode<S,B> {
-    private final @Nonnull Printer<? super S> provider;
+    private final @Nonnull CommandPrinter<? super S> provider;
 
-    public PrinterNode(@Nonnull final Printer<? super S> provider) {
+    public PrinterNode(@Nonnull final CommandPrinter<? super S> provider) {
         this.provider = provider;
     }
 
@@ -48,11 +48,5 @@ public final class PrinterNode<S extends TextReceiver,B> extends LeafNode<S,B> {
                         @Nonnull final ExecuteContext<? extends S> context) throws NickelException {
         super.execute(input, context);
         context.source.print(provider.print(context));
-    }
-
-    @FunctionalInterface
-    public interface Printer<S>{
-        @Nonnull
-        IText print(final @Nonnull ExecuteContext<? extends S> context) throws NickelException;
     }
 }

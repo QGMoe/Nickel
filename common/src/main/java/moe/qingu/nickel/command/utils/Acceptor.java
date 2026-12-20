@@ -43,7 +43,7 @@ import static moe.qingu.nickel.text.Texts.translation;
 public interface Acceptor<S> {
     Acceptor<Object> REQUIRE_ONE_TOKEN = (self, input) -> {
         if(!input.isRemainingEmpty()) return true;
-        else if(self.isOptional()) return false;
+        else if(self.getOptionalMode().isOptional()) return false;
         else return input.panic(translation("nickel.command.parameter.smart.checker1"));
     };
     Acceptor<Object> REQUIRE_TWO_TOKENS = matchMultiTokens(2);
@@ -87,7 +87,7 @@ public interface Acceptor<S> {
             return true;
         }
         if(num < paraNum-1) return input.getContext().input.panic(translation("nickel.command.parameter.smart.checkers",paraNum));
-        else if (self.isOptional()) return false; //可以用默认值
+        else if (self.getOptionalMode().isOptional()) return false; //可以用默认值
         else return input.getContext().input.panic(translation("nickel.command.parameter.smart.checkers",paraNum));
     }
 

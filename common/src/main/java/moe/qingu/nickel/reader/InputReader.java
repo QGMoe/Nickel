@@ -34,7 +34,7 @@ import moe.qingu.nickel.command.exception.*;
 import moe.qingu.nickel.command.exception.syntax.NickelSyntaxException;
 import moe.qingu.nickel.command.node.ICommandNode;
 import moe.qingu.nickel.command.node.IDocumentaryNode;
-import moe.qingu.nickel.command.utils.CommandBranch;
+import moe.qingu.nickel.command.branch.CommandBranch;
 import moe.qingu.nickel.text.provider.TextProvider;
 import moe.qingu.nickel.util.NickelEnvironment;
 

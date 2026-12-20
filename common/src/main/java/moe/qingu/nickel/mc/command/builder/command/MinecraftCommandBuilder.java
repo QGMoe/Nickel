@@ -27,7 +27,7 @@
 
 package moe.qingu.nickel.mc.command.builder.command;
 
-import moe.qingu.nickel.command.builder.NoSplitNodeBuilder;
+import moe.qingu.nickel.command.builder.StemNodeBuilder;
 import moe.qingu.nickel.command.builder.functional.SmartSplitNodeBuilder;
 import moe.qingu.nickel.mc.command.node.MinecraftCommandNode;
 import moe.qingu.nickel.mc.command.source.McCommandSource;
@@ -41,7 +41,7 @@ import java.util.List;
 public abstract class MinecraftCommandBuilder<
         S extends McCommandSource, N extends MinecraftCommandNode<S>,
         SELF extends MinecraftCommandBuilder<S,N,SELF>>
-        extends NoSplitNodeBuilder<S, McSuggestionBackground, N, SELF> {
+        extends StemNodeBuilder<S, McSuggestionBackground, N, SELF> {
 
     protected final String name;
     protected final @Nonnull List<String> aliases = new ArrayList<>();

@@ -27,7 +27,8 @@
 
 package moe.qingu.nickel.command.builder.literal;
 
-import moe.qingu.nickel.command.builder.NoSplitNodeBuilder;
+import moe.qingu.nickel.command.builder.ISmartNodeBuilder;
+import moe.qingu.nickel.command.builder.StemNodeBuilder;
 import moe.qingu.nickel.command.builder.functional.SmartSplitNodeBuilder;
 import moe.qingu.nickel.command.context.CommandContext;
 import moe.qingu.nickel.command.node.literal.LiteralNode;
@@ -41,7 +42,8 @@ import static moe.qingu.nickel.command.node.functional.PermitNode.*;
  * @author QiguaiAAAA
  */
 public class LiteralNodeBuilder<SOURCE, BACKGROUND, SELF extends LiteralNodeBuilder<SOURCE, BACKGROUND, SELF>>
-        extends NoSplitNodeBuilder.Outer<SOURCE, BACKGROUND, LiteralNode<SOURCE, BACKGROUND>, SELF> {
+        extends StemNodeBuilder.Outer<SOURCE, BACKGROUND, LiteralNode<SOURCE, BACKGROUND>, SELF>
+        implements ISmartNodeBuilder<SOURCE, BACKGROUND, LiteralNode<SOURCE, BACKGROUND>> {
 
     private final @Nonnull String name;
     protected Predicate<? super CommandContext<? extends SOURCE>> funcCheckPermission = PERMIT_ALL;

@@ -33,7 +33,7 @@ import moe.qingu.nickel.command.exception.syntax.NickelSyntaxException;
 import moe.qingu.nickel.command.node.ICommandNode;
 import moe.qingu.nickel.command.node.IDocumentaryNode;
 import moe.qingu.nickel.command.suggestor.DirectSuggestor;
-import moe.qingu.nickel.command.utils.CommandBranch;
+import moe.qingu.nickel.command.branch.CommandBranch;
 import net.minecraft.init.Items;
 import net.minecraft.item.Item;
 import moe.qingu.nickel.mc.command.node.parameter.forge.ForgeRegistryEntryNode;

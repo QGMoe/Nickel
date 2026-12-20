@@ -36,9 +36,9 @@ import javax.annotation.Nullable;
 /**
  * @author QiguaiAAAA
  */
-public abstract class NoSplitNodeBuilder<SOURCE, BACKGROUND,
+public abstract class StemNodeBuilder<SOURCE, BACKGROUND,
         NODE extends StemNode<SOURCE, BACKGROUND>,
-        SELF extends NoSplitNodeBuilder<SOURCE, BACKGROUND, NODE, SELF>>{
+        SELF extends StemNodeBuilder<SOURCE, BACKGROUND, NODE, SELF>>{
     protected INodeBuilder<? super SOURCE,? super BACKGROUND, ? extends ICommandNode<? super SOURCE,? super BACKGROUND>> childNode;
     protected ICommandNode<? super SOURCE,? super BACKGROUND> bakedChildNode;
 
@@ -66,5 +66,5 @@ public abstract class NoSplitNodeBuilder<SOURCE, BACKGROUND,
     public abstract static class Outer<SOURCE, BACKGROUND,
             NODE extends StemNode<SOURCE, BACKGROUND>,
             SELF extends Outer<SOURCE, BACKGROUND, NODE, SELF>>
-            extends NoSplitNodeBuilder<SOURCE, BACKGROUND, NODE, SELF> implements INodeBuilder<SOURCE, BACKGROUND, NODE>{}
+            extends StemNodeBuilder<SOURCE, BACKGROUND, NODE, SELF> implements INodeBuilder<SOURCE, BACKGROUND, NODE>{}
 }

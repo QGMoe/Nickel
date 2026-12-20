@@ -29,6 +29,7 @@ package moe.qingu.nickel.command.builder.literal;
 
 import it.unimi.dsi.fastutil.objects.*;
 import moe.qingu.nickel.command.builder.INodeBuilder;
+import moe.qingu.nickel.command.builder.ISmartNodeBuilder;
 import moe.qingu.nickel.command.context.CommandContext;
 import moe.qingu.nickel.command.node.ICommandNode;
 import moe.qingu.nickel.command.node.functional.PermitNode;
@@ -48,22 +49,14 @@ import static moe.qingu.nickel.command.node.functional.PermitNode.REJECT_ALL;
  * @author QiguaiAAAA
  */
 public class LiteralsNodeBuilder<SOURCE, BACKGROUND, SELF extends LiteralsNodeBuilder<SOURCE, BACKGROUND, SELF>>
-        implements INodeBuilder<SOURCE, BACKGROUND,LiteralsNode<SOURCE, BACKGROUND>> {
+        implements ISmartNodeBuilder<SOURCE, BACKGROUND,LiteralsNode<SOURCE, BACKGROUND>> {
     protected final Object2ReferenceMap<String, INodeBuilder<? super SOURCE,? super BACKGROUND,
             ? extends ICommandNode<? super SOURCE,? super BACKGROUND>>> literal2NodeMap = new Object2ReferenceOpenHashMap<>();
     protected final Reference2ReferenceMap<INodeBuilder<?,?,?>, Predicate<? super CommandContext<? extends SOURCE>>>
             node2predicateMap = new Reference2ReferenceOpenHashMap<>();
     protected @Nullable INodeBuilder<? super SOURCE,? super BACKGROUND,
             ? extends ICommandNode<? super SOURCE,? super BACKGROUND>> defaultChild = null;
-    protected boolean optional = false;
     protected @Nonnull Predicate<? super CommandContext<? extends SOURCE>> funcCheckPermission = PermitNode.PERMIT_ALL;
-
-    @Nonnull
-    @SuppressWarnings("unchecked")
-    public SELF asOptional() {
-        this.optional = true;
-        return (SELF) this;
-    }
 
     @Nonnull
     @SuppressWarnings("unchecked")
@@ -133,11 +126,11 @@ public class LiteralsNodeBuilder<SOURCE, BACKGROUND, SELF extends LiteralsNodeBu
                 Predicate<? super CommandContext<? extends SOURCE>>> node2predicates = buildPermissionMap(build2built);
 
         final @Nullable ICommandNode<? super SOURCE, ? super BACKGROUND> childNode;
-        if(optional){
+        if(defaultChild != null){
             if(build2built.containsKey(defaultChild)) childNode = build2built.get(defaultChild);
-            else childNode = defaultChild != null ? defaultChild.build() : null;
+            else childNode = defaultChild.build();
         }else childNode = null;
-        final LiteralsNode<SOURCE, BACKGROUND> node = new LiteralsNode<>(build2literals, node2predicates, optional, childNode);
+        final LiteralsNode<SOURCE, BACKGROUND> node = new LiteralsNode<>(build2literals, node2predicates, childNode);
         node.setChecker(funcCheckPermission);
 
         return node;
@@ -161,6 +154,7 @@ public class LiteralsNodeBuilder<SOURCE, BACKGROUND, SELF extends LiteralsNodeBu
      * 司马 OpenJDK 的 javac 写了一个 bug，导致这里不能用 CRTP
      * 不然 javac 有 bug，类型推断会炸
      * ecj就没这个问题
+     * 疑似为 <a href="https://bugs.openjdk.org/browse/JDK-8203340">JDK-8203340</a>
      */
     public class LiteralsChoiceInnerBuilder{
         protected final String[] names;

@@ -28,12 +28,14 @@
 package moe.qingu.nickel.mc.command.node.parameter;
 
 import com.google.common.reflect.TypeToken;
+import moe.qingu.nickel.command.claim.ClaimResult;
 import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.node.ICommandNode;
 import moe.qingu.nickel.mc.command.exception.NickelRawMCException;
 import moe.qingu.nickel.command.node.parameter.TokenizeParameterNode;
 import moe.qingu.nickel.mc.command.source.McServerCommandSource;
 import moe.qingu.nickel.command.suggestor.DirectSuggestor;
+import moe.qingu.nickel.reader.InputReader;
 import net.minecraft.command.CommandException;
 import net.minecraft.command.EntitySelector;
 import net.minecraft.entity.Entity;
@@ -128,5 +130,18 @@ public class EntitySelectorNode<S extends McServerCommandSource, B> extends Toke
             return false;
         }
         return true;
+    }
+
+    @Nonnull
+    @Override
+    public ClaimResult claim(@Nonnull final InputReader<? extends S> input) {
+        input.skipWhitespaces();
+        if(!input.canRead()) return ClaimResult.UNKNOWN;
+        if(allowPlayerName) return ClaimResult.YES;
+
+        final int cp = input.read();
+        if(cp == '@') return ClaimResult.YES;
+        if(allowUUID) return ClaimResult.YES;
+        else return ClaimResult.NO;
     }
 }

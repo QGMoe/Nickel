@@ -27,6 +27,9 @@
 
 package moe.qingu.nickel.mc.command.node.parameter;
 
+import moe.qingu.nickel.command.claim.ClaimResult;
+import moe.qingu.nickel.command.claim.Claimer;
+import moe.qingu.nickel.command.claim.Claimers;
 import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.node.ICommandNode;
 import moe.qingu.nickel.command.node.parameter.TokenizeParameterNode;
@@ -35,6 +38,7 @@ import moe.qingu.nickel.mc.command.source.McServerCommandSource;
 import moe.qingu.nickel.command.suggestor.DirectSuggestor;
 import moe.qingu.nickel.command.suggestor.SerialiseSuggestor;
 import moe.qingu.nickel.command.suggestor.Suggestor;
+import moe.qingu.nickel.reader.InputReader;
 import net.minecraft.world.World;
 import net.minecraftforge.common.DimensionManager;
 import moe.qingu.nickel.command.context.CommandContext;
@@ -52,6 +56,16 @@ public class DimensionNode<S extends McServerCommandSource,B> extends TokenizePa
             (node, context) -> context.source.getWorld();
     public static final Suggestor<World,Object,Object> DEFAULT_SUGGESTOR =
             SerialiseSuggestor.<World>ofArray(DimensionManager.getWorlds()).with(DirectSuggestor.of("~"));
+    public static final Claimer<Object> DEFAULT_CLAIMER = input -> {
+        final int cp = input.read();
+        if(cp == '~'){
+            if(input.canRead()) return Character.isWhitespace(input.read())? ClaimResult.YES: ClaimResult.NO;
+            else return ClaimResult.MAYBE;
+        }else if(InputReader.isNumber(cp)){
+            input.unread();
+            return Claimers.NUMBER.judge(input);
+        }else return ClaimResult.NO;
+    };
 
     public DimensionNode(@Nonnull final String name,
                          final boolean optional,
@@ -95,5 +109,11 @@ public class DimensionNode<S extends McServerCommandSource,B> extends TokenizePa
         if("~".equalsIgnoreCase(arg)) return true;
         IntegerNode.getIntegerFromToken(currentBranch, this, arg);
         return true;
+    }
+
+    @Nonnull
+    @Override
+    public ClaimResult claim(@Nonnull final InputReader<? extends S> input) {
+        return DEFAULT_CLAIMER.claim(input);
     }
 }
