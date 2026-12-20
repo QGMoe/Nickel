@@ -28,6 +28,7 @@
 package moe.qingu.nickel.command.node.parameter.generic;
 
 import com.google.common.collect.ImmutableSet;
+import moe.qingu.nickel.command.claim.ClaimResult;
 import moe.qingu.nickel.command.node.ICommandNode;
 import moe.qingu.nickel.command.utils.OptionalMode;
 import moe.qingu.nickel.text.i18n.I18nKeys;
@@ -118,6 +119,15 @@ public final class StringNode<S,B> extends ParameterNode<String,S,B> {
     }
 
     @Nonnull
+    @Override
+    public ClaimResult claim(@Nonnull final InputReader<? extends S> input) {
+        input.skipWhitespaces();
+        if(!input.canRead()) return ClaimResult.UNKNOWN;
+        if(whitelist == null) return ClaimResult.YES;
+        return mode.claim(input, whitelist);
+    }
+
+    @Nonnull
     public static StringBuilder escape(@Nonnull final String str){
         final StringBuilder builder = new StringBuilder();
         str.codePoints().forEach(cp ->{
@@ -159,6 +169,14 @@ public final class StringNode<S,B> extends ParameterNode<String,S,B> {
                 input.scanString();
                 if(input.canRead() && !Character.isWhitespace(input.peek())) input.panic(input.getCursor(),I18nKeys.Syntax.NO_SPLIT);
             }
+
+            @Nonnull
+            @Override
+            public final ClaimResult claim(@Nonnull final InputReader<?> input, @Nonnull final ImmutableSet<String> whitelist) {
+                final int first = input.peek();
+                if(first != '"' && first != '\'') return TOKEN.claim(input, whitelist);
+                else return ClaimResult.YES; //todo: 太麻烦了，以后再说
+            }
         },
         TOKEN{
             @Nonnull
@@ -170,6 +188,16 @@ public final class StringNode<S,B> extends ParameterNode<String,S,B> {
             @Override
             public void scan(@Nonnull final InputReader<?> input) throws NickelException, NickelScanEOFSignal {
                 input.skipContents();
+            }
+
+            @Nonnull
+            @Override
+            public final ClaimResult claim(@Nonnull final InputReader<?> input, @Nonnull final ImmutableSet<String> whitelist) {
+                final String t = input.readToken();
+                if(input.canRead()){
+                    for (final String w:whitelist) if(w.equals(t)) return ClaimResult.YES;
+                }else for(final String w:whitelist) if(w.startsWith(t)) return ClaimResult.MAYBE;
+                return ClaimResult.NO;
             }
         },
         GREED{
@@ -183,11 +211,22 @@ public final class StringNode<S,B> extends ParameterNode<String,S,B> {
             public void scan(@Nonnull final InputReader<?> input) {
                 input.setCursor(input.getLength());
             }
+
+            @Nonnull
+            @Override
+            public ClaimResult claim(@Nonnull final InputReader<?> input, @Nonnull final ImmutableSet<String> whitelist) {
+                final String t = input.readRemaining();
+                for(final String w:whitelist) if(w.startsWith(t)) return ClaimResult.MAYBE;
+                return ClaimResult.NO;
+            }
         };
 
         @Nonnull
         public abstract String parse(final @Nonnull InputReader<?> input) throws NickelException;
 
         public abstract void scan(final @Nonnull InputReader<?> input) throws NickelException,NickelScanEOFSignal;
+
+        @Nonnull
+        public abstract ClaimResult claim(final @Nonnull InputReader<?> input, final @Nonnull ImmutableSet<String> whitelist);
     }
 }

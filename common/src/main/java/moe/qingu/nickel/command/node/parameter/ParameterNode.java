@@ -31,6 +31,7 @@ import moe.qingu.nickel.command.claim.ClaimResult;
 import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.exception.NickelScanEOFSignal;
 import moe.qingu.nickel.command.argument.ArgumentTypeSource;
+import moe.qingu.nickel.command.exception.syntax.NickelSyntaxException;
 import moe.qingu.nickel.command.node.*;
 import moe.qingu.nickel.command.utils.Decorator;
 import moe.qingu.nickel.command.utils.OptionalMode;
@@ -165,7 +166,7 @@ public abstract class ParameterNode<P,S,B> extends StemNode<S,B> implements IOpt
     }
 
     @Nonnull
-    protected final ClaimResult accepts(@Nonnull final InputReader<? extends S> input){
+    protected final ClaimResult accepts(@Nonnull final InputReader<? extends S> input) {
         final int cur = input.getCursor();
         try {
             switch (optionalMode){
@@ -196,6 +197,9 @@ public abstract class ParameterNode<P,S,B> extends StemNode<S,B> implements IOpt
             case MAYBE:
             case YES:
             default:{
+                input.skipWhitespaces();
+                if(!input.canRead()) throw new NickelSyntaxException(currentBranch, this)
+                        .withAppendix(() -> translation("nickel.command.parameter.smart.checker1"));
                 parsedArg = parse(input);
                 bind(parsedArg, context);
                 break;
