@@ -34,13 +34,13 @@ public class Neumatic (Neume : Type) extends Mul Neume, OrOp Neume where
   catch_all_law: CatchAll closing
   -- 相互操作
   /-- 分配律 -/
-  distributivity: ∀ X Y Z : Neume, (¬ CatchAll X ∨ CatchAll Z) ->  <X 丨 Y> * Z = X * Z 丨 Y * Z
+  neume_distributivity: ∀ X Y Z : Neume, (¬ CatchAll X ∨ CatchAll Z) ->  <X 丨 Y> * Z = X * Z 丨 Y * Z
   /-- 跳过律 -/
   skippable_law: ∀ X Y : Neume, <X 丨 skip> * Y = X * Y 丨 Y
   /-- 令谱遮蔽律 -/
   neume_shadowing: ∀ X Y Z : Neume, X 丨 Y 丨 X * Z = X 丨 Y
-  /-- 节点遮蔽律 -/
-  node_shadowing: ∀ a X Y Z : Neume, (PassingNode a) -> a * X 丨 Y 丨 a * Z = a * X 丨 Y
+  /-- 经过节点遮蔽律 -/
+  passing_node_shadowing: ∀ a X Y Z : Neume, (PassingNode a) -> a * X 丨 Y 丨 a * Z = a * X 丨 Y
 
 notation "<>" => Neumatic.skip
 notation "#" => Neumatic.mask

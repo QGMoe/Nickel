@@ -27,7 +27,8 @@ theorem or_mask (X :Neume) : X 丨 # = X := by
 
 /-- 忽略算子能起到兜底作用　-/
 
-theorem skip_CatchAll (X :Neume) : <> 丨 X = <> := by
+theorem skip_catch_all : CatchAll (<> : Neume) := by
+  intro X
   have h : <> 丨 # 丨 <> * X = <> 丨 # := neume_shadowing <> # X
   rw [bypass_law, skip_concatenation, or_mask] at h
   exact h
