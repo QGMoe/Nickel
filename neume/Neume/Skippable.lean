@@ -37,3 +37,6 @@ theorem skippable_concatenation (X Y: Neume) : [X]? * Y = X * Y 丨 Y :=
     rw [or_idempotence] at finalShadow
     exact finalShadow
   )
+
+/-- 屏蔽等价律 -/
+theorem mask_equivalence (X : Neume) : [X]?# = X# := by rw[skippable_concatenation, or_mask]

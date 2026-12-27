@@ -6,3 +6,5 @@ import Neume.Skippable
 import Neume.CatchAll
 import Neume.Node
 import Neume.Optional
+
+import Neume.Power

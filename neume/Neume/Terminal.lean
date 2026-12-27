@@ -30,8 +30,9 @@ theorem terminal_third_criterion (X Y: Neume) (y_terminal : Terminal Y) : Termin
 /-- 终止第二判定律 -/
 theorem terminal_second_criterion (X: Neume) : Terminal X ↔ Absorb X # := terminal_third_criterion X # mask_concatenation
 
-/-- 前项终止律 这是目前公理体系对带条件的情况不完备，所以还证不出来，但实际路由中是成立 -/
-def FormerTerminal (X Y: Neume) (_ : Terminal (X 丨 Y)): Prop := Terminal X
+/-- 前项终止律-/
+theorem former_terminal (X Y: Neume) : Terminal (X 丨 Y) -> Terminal X := fun terminal : Terminal (X 丨 Y) =>
+  terminal_law X Y (by rw [terminal, terminal])
 
 /-- 终止或律 -/
 theorem terminal_or (X Y: Neume) (terminal_x : Terminal X) (terminal_y : Terminal Y): Terminal <X 丨 Y> := by

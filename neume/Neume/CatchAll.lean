@@ -10,7 +10,7 @@ theorem catch_all_first_criterion (X : Neume) : CatchAll X ↔ [X] = X := by
   have can_catch_all: [X] = X -> CatchAll X := fun (eq : [X] = X) => (by
     intro Y
     unfold AdjacentShadow
-    rw [eq.symm, or_associativity, catch_all_law]
+    rw [eq.symm, or_associativity, closing_catch_all]
   )
   exact Iff.intro can_be_optional can_catch_all
 
