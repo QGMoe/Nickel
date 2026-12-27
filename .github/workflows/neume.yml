@@ -3,7 +3,7 @@ on:
   push:
     branches:
       - master
-      - 0.3.0
+      - feature/*
 
 jobs:
   lean:
