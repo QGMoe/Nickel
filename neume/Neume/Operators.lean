@@ -52,3 +52,23 @@ theorem closing_catch_all : CatchAll ($ : Neume) := (
     rw [eq4.symm, or_associativity, skip_catch_all] -- [$]? = $ 表示 $ 兜底
   )
 )
+
+-- 不等性
+
+/-- 收尾节点不等于忽略算子 -/
+theorem closing_not_skip : ($ : Neume) ≠ <> := fun ifeq : $ = <> => by
+  have eq : ($ : Neume) * # = $ := by rw [closing_law]
+  rw [ifeq, skip_concatenation] at eq
+  exact operator_distinctness eq
+
+/-- 收尾节点不等于屏蔽算子 -/
+theorem closing_not_mask : ($ : Neume) ≠ # := fun ifeq : $ = # => by
+  have eq : ($ : Neume) 丨 <> = $ := by rw [closing_catch_all]
+  rw [ifeq, bypass_law] at eq
+  exact operator_distinctness eq.symm
+
+/-- 屏蔽节点不等于忽略算子 -/
+theorem cutoff_not_skip : (! : Neume) ≠ <> := fun ifeq : ! = <> => by
+  have eq : (! : Neume) * # = ! := by rw [cutoff_law]
+  rw [ifeq, skip_concatenation] at eq
+  exact operator_distinctness eq

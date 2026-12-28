@@ -29,8 +29,11 @@ public class Neumatic (Neume : Type) extends Mul Neume, OrOp Neume where
   closing : Neume
   /-- 截止节点 -/
   cutoff : Neume
-  -- 其他节点就是经过节点，他们不保证会兜底
+  -- 经过节点见下
 
+  -- 十一条公理
+  /-- 算子不等律 -/
+  operator_distinctness: mask ≠ skip
   -- 连接操作
   /-- 连接结合律 -/
   concatenation_associativity: ∀ X Y Z : Neume, <X * Y> * Z = X * <Y * Z>
@@ -62,6 +65,13 @@ notation "!" => Neumatic.cutoff
 notation "[" X "]" "?" => X 丨 <>
 notation (priority := high) "[" X "]" => X 丨 $ --会和列表冲突
 notation:lead X:max "#" => X * # -- 不可跳过化操作
+
+/-- 经过节点 类似质数，前面不可再分（后面可能吞掉可跳过或可选节点）-/
+def PassingNode {Neume : Type} [Neumatic Neume] (a : Neume) : Prop :=
+  a ≠ <> ∧
+  ¬ Terminal a ∧
+  (∀ X Y : Neume, a = X * Y -> X = <> ∨ X = a) ∧
+  (∀ X Y : Neume, a = X 丨 Y -> X = # ∨ X = a)
 
 /-- 令谱遮蔽律 -/
 theorem neume_shadowing {Neume : Type} [Neumatic Neume] (X Z : Neume) : Shadow X (X * Z) := by

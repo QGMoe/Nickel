@@ -1,5 +1,4 @@
 import Neume.Optional
-import Neume.CatchAll
 open Neumatic
 variable {Neume : Type} [Neumatic Neume]
 
